@@ -17,6 +17,12 @@ const variants: Record<Variant, string> = {
   ghost: 'text-fg-muted hover:text-fg hover:bg-surface-2',
 }
 
+/** The Cta look, for the rare action that must be a real `<button>` (e.g. the
+ *  route error page's reset) rather than a link. */
+export function ctaClasses(variant: Variant = 'primary', className?: string) {
+  return cn(base, variants[variant], className)
+}
+
 interface CtaProps extends Omit<ComponentProps<typeof Link>, 'className'> {
   variant?: Variant
   className?: string

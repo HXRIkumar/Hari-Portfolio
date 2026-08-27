@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowRight, Download, ChevronDown } from 'lucide-react'
@@ -15,6 +15,7 @@ import { cinematic } from '@/components/three/cinematic/progress'
 import { smooth, range as rng } from '@/components/three/cinematic/stages'
 import { screenRect } from '@/components/three/cinematic/screenRect'
 import { Atmosphere } from '@/components/three/Atmosphere'
+import { ErrorBoundary } from '@/components/errors/ErrorBoundary'
 import { workspace } from './scrub'
 import { WorkspaceBrowser, type WorkspaceBrowserHandle } from './WorkspaceBrowser'
 import { AppleLogo } from './AppleLogo'
@@ -48,7 +49,12 @@ const EXIT_END = 1 // recede always completes at the track release — never a d
 /** The continuous hero → move/enlarge → open → power-on → in-screen browser flow. */
 export function HomeExperience() {
   const decision = useCanRender3D()
-  if (decision === '3d') return <Workspace3D />
+  // If the canvas throws (GLB 404 / parse failure / WebGL context loss on create),
+  // fall back to the flat workspace rather than the route error page. It carries
+  // the same content, which is the whole point of the no-3D path already existing.
+  const [sceneFailed, setSceneFailed] = useState(false)
+  const onSceneError = useCallback(() => setSceneFailed(true), [])
+  if (decision === '3d' && !sceneFailed) return <Workspace3D onSceneError={onSceneError} />
   return <FlatWorkspace />
 }
 
@@ -96,7 +102,7 @@ function HeroIdentity() {
   )
 }
 
-function Workspace3D() {
+function Workspace3D({ onSceneError }: { onSceneError: () => void }) {
   const trackRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const heroRef = useRef<HTMLDivElement>(null)
@@ -208,7 +214,11 @@ function Workspace3D() {
 
         {/* 3D laptop (no pointer events) */}
         <div className="pointer-events-none absolute inset-0">
-          <SceneRoot />
+          {/* fallback={null} keeps the stage empty for the one frame between the
+              throw and HomeExperience swapping in <FlatWorkspace />. */}
+          <ErrorBoundary onError={onSceneError} fallback={null}>
+            <SceneRoot />
+          </ErrorBoundary>
         </div>
 
         {/* hero identity + a quiet scroll cue near the Mac */}

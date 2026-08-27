@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState } from 'react'
 import { useCanRender3D } from '@/hooks/useCanRender3D'
+import { ErrorBoundary } from '@/components/errors/ErrorBoundary'
 import { ScenePoster } from './ScenePoster'
 import { cinematic } from './cinematic/progress'
 import { cn } from '@/lib/utils/cn'
@@ -29,10 +30,13 @@ export function CinematicSection() {
   const decision = useCanRender3D()
   const sectionRef = useRef<HTMLDivElement>(null)
   const [canvasMounted, setCanvasMounted] = useState(false)
+  // A throw inside the canvas (GLB 404 / parse failure) collapses the tall track
+  // to the poster instead of escaping to the route error page.
+  const [sceneFailed, setSceneFailed] = useState(false)
 
   // Warm the GLB bytes once the page is idle (no Three.js parse → Lighthouse-safe).
   useEffect(() => {
-    if (decision !== '3d') return
+    if (decision !== '3d' || sceneFailed) return
     const ric: (cb: () => void) => number =
       typeof window.requestIdleCallback === 'function'
         ? (cb) => window.requestIdleCallback(cb, { timeout: 2000 })
@@ -45,10 +49,10 @@ export function CinematicSection() {
       if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(id)
       else window.clearTimeout(id)
     }
-  }, [decision])
+  }, [decision, sceneFailed])
 
   useEffect(() => {
-    if (decision !== '3d') return
+    if (decision !== '3d' || sceneFailed) return
     const el = sectionRef.current
     if (!el) return
 
@@ -97,10 +101,10 @@ export function CinematicSection() {
       trigger?.kill()
       window.removeEventListener('scroll', onScroll)
     }
-  }, [decision])
+  }, [decision, sceneFailed])
 
   // Poster path (phones / low-tier / reduced-motion / no-WebGL / pending): no tall track.
-  if (decision !== '3d') {
+  if (decision !== '3d' || sceneFailed) {
     return (
       <section aria-label="Workspace preview" className="relative">
         <ScenePoster reason={decision === 'pending' ? 'loading' : 'fallback'} />
@@ -123,7 +127,11 @@ export function CinematicSection() {
           canvasMounted ? 'opacity-100' : 'opacity-0',
         )}
       >
-        {canvasMounted ? <SceneRoot /> : null}
+        {canvasMounted ? (
+          <ErrorBoundary onError={() => setSceneFailed(true)} fallback={null}>
+            <SceneRoot />
+          </ErrorBoundary>
+        ) : null}
       </div>
     </section>
   )
