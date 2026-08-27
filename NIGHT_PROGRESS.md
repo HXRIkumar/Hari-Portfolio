@@ -71,3 +71,44 @@ Verify:
   `public/models/`. Task 4 covers it properly via a Playwright `route.abort()` on
   `/models/macbook-opt.glb` asserting the flat workspace renders.
 Commit: (this commit — the task-2 commit on main)
+
+## Task 3 — Delete the unused 8.3 MB model — DONE
+Pass: 1  Time: 03:47
+What changed: Deleted `public/models/macbook.glb` (8,335,676 bytes), which was
+deploying and publicly fetchable while nothing loaded it. Repointed the three dev
+scripts and the one npm script that named it so nothing is left broken.
+Files: `public/models/macbook.glb` (deleted), `scripts/glb/analyze.mjs`,
+`scripts/glb/tex.mjs`, `scripts/glb/world.mjs`, `package.json`.
+Grep result (`grep -rn "macbook\.glb"`, excluding node_modules/.next/.git) — 16 hits,
+zero of them application code:
+- **Shipped app code: 0 hits.** `useGLTF` is only ever pointed at `macbook-opt.glb`
+  (`macbookConfig.ts:12`); `CinematicSection.tsx:15` inlines the same `-opt` path for
+  its byte prefetch. Confirmed at runtime after deletion (see Verify).
+- Dev-only GLB forensics scripts, hardcoded (3): `scripts/glb/analyze.mjs:3`,
+  `scripts/glb/tex.mjs:2`, `scripts/glb/world.mjs:2`. **Fixed** — each now takes
+  `process.argv[2]` and defaults to `macbook-opt.glb`, matching the pattern
+  `scripts/glb/hinge.mjs:2` already used. Both `world.mjs` and `analyze.mjs` verified
+  to run clean against the optimized GLB after the change.
+- npm script (1): `package.json:16` `glb:inspect`. **Fixed** — now inspects
+  `macbook-opt.glb`.
+- Prose only, no fix needed here (6): `CLAUDE.md:85,144`,
+  `docs/project-structure.md:84`, `docs/3d-model-analysis.md:1,25,249,393`.
+  **Carried forward to Task 6** (the docs audit) rather than edited here, to keep
+  this commit scoped to the deletion.
+- Audit records, deliberately left alone (4): `PROJECT_AUDIT.md:46,75` and
+  `docs/PROJECT-EXTRACTION.md:192,385` both record "the original is still in
+  public/" as a *finding at audit time*. This deletion is the finding being
+  resolved, so the record stays accurate as history — and PROJECT-EXTRACTION.md is
+  protected by the queue anyway.
+- Self-referential (1): `NIGHT_BUILD.md:61`.
+Honest caveat: the file was git-tracked, so `git rm` removes it from the working
+tree, from every future deploy and from HEAD — but the 8.3 MB blob remains in git
+history, so the `.git` directory does not shrink. Purging history would need a
+force-push to a remote, which Hard Rule 6 forbids.
+Verify:
+- `npm run typecheck` -> exit 0. `npm run lint` -> exit 0. `npm run build` -> exit 0,
+  17/17 static pages, `/` First Load JS unchanged at 141 kB.
+- Runtime against `PORT=3100 next start`: `/models/macbook-opt.glb` -> 200,
+  1,237,004 bytes (the scene's model still serves); `/models/macbook.glb` -> 404
+  (the dead 8.3 MB is gone from the deploy surface).
+Commit: (this commit — the task-3 commit on main)

@@ -13,7 +13,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "analyze": "ANALYZE=true next build",
-    "glb:inspect": "gltf-transform inspect public/models/macbook.glb",
+    "glb:inspect": "gltf-transform inspect public/models/macbook-opt.glb",
     "glb:check": "node scripts/glb/check.mjs public/models/macbook-opt.glb"
   },
   "dependencies": {

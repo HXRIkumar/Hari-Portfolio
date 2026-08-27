@@ -1,5 +1,7 @@
+// Default target is the optimized GLB; the original 8.3 MB `macbook.glb` was
+// removed from the repo (it shipped to production unreferenced). Pass a path as argv[2].
 import fs from 'node:fs';
-const buf = fs.readFileSync('public/models/macbook.glb');
+const buf = fs.readFileSync(process.argv[2] || 'public/models/macbook-opt.glb');
 let off=12, g=null;
 while(off<buf.length){const len=buf.readUInt32LE(off),type=buf.readUInt32LE(off+4),ds=off+8;
   if(type===0x4e4f534a) g=JSON.parse(Buffer.from(buf.subarray(ds,ds+len)).toString('utf8'));

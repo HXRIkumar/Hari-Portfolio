@@ -1,6 +1,8 @@
+// Default target is the optimized GLB; the original 8.3 MB `macbook.glb` was
+// removed from the repo (it shipped to production unreferenced). Pass a path as argv[2].
 import fs from 'node:fs';
 
-const path = 'public/models/macbook.glb';
+const path = process.argv[2] || 'public/models/macbook-opt.glb';
 const buf = fs.readFileSync(path);
 
 // ---- GLB header ----
