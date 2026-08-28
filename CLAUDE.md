@@ -108,15 +108,20 @@ by accident) · Node pinned 22.x · `/dev/*` noindex · stray raw assets gitigno
 
 **Verified (2026-08-28, and re-checkable — see `docs/DEPLOYMENT.md` §3):**
 `npm run typecheck` / `npm run lint` / `npm run build` clean (17 pages prerendered);
-`npm run test:e2e` -> **36/36** Playwright tests green against `next start`, covering
+`npm run test:e2e` -> **40/40** Playwright tests green against `next start`, covering
 routes, redirects, the lightbox keyboard contract, the four no-3D fallback paths, the
-boot cinematic at fixed scroll positions, and the route loading state.
+boot cinematic at fixed scroll positions, the loading state's motion contract, and the
+"no draft architecture diagram ever ships" invariant.
 > Earlier revisions of this file claimed "E2E 17/17 + in-Mac flow 7/7" while the repo
 > contained no test files at all. The suite now exists; the number above is what it
 > reports. Do not restate a test count here without running the suite.
 
 **Still owner-supplied (not code):** real résumé PDF (placeholder at `public/hari-k-resume.pdf`)
-and per-project **architecture diagrams** (badged placeholder section on each case study).
+and per-project **architecture diagrams** — four *drafts* now exist
+(`public/images/projects/<slug>/architecture-draft.svg`, built by
+`node scripts/diagrams/build.mjs` from the prose in `projects.ts`), but they are **off by
+default** behind `ARCHITECTURE_DIAGRAMS_ENABLED` in `src/content/architecture.ts` and must
+be verified against the real systems before being enabled.
 
 ### Phase 3 cinematic — how it works
 - `src/components/three/*` — all WebGL, dynamically imported (`SceneRoot` via

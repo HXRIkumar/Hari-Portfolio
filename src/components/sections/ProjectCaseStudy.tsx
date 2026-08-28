@@ -1,13 +1,18 @@
 import type { Project } from '@/types/content'
+import { getArchitectureDiagram } from '@/content/architecture'
 import { Chip } from '@/components/ui/Chip'
 import { Card } from '@/components/ui/Card'
-import { PlaceholderBadge } from '@/components/ui/Badge'
+import { Badge, PlaceholderBadge } from '@/components/ui/Badge'
 import { Cta } from '@/components/ui/Cta'
 import { Reveal } from '@/components/motion/Reveal'
 import { ProjectGallery } from './ProjectGallery'
 import { ArrowUpRight } from 'lucide-react'
 
 export function ProjectCaseStudy({ project }: { project: Project }) {
+  // undefined while ARCHITECTURE_DIAGRAMS_ENABLED is false (the default), which
+  // keeps the honest placeholder below. See src/content/architecture.ts.
+  const diagram = getArchitectureDiagram(project.slug)
+
   return (
     <div className="page-container pb-24 pt-6">
       {/* summary + outcomes */}
@@ -57,15 +62,42 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
         </Reveal>
       </div>
 
-      {/* architecture diagram (placeholder) */}
+      {/* architecture diagram — real asset if one is enabled, else the placeholder */}
       <Reveal className="mt-16">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold text-fg">Architecture</h2>
-          <PlaceholderBadge />
+          {diagram ? (
+            diagram.draft && <Badge tone="warning">Draft · unverified</Badge>
+          ) : (
+            <PlaceholderBadge />
+          )}
         </div>
-        <div className="panel mt-4 grid aspect-[16/7] place-items-center rounded-[var(--radius-lg)] bg-[radial-gradient(120%_120%_at_30%_20%,oklch(0.24_0.006_60),oklch(0.17_0.004_60))]">
-          <p className="font-mono text-sm text-fg-subtle">Architecture diagram — placeholder</p>
-        </div>
+        {diagram ? (
+          <figure className="mt-4">
+            {/* Plain img, not next/image: the asset is an SVG, and next/image needs
+                dangerouslyAllowSVG to pass one through. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={diagram.src}
+              alt={diagram.alt}
+              width={diagram.width}
+              height={diagram.height}
+              loading="lazy"
+              decoding="async"
+              className="w-full rounded-[var(--radius-lg)] border border-border"
+            />
+            {diagram.draft && (
+              <figcaption className="mt-3 font-mono text-xs leading-relaxed text-fg-subtle">
+                Draft — derived from this case study&apos;s own write-up, not yet verified
+                against the running system.
+              </figcaption>
+            )}
+          </figure>
+        ) : (
+          <div className="panel mt-4 grid aspect-[16/7] place-items-center rounded-[var(--radius-lg)] bg-[radial-gradient(120%_120%_at_30%_20%,oklch(0.24_0.006_60),oklch(0.17_0.004_60))]">
+            <p className="font-mono text-sm text-fg-subtle">Architecture diagram — placeholder</p>
+          </div>
+        )}
       </Reveal>
 
       {/* challenges */}

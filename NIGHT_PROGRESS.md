@@ -515,3 +515,79 @@ Verify: `npm run typecheck` -> exit 0. `npm run lint` -> exit 0. `npx playwright
 -> **40 passed** (36 previous + the 4 added by Task 11 in the next commit; the loading
 count is unchanged at 2). The loading spec alone: 3 runs, 2 passed each time.
 Commit: (this commit — the task-10 correction commit on main)
+
+## Task 11 — Architecture diagrams (drafts only) — BLOCKED
+Pass: 2  Time: 07:58
+What changed: Four draft architecture diagrams generated from case-study prose, wired
+behind a flag that is **off by default**, with an e2e test that fails if a draft ever
+reaches a visitor. Every case study still shows the honest placeholder.
+Files: `scripts/diagrams/build.mjs` (new),
+`public/images/projects/<slug>/architecture-draft.svg` (4 new, ~10 KB each),
+`src/content/architecture.ts` (new), `src/components/sections/ProjectCaseStudy.tsx`,
+`e2e/architecture.spec.ts` (new), `docs/DEPLOYMENT.md`, `CLAUDE.md`.
+How the content was constrained (this is the part that matters):
+- Every box and every line of box text traces to a **quoted sentence** from
+  `src/content/projects.ts`. Each column in the build script carries a `source` field
+  holding the phrase it came from, so any reader can audit a box against the prose
+  without re-reading the file.
+- Nothing was invented. No service, datastore, model name or deployment topology appears
+  unless the prose named it. Where the prose is silent — process boundaries, what runs
+  where, what is synchronous — the diagram is silent too.
+- Generator, not four hand-typed SVGs: the *content* is hand-authored, only the
+  coordinate arithmetic is automated. Two layout invariants are enforced by throwing
+  rather than eyeballed, because a generated diagram will otherwise silently
+  reintroduce them: an edge label wider than the column gap (it overlaps the boxes),
+  and a node title long enough to run under its right-aligned kind tag. Both fired
+  during authoring and both were fixed at the source — the second by moving detail out
+  of a title into the body lines.
+- Visual language is the site's: the `@theme` tokens, mono type, and a coloured stripe
+  per node kind (LLM / GATE / HUMAN / DATA). Each SVG carries `role="img"` + `<title>` +
+  `<desc>`, an unmissable `DRAFT · UNVERIFIED` stamp top-right, and a footer stating it
+  was derived from prose and not verified.
+The four:
+1. **Loop** — live DB -> sequential-tool-call agent + Zod read/propose toolset ->
+   PROPOSED campaign + human approval -> queue/worker + state machine (idempotent
+   receipts, max-rank over an immutable log, retries, dead-letter) -> last-touch
+   attribution + confidence-aware model, with a feedback edge back to the proposal.
+2. **TalentGraph AI** — résumé -> content-sufficiency gate (insufficient_content) ->
+   evidence-grounded extraction + ambiguity guard (C/R/Go) -> embedding skill graph +
+   trajectory -> explicit weighted sums, LLM phrasing only, fairness check.
+3. **AURA** — raw dataset -> sanitizer (types, missing counts, distributions, PII flags)
+   -> privacy firewall -> LangGraph controller + hard 15-action limit -> inspect /
+   execute / validate -> ML-ready dataset, with the observe→reason→act loop drawn back.
+4. **RetailIQ** — transactions -> RFM quintiles -> hardened server-only path (rate limit,
+   Zod, delimited user text, key never in context) -> Groq llama-3.3-70b grounded in live
+   segment stats + "what the model sees" -> output screening, 25 vetted templates,
+   provenance line.
+The flag, and why it is shaped this way:
+- `ARCHITECTURE_DIAGRAMS_ENABLED: boolean = false` in `src/content/architecture.ts`;
+  `getArchitectureDiagram(slug)` returns `undefined` for every slug while it is off, so
+  `ProjectCaseStudy` keeps the existing placeholder and its `Placeholder` badge.
+- Typed `: boolean` deliberately, not left to infer `false` — otherwise TypeScript
+  narrows the flag to a literal and the enabled branch stops being typechecked.
+- When enabled, a diagram with `draft: true` renders with a `Draft · unverified` badge
+  **and** a figcaption saying it has not been verified against the running system. The
+  drafts cannot be shown silently even by accident.
+- **Both branches were actually exercised, not just the default one.** Flipped the flag
+  to `true`, rebuilt, served, and screenshotted `/work/talentgraph-ai`: the SVG renders
+  inline at full width, the alt text (378 chars) is attached, the draft badge and caption
+  appear. Then flipped back to `false`, rebuilt, and confirmed the placeholder returns.
+- `e2e/architecture.spec.ts` pins the invariant across all four case studies: **no
+  `img[src*="architecture-draft"]` may ever render**, and the placeholder + badge must be
+  present. Written to survive the owner enabling *verified* diagrams later — it forbids
+  the `-draft` filename, not diagrams in general.
+Verify:
+- `npm run typecheck` -> exit 0. `npm run lint` -> exit 0. `npm run build` -> exit 0,
+  17/17 static pages, shared First Load JS unchanged at 103 kB (SVGs are static assets,
+  nothing enters the JS bundle).
+- `npx playwright test` -> **40 passed** (36 + the 4 new invariant tests).
+- Each SVG was rendered in a real browser at 1600x700 and inspected as an image, not
+  assumed to be correct from its markup.
+Blocked because: 4 draft diagrams generated from projects.ts prose; owner must verify
+each against the real system before enabling. Specifically: (a) is each box a real
+component, (b) is the left-to-right order the real data flow, (c) is anything
+load-bearing missing that the write-up never mentioned? Correct the specs in
+`scripts/diagrams/build.mjs`, re-run it, drop `draft: true` in
+`src/content/architecture.ts`, then set `ARCHITECTURE_DIAGRAMS_ENABLED = true` and
+update `e2e/architecture.spec.ts` if the filenames change. A wrong diagram about a real
+system is worse than a placeholder.
