@@ -108,10 +108,11 @@ by accident) · Node pinned 22.x · `/dev/*` noindex · stray raw assets gitigno
 
 **Verified (2026-08-28, and re-checkable — see `docs/DEPLOYMENT.md` §3):**
 `npm run typecheck` / `npm run lint` / `npm run build` clean (17 pages prerendered);
-`npm run test:e2e` -> **40/40** Playwright tests green against `next start`, covering
+`npm run test:e2e` -> **64/64** Playwright tests green against `next start`, covering
 routes, redirects, the lightbox keyboard contract, the four no-3D fallback paths, the
-boot cinematic at fixed scroll positions, the loading state's motion contract, and the
-"no draft architecture diagram ever ships" invariant.
+boot cinematic at fixed scroll positions, the loading state's motion contract, the
+"no draft architecture diagram ever ships" invariant, an **axe-core WCAG A/AA scan**
+(0 violations) and **per-route metadata** read from the server response.
 > Earlier revisions of this file claimed "E2E 17/17 + in-Mac flow 7/7" while the repo
 > contained no test files at all. The suite now exists; the number above is what it
 > reports. Do not restate a test count here without running the suite.

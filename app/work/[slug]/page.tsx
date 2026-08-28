@@ -24,6 +24,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: project.title,
     description: project.summary,
     path: `/work/${project.slug}`,
+    // Share a case study and the card shows that project's own screenshot rather than
+    // the generic site card. Skipped for a placeholder cover — a gradient tile with the
+    // word "Placeholder" on it is worse than the site card.
+    ...(project.cover.placeholder
+      ? {}
+      : { ogImage: project.cover.src, ogImageAlt: project.cover.alt }),
   })
 }
 

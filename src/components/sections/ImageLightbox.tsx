@@ -108,11 +108,16 @@ export function ImageLightbox({
         shown ? 'opacity-100' : 'opacity-0'
       }`}
     >
-      {/* backdrop — click empty space to close (Esc + the close button cover keyboard/AT) */}
+      {/* Backdrop — click empty space to close. Mouse-only by design, and therefore
+          hidden from assistive tech: it duplicated the X button's accessible name, so a
+          screen reader announced "Close image viewer" twice for one visible control.
+          Esc and the X button are the keyboard/AT paths. `aria-hidden` is safe here
+          only because `tabIndex={-1}` keeps it out of the tab order. */}
       <button
         type="button"
-        aria-label="Close image viewer"
+        aria-hidden
         tabIndex={-1}
+        data-lightbox-backdrop
         onClick={onClose}
         className="absolute inset-0 z-0 cursor-default"
       />

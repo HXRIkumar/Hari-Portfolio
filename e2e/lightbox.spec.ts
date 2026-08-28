@@ -54,18 +54,14 @@ test.describe('image lightbox', () => {
     await expect(trigger).toBeFocused()
   })
 
-  // The dialog has TWO buttons labelled "Close image viewer": the full-bleed
-  // backdrop (tabindex=-1, mouse-only) and the visible X. Index, not name, is the
-  // only way to tell them apart. (The duplicate accessible name is a real, if
-  // minor, a11y smell — a screen reader announces the same control twice.)
   test('the close button also closes and returns focus', async ({ page }) => {
     const trigger = page.getByRole('button', { name: /^Open image: / }).first()
     await trigger.click()
-    await page
-      .getByRole('dialog')
-      .getByRole('button', { name: 'Close image viewer' })
-      .last()
-      .click()
+    // Exactly one control named "Close image viewer" is exposed to AT: the X. The
+    // mouse-only backdrop is aria-hidden, so this must not be ambiguous.
+    const close = page.getByRole('dialog').getByRole('button', { name: 'Close image viewer' })
+    await expect(close).toHaveCount(1)
+    await close.click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(trigger).toBeFocused()
   })
@@ -73,10 +69,10 @@ test.describe('image lightbox', () => {
   test('clicking the backdrop closes and returns focus', async ({ page }) => {
     const trigger = page.getByRole('button', { name: /^Open image: / }).first()
     await trigger.click()
+    // Located by attribute, not by role: the backdrop is deliberately aria-hidden.
     await page
       .getByRole('dialog')
-      .getByRole('button', { name: 'Close image viewer' })
-      .first()
+      .locator('[data-lightbox-backdrop]')
       .click({ position: { x: 5, y: 5 } })
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(trigger).toBeFocused()

@@ -48,9 +48,9 @@ Last full run — **2026-08-28**, Node 22.23.1, Next 15.5.19, Playwright 1.62.1:
 | `typecheck` | exit 0, no diagnostics |
 | `lint` | exit 0, no warnings |
 | `build` | exit 0, **17** pages prerendered (4 case studies SSG); `/` First Load JS 141 kB, shared 103 kB |
-| `playwright test` | **40 passed**, 0 failed (~1.2 min, 2 workers, chromium, against `next start` on :3100) |
+| `playwright test` | **64 passed**, 0 failed (~2 min, 2 workers, chromium, against `next start` on :3100) |
 
-The 40 tests, by area: **11** routes (all 7 real routes 200 + exactly one `h1` + zero
+The 64 tests, by area: **11** routes (all 7 real routes 200 + exactly one `h1` + zero
 console/page/failed-request errors; a real 404 page; `robots.txt` + `sitemap.xml` origins;
 dependent static assets; JSON-LD parses with Person + WebSite) · **6** legacy redirects
 (`/research`, `/experience`, `/resume` — raw 308 + `Location`, and a real navigation) ·
@@ -65,7 +65,13 @@ announce via `aria-live`; a project opens in-screen, moves focus, and Back retur
 **2** route loading-state motion contract (the sweep animates normally; under reduced
 motion it freezes and the bar stays — see the spec header for why the router-level
 behaviour is deliberately not asserted) · **4** architecture-diagram invariant (no
-`-draft` diagram may ever reach a visitor; the placeholder and its badge are still there).
+`-draft` diagram may ever reach a visitor; the placeholder and its badge are still there) ·
+**12** accessibility (axe-core WCAG 2.0/2.1/2.2 A+AA on all 7 routes, the 404 page and the
+open lightbox dialog — 0 violations; plus alt-text quality, heading order and JSON-LD
+shape, which axe cannot check) · **12** metadata (per-route title/description/canonical/
+og:url/og:image/og:image:alt/robots read from the SERVER response, titles and descriptions
+unique, every og:image actually serves, case studies share their own screenshot, `/dev/*`
+noindex).
 
 The two `/_vercel/*/script.js` 404s are expected off-Vercel and are filtered **by URL** in
 `e2e/helpers.ts`, so a genuinely missing asset still fails the suite. They resolve on the
@@ -119,8 +125,15 @@ Read these honestly:
 - **Site-URL resolver**: the localhost branch is asserted by the e2e suite (robots +
   every sitemap `<loc>`). The Vercel branches are code-reviewed only — they cannot run off
   the platform.
-- **Screen readers**: `aria-live`, focus management and the keyboard paths are covered by
-  the e2e suite; an actual VoiceOver/NVDA pass has not been done in this repo's history.
+- **Screen readers**: `aria-live`, focus management, the keyboard paths and an axe-core
+  WCAG A/AA scan are all covered by the e2e suite; an actual VoiceOver/NVDA pass has not
+  been done in this repo's history. Automated scanning catches roughly a third of real
+  a11y defects — treat 0 violations as "no *machine-detectable* violations".
+- **One known intermittent test**: `e2e/cinematic.spec.ts` "a project opens as a case
+  study in-screen" failed once in six consecutive full-suite runs and has never failed in
+  isolation. It mounts a real WebGL scene and is the slowest test in the suite; the file is
+  pinned to serial mode with a 120s timeout and CI retries once. If it becomes frequent,
+  the cause is contention, not the site.
 
 ## 4. Pending — owner-supplied content (NOT blockers for a first deploy, but finish for a real v1)
 

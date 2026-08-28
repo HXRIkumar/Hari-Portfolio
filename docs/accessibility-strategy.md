@@ -140,11 +140,22 @@ Tokens chosen to pass AA (`design-system.md` §2):
 
 - **Automated**: ESLint `jsx-a11y` — **in place** (`npm run lint`). Lighthouse a11y ≥ 90 —
   **met**, 100 on every route measured. `axe-core` / `@axe-core/playwright` on each route —
-  **not yet wired**; the Playwright suite covers keyboard/focus/live-region contracts but
-  runs no axe scan.
+  **in place** (`e2e/a11y.spec.ts`): WCAG 2.0/2.1/2.2 A + AA on all 7 routes, the 404 page,
+  and the open lightbox dialog. **0 violations** at the time of writing. Scans run with
+  reduced motion emulated so they read the settled page, not a mid-transition opacity.
 - **Manual checklist per phase** (*aspirational — no record of a completed pass exists in
   this repo*): keyboard-only walkthrough, VoiceOver (macOS/iOS) + NVDA pass, reduced-motion
   pass, 200%/400% zoom, forced-colors, focus-order audit. Reduced-motion is the one item now
   covered automatically (an e2e fallback spec).
 - **Definition of done** for any interactive feature includes its keyboard + SR path, not
   just the mouse path.
+- **Also asserted in `e2e/a11y.spec.ts`**, because axe cannot check these: every `<img>`
+  has an `alt` attribute that is either explicitly empty (decorative) or meaningful — the
+  filename, a redundant "image of…" prefix, or fewer than 3 characters all fail; heading
+  order never skips a level and there is exactly one `h1` per route (headings inside the
+  `inert` 3D workspace are excluded, since they are not in the reading order); and the
+  JSON-LD parses with real `@context`/`@type` and absolute URLs.
+- Fixed by this pass: the lightbox's full-bleed backdrop button carried the same
+  `aria-label` as the visible X, so a screen reader announced "Close image viewer" twice
+  for one visible control. The backdrop is mouse-only by design and is now `aria-hidden`
+  (safe because `tabIndex={-1}` keeps it out of the tab order).

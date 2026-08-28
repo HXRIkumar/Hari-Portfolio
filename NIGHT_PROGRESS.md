@@ -591,3 +591,81 @@ load-bearing missing that the write-up never mentioned? Correct the specs in
 `src/content/architecture.ts`, then set `ARCHITECTURE_DIAGRAMS_ENABLED = true` and
 update `e2e/architecture.spec.ts` if the filenames change. A wrong diagram about a real
 system is worse than a placeholder.
+
+## Task 12 — Accessibility and metadata pass — DONE
+Pass: 2  Time: 08:52
+What changed: Wired a real axe-core scan into the suite, added the a11y checks axe
+cannot make, and fixed the two genuine defects the pass surfaced — one a11y, one
+metadata. Suite went 40 -> **64 tests**.
+Files: `e2e/a11y.spec.ts` (new), `e2e/metadata.spec.ts` (new),
+`src/components/sections/ImageLightbox.tsx`, `src/lib/seo/metadata.ts`,
+`app/work/[slug]/page.tsx`, `e2e/lightbox.spec.ts`, `e2e/cinematic.spec.ts`,
+`package.json` + lock, `docs/accessibility-strategy.md`, `docs/DEPLOYMENT.md`, `CLAUDE.md`.
+Install: `@axe-core/playwright` + `axe-core` 4.13.0 (network available; no BLOCKED path
+needed). `npm audit` reports 7 pre-existing advisories, all transitive through `sharp` and
+`@tailwindcss/postcss` — untouched, out of scope, flagged here so it is on the record.
+**axe result: 0 WCAG A/AA violations** across all 7 routes, the 404 page and the open
+lightbox dialog. Scoped to `wcag2a/2aa/21a/21aa/22aa` — best-practice rules are excluded
+deliberately, because a gate that fails on opinions gets switched off.
+Two things had to be understood before the scan could be trusted, and both are false
+positives that a less careful pass would have "fixed" by weakening the assertion:
+1. `/contact` reported 5 `color-contrast` violations. Cause: `TerminalContact` reveals its
+   rows with a staggered opacity transition, so a scan landing ~400ms in reads the last
+   rows at partial opacity. They *are* low-contrast — for 360ms, by design, and WCAG does
+   not govern in-transition states. Every scan now runs with reduced motion emulated,
+   which is both deterministic and a real user configuration. (`/` is therefore scanned as
+   `FlatWorkspace`; the 3D path's DOM is `inert` and covered by the cinematic specs.)
+2. The open lightbox reported 19 `color-contrast` violations — all on text **behind** the
+   modal. True and intended: the backdrop dims the page. That is what a full-screen modal
+   is. The lightbox scan is scoped to the `[role="dialog"]` subtree, with the reason
+   written next to it; the page behind is covered by the per-route scans.
+Root cause found for an earlier symptom: `test.use({ reducedMotion: 'reduce' })` silently
+does nothing because in **Playwright 1.62 `reducedMotion` is not a top-level test option**
+— it exists only under `contextOptions`, so `test.use` accepts it and drops it. Task 4
+recorded the symptom ("did not reach window.matchMedia"); this is the actual cause. Every
+reduced-motion test uses `page.emulateMedia`, and the reason is now documented in the spec.
+Real defect #1 — accessibility (found in Task 4, fixed here): the lightbox's full-bleed
+backdrop `<button>` carried the same `aria-label` as the visible X button, so a screen
+reader announced "Close image viewer" twice for one visible control, and a mouse-only
+affordance was exposed to AT. The backdrop is now `aria-hidden` with a `data-` hook for
+the test — safe precisely because `tabIndex={-1}` already kept it out of the tab order.
+The lightbox test now asserts `toHaveCount(1)` for that accessible name, so a
+reintroduction fails.
+Real defect #2 — metadata: **`/work`, `/contact` and all four case studies were shipping
+with no `og:image` at all.** Next only injects the `app/opengraph-image.tsx` file
+convention for routes that declare no `openGraph` object of their own, and
+`buildMetadata()` declares one for every route while only passing `images` when an
+explicit `ogImage` was given — which nothing did. Every shared link except the home page
+unfurled as a bare text card. `buildMetadata` now always emits an absolute `og:image`
+(defaulting to the generated site card), and each case study passes **its own real cover
+screenshot** with the cover's own alt text, guarded by `cover.placeholder` so a
+"Placeholder" gradient tile can never become someone's share card. No content invented —
+the covers are the real screenshots already on the page.
+Checks axe cannot make, now asserted:
+- **Alt text quality**, not mere presence: a missing `alt` fails; `alt=""` passes as an
+  explicit decorative opt-out; alt that equals the filename, starts with "image/picture/
+  photo/graphic of", or is under 3 characters fails. Run across all 7 routes.
+- **Heading order**: never skips a level, exactly one `h1` per route, with headings inside
+  `[inert]` excluded — they are not in the document's reading order. The `inert` handling
+  itself was NOT touched, per the queue.
+- **JSON-LD**: parses, every block has `@context: https://schema.org` and a string
+  `@type`, and Person/WebSite carry a name and an absolute URL.
+- **Metadata, from the SERVER response** (crawlers and unfurlers do not run JS): title
+  present and ≤65 chars, description >50 chars, canonical and `og:url` equal to the
+  absolute build-time origin **for that exact route** (a canonical silently pointing home
+  de-indexes a page), `robots` contains `index` and not `noindex`, `og:image` absolute and
+  actually serving 200, `og:image:alt` present, `twitter:card` = summary_large_image,
+  every title unique, every description unique, and `/dev/*` still noindex.
+Also: `e2e/cinematic.spec.ts` timeout raised to 120s (still serial). Those tests take
+12–35s each — GLB parse, canvas mount, damped motion settling — and at the 45s default they
+passed alone but intermittently failed inside the now-larger suite from contention with the
+axe scans. Slow is not broken; the timeout matches reality rather than hiding it.
+Verify:
+- `npm run typecheck` -> exit 0. `npm run lint` -> exit 0. `npm run build` -> exit 0,
+  17/17 static pages, shared First Load JS unchanged at 103 kB.
+- `npx playwright test` -> **64 passed**. Ran the full suite six times while stabilising:
+  five clean, one failure on the in-Mac case-study test (never fails in isolation; the
+  error context was overwritten before capture). Recorded honestly in `DEPLOYMENT.md`
+  §3.3 as a known intermittent, with the mitigation (serial, 120s, CI `retries: 1`).
+- CI needs no change: it runs `npm run test:e2e:run`, which picks up the new specs.
+Commit: (this commit — the task-12 commit on main)

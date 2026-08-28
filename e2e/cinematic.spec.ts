@@ -20,8 +20,14 @@ import { collectErrors, scrollTo, TRACK } from './helpers'
  * Serial, and the whole file in one worker: every test here mounts a real WebGL
  * scene. Running several at once on one GPU starves the rAF loop the assertions
  * read from, and `evaluate`/`click` time out on a page that is fine — a false red.
+ *
+ * The timeout is raised well above the suite default too. These tests are genuinely
+ * slow — 12–35s each: a GLB parse, a canvas mount, and damped camera motion that has
+ * to settle before anything can be read. At the 45s default they passed in isolation
+ * and intermittently failed inside the full suite, purely from contention with the
+ * axe scans running alongside. Slow is not the same as broken.
  */
-test.describe.configure({ mode: 'serial' })
+test.describe.configure({ mode: 'serial', timeout: 120_000 })
 
 const BOOTED = 0.55 // browser fully faded in, exit not started
 const RECEDED = 0.95 // laptop has receded; the browser must be gone and inert
