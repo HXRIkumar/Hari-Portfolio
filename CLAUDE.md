@@ -82,7 +82,7 @@ npm run typecheck    # tsc --noEmit (strict)
 # GLB inspection / optimization (see docs/3d-model-analysis.md §8–§9)
 node scripts/glb/analyze.mjs
 node scripts/glb/world.mjs
-npx @gltf-transform/cli@latest inspect public/models/macbook.glb
+npx @gltf-transform/cli@latest inspect public/models/macbook-opt.glb
 ```
 
 ## Definition of done (every change)
@@ -104,8 +104,16 @@ to `<body>` so it escapes the Mac screen rect; Esc/←/→, focus trap + return,
 can't trap keyboard focus; single-h1 + heading order; aria-live for the state-driven workspace;
 focus management on case-study open/close; contrast fixes) · SEO base-URL resolver
 (`src/content/site.ts` → `NEXT_PUBLIC_SITE_URL` → `VERCEL_*` → localhost, never ships localhost
-by accident) · Node pinned 22.x · `/dev/*` noindex · stray raw assets gitignored. Verified:
-typecheck/lint/build clean; Playwright E2E 17/17 + in-Mac flow 7/7 against `next start`.
+by accident) · Node pinned 22.x · `/dev/*` noindex · stray raw assets gitignored.
+
+**Verified (2026-08-28, and re-checkable — see `docs/DEPLOYMENT.md` §3):**
+`npm run typecheck` / `npm run lint` / `npm run build` clean (17 pages prerendered);
+`npm run test:e2e` -> **34/34** Playwright tests green against `next start`, covering
+routes, redirects, the lightbox keyboard contract, the four no-3D fallback paths, and
+the boot cinematic at fixed scroll positions.
+> Earlier revisions of this file claimed "E2E 17/17 + in-Mac flow 7/7" while the repo
+> contained no test files at all. The suite now exists; the number above is what it
+> reports. Do not restate a test count here without running the suite.
 
 **Still owner-supplied (not code):** real résumé PDF (placeholder at `public/hari-k-resume.pdf`)
 and per-project **architecture diagrams** (badged placeholder section on each case study).
@@ -127,24 +135,45 @@ and per-project **architecture diagrams** (badged placeholder section on each ca
 - Screen: rounded-rect emissive panel (`ShapeGeometry`) inset into the bezel, sized from the
   measured glass mesh (`Object_105`) — not a boxy full-lid rectangle.
 - Warm-up: GLB bytes prefetched low-priority on idle; the three chunk imported on first scroll
-  intent; canvas mounts on first real scroll (never at load) + fades in. Verified Home stays
-  100/LCP 0.7s with 3D absent from first-load.
+  intent; canvas mounts on first real scroll (never at load) + fades in. Verified by test:
+  `three` is absent from the landing first-load chunk, and the four fallback specs assert
+  zero GLB + zero three fetches. For Home's measured Lighthouse numbers see the table below.
 - Scroll → `cinematic.progress` (plain object, never React state) → `cinematicState(p)` →
   `useFrame` damps camera + drives `macbook.setLid/setScreenPower` + `bootPhase` store.
 - Boot sequence = real DOM via drei `<Html transform>` synced to a screen anchor
   (`BOOT_HTML_SCALE` calibrated). Emissive screen plane ramps for power-on.
 - Fallbacks: `useCanRender3D` gates phones / low-tier / reduced-motion / no-WebGL2 /
-  Save-Data → `ScenePoster` (zero Three.js). Verified.
-- Verified: desktop Lighthouse **100** all categories, LCP 0.7s, TBT 0; **60 fps** on GPU
-  (Apple M4 / ANGLE-Metal); fallbacks load no WebGL.
+  Save-Data → zero Three.js. **Correction:** the live home page (`HomeExperience`) falls back
+  to `FlatWorkspace`, not `ScenePoster`. `ScenePoster` is `CinematicSection`'s fallback, and
+  `CinematicSection` has no call sites — nothing on the site can reach it. E2E-verified for
+  all four gates (reduced-motion, no-WebGL2, phone viewport, Save-Data): no canvas, no GLB
+  fetch, no three chunk.
+- **60 fps** on GPU (Apple M4 / ANGLE-Metal) is an **unmeasured, by-eye claim** — there is no
+  frame-rate harness in the repo. Treat it as a target until one exists.
 - `app/dev/cinematic/page.tsx` — dev-only calibration harness (`?p=0..1`), noindex
   (robots disallows `/dev/`). Safe to delete.
 
 - GLB optimized: `public/models/macbook-opt.glb` (8.34 MB → 1.18 MB, lid/base separation
-  preserved). Original kept at `public/models/macbook.glb`.
+  preserved). The unreferenced 8.3 MB original has been **deleted** from `public/models/`.
 - `npm run build` / `dev` / `lint` / `typecheck` all clean.
-- Lighthouse (desktop, prod): Performance/Accessibility/Best-Practices/SEO = **100/100/100/100**.
-  Mobile (real DevTools throttling): Performance **99**, LCP 1.6s, CLS 0.
+- **Lighthouse — measured 2026-08-28**, Lighthouse 13.4.1 against `next start` on
+  localhost, Apple M4, headless Chrome. Median of repeated runs; the full table with
+  caveats lives in `docs/DEPLOYMENT.md` §3.
+
+  | Route | Perf | A11y | Best-pract. | SEO | LCP | TBT | CLS |
+  |---|---|---|---|---|---|---|---|
+  | `/` desktop | 97–98 | 100 | 96 | 100 | 1.1–1.2s | 0ms | 0 |
+  | `/work` desktop | 100 | 100 | 96 | 100 | 0.8s | 0ms | 0 |
+  | `/contact` desktop | 100 | 100 | 96 | 100 | 0.8s | 0ms | 0 |
+  | `/work/[slug]` desktop | 100 | 100 | 96 | 100 | 0.7s | 0ms | 0 |
+  | `/` mobile | 84 | 100 | 96 | 100 | 4.5s | 0ms | 0 |
+
+  Best-practices is 96, not 100, on **every** route: the two `/_vercel/*` beacon 404s log
+  console errors off-Vercel. That one resolves on the platform. The others do not:
+  `/` desktop is 97–98 (not 100) and mobile `/` is **84** with LCP **4.5s** — the LCP
+  element is the hero photo through `/_next/image`, and Lighthouse reports no
+  `fetchpriority=high` on its preload. The previously documented "100/100/100/100 desktop,
+  mobile 99 / LCP 1.6s" is not reproducible here and has been replaced by these numbers.
 - Deliberate spine adjustments (flagged): `gltfjsx` component generation deferred to Phase 3
   (so `three`/R3F stay out of the WebGL-free bundle); shadcn/Radix deferred to Phase 4–5
   (hand-written primitives for now); Framer Motion reserved for Phase 4 workspace transitions

@@ -1,4 +1,14 @@
-# 3D Model Analysis — `public/models/macbook.glb`
+# 3D Model Analysis — the source MacBook GLB
+
+> **The file this document analyses is no longer in the repo.** Every measurement below
+> was taken from `public/models/macbook.glb` (the 8.3 MB Sketchfab original) before it was
+> deleted — it had zero references and was publicly fetchable on every deploy. The shipped
+> model is `public/models/macbook-opt.glb`, produced by the §8a commands from that original.
+> The facts that matter downstream — node index → role, lid mesh names, hinge axis, screen
+> plane — survive the optimization and are what the scene still relies on. To re-derive
+> anything, point the `scripts/glb/*.mjs` tools at `macbook-opt.glb` (they now default to
+> it), or recover the original from git history:
+> `git show 6ba828d^:public/models/macbook.glb > /tmp/macbook.glb`.
 
 > Status: **inspected, not assumed.** Numbers below come from parsing the GLB binary
 > directly (`scripts/glb/*.mjs`, reproduced in this doc) and cross-checked with
@@ -22,7 +32,7 @@
 
 | Property | Value |
 |---|---|
-| Path | `public/models/macbook.glb` |
+| Path | `public/models/macbook.glb` *(deleted — see the note at the top; recover from git history)* |
 | Container | glTF 2.0 binary (GLB), valid header, declared length == actual length |
 | File size | **8,335,676 bytes (8.1 MB)** |
 | JSON chunk | 51,792 B (0.05 MB) |
@@ -390,4 +400,7 @@ The scripts used are saved under `scripts/glb/` (move them out of `/tmp` when sc
 - `world.mjs` — composes node world matrices, computes per-mesh world AABBs, derives the lid/base split, screen plane, and hinge axis.
 - `tex.mjs` — texture→image→resolution map and wasted-UV accounting.
 
-Cross-check anytime with: `npx @gltf-transform/cli@latest inspect public/models/macbook.glb`.
+Cross-check anytime with: `npm run glb:inspect` (inspects the shipped
+`public/models/macbook-opt.glb`). The three scripts above now take an optional path
+argument and default to the optimized model; the original they were originally written
+against is gone.

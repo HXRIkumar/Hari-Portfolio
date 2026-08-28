@@ -11,10 +11,10 @@ the discipline here is what keeps it from tanking Core Web Vitals.
 
 | Metric | Target | Notes |
 |---|---|---|
-| **LCP** | **< 2.0s** | LCP element is hero **DOM text** ("HARI K"), never the GLB |
+| **LCP** | **< 2.0s** | Never the GLB — that part holds. But **measurably not DOM text either**: Lighthouse names the LCP element as the hero photo via `/_next/image`. Desktop 1.1–1.2s (in budget); **mobile 4.5s (out of budget)**. See `DEPLOYMENT.md` §3.2 |
 | **INP** | **< 200ms** | assistant + section switching must stay snappy |
 | **CLS** | **< 0.05** | reserve space for hero, canvas, images; `next/font` (no FOUT) |
-| Lighthouse (all categories) | **≥ 90** | perf, a11y, best-practices, SEO |
+| Lighthouse (all categories) | **≥ 90** | perf, a11y, best-practices, SEO. Measured 2026-08-28: met on desktop (97–100) — **missed on mobile perf (84)** |
 
 ### Asset / bundle budgets
 
@@ -143,8 +143,14 @@ and we agree: a janky 3D laptop on a phone is worse than a beautiful static one.
 
 ## 9. Measurement & guardrails
 
-- **CI**: Lighthouse CI (mobile + desktop) with the budgets above as assertions; bundle-size
-  check on the landing route; fail the build on regressions.
+> Everything in this section is a **plan**, not a description of the repo, except where
+> marked. Current measured numbers and the commands that produce them:
+> `docs/DEPLOYMENT.md` §3.2.
+
+- **CI** (*planned*): Lighthouse CI (mobile + desktop) with the budgets above as assertions;
+  bundle-size check on the landing route; fail the build on regressions. What exists today is
+  `.github/workflows/ci.yml` running typecheck / lint / build / Playwright — no Lighthouse
+  step yet.
 - **Field**: `web-vitals` reporting (LCP/INP/CLS) to an analytics endpoint.
 - **Dev**: r3f `<Perf>` overlay (drei) behind a flag; `gltf-transform inspect` in the asset PR.
 - Every phase's "definition of done" (`implementation-roadmap.md`) re-checks the budget that

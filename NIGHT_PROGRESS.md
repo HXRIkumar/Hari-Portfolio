@@ -226,3 +226,77 @@ Honest limits — this workflow has NOT executed:
   `timeout` for that file or gate the five WebGL specs behind a
   `test.skip(!!process.env.CI_NO_GPU)` — not to weaken the assertions.
 Commit: (this commit — the task-5 commit on main)
+
+## Task 6 — Purge the false claims — DONE
+Pass: 2  Time: 05:41
+What changed: Measured what the docs asserted, then rewrote every claim that did not
+survive measurement. Docs only — zero source changes.
+Files: `docs/DEPLOYMENT.md`, `CLAUDE.md`, `docs/STATUS.md`,
+`docs/performance-strategy.md`, `docs/accessibility-strategy.md`,
+`docs/3d-model-analysis.md`, `docs/project-structure.md`.
+`docs/PROJECT-EXTRACTION.md` untouched, as the queue requires.
+
+**Measured first (this is the whole basis of the task).** Lighthouse **13.4.1** against
+`next start` on :3100, Apple M4, headless Chrome, medians of repeated runs:
+| Route | Perf | A11y | BP | SEO | FCP | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|---|
+| `/` desktop | 97–98 | 100 | 96 | 100 | 0.2s | 1.1–1.2s | 0ms | 0 |
+| `/work` desktop | 100 | 100 | 96 | 100 | — | 0.8s | 0ms | 0 |
+| `/contact` desktop | 100 | 100 | 96 | 100 | — | 0.8s | 0ms | 0 |
+| `/work/talentgraph-ai` desktop | 100 | 100 | 96 | 100 | — | 0.7s | 0ms | 0 |
+| `/` mobile (LH default throttling) | 84 | 100 | 96 | 100 | 0.8s | 4.5s | 0ms | 0 |
+Three findings that changed the docs:
+1. **Best-practices is 96, not 100, on every route.** Single cause, confirmed from the
+   `errors-in-console` audit: the two `/_vercel/*` beacon 404s. Expected to be 100 on
+   Vercel — but that is now written as *expected*, not as measured, because nothing is
+   deployed.
+2. **Mobile `/` is 84 with LCP 4.5s**, not "99 / LCP 1.6s". Lighthouse's
+   `lcp-discovery-insight` names the LCP element: the hero photo via `/_next/image`,
+   with `priorityHinted: false` (no `fetchpriority=high` on the preload). This also
+   falsifies `performance-strategy.md`'s "LCP element is hero **DOM text**" — measurably
+   it is the image. Recorded, not fixed: performance work is not in this task's scope.
+3. **Discard the cold first run.** The first Lighthouse run of the session reported
+   Performance 60 / TBT 1,870ms; two immediate re-runs gave 97 and 98 with TBT 0ms. The
+   60 was contention from the concurrent `npx lighthouse` download on the same machine.
+   That caveat is now written into DEPLOYMENT.md so the next reader does not panic.
+Claims removed or corrected:
+- `docs/DEPLOYMENT.md` §3 rewritten end-to-end. "Playwright E2E **17/17**", "In-MacBook
+  flow **7/7**" and "Site-URL resolver 5/5" — all three were fiction (the repo had no
+  test files, runner or script when they were written). Replaced with the real gate table
+  (**34 passed**), a breakdown of what the 34 cover, the exact commands to re-run them,
+  a measured-performance section with a reproduce snippet, and a new **§3.3 "Not
+  verified"** listing what nobody has checked: nothing deployed, CI never executed, 60fps
+  unmeasured, the resolver's Vercel branches code-reviewed only, no real screen-reader pass.
+- `CLAUDE.md`: the 17/17 + 7/7 line replaced with the real suite result and a standing
+  instruction not to restate a test count without running it. The "Verified Home stays
+  100/LCP 0.7s" line replaced with what the tests actually prove. The Lighthouse
+  "100/100/100/100 desktop, mobile 99" line replaced with the measured table.
+- `CLAUDE.md`: "**60 fps** on GPU — Verified" downgraded to an explicitly unmeasured
+  by-eye claim; there is no frame-rate harness in the repo.
+- `CLAUDE.md`: corrected a factual error the e2e work surfaced — the fallback docs said
+  the gate leads to `ScenePoster`. The live home page falls back to `FlatWorkspace`;
+  `ScenePoster` belongs to `CinematicSection`, which has zero call sites, so **no route
+  can reach it**. (Carried in from Task 4.)
+- `docs/STATUS.md`: measured numbers; the boot track corrected 640vh -> **370vh**
+  (`TRACK_VH`, measured at 3330px on a 900px viewport); the "Real vs placeholder" table
+  fixed — screenshots are **real** now (no `placeholder: true` survives on any project
+  cover), case-study metrics reframed as owner-supplied prose this repo has not verified,
+  and architecture diagrams listed as the remaining placeholder.
+- `docs/performance-strategy.md`: LCP row annotated with the measured reality; the
+  Lighthouse ≥90 row marked met on desktop / **missed on mobile**; §9 prefixed as a plan,
+  with what CI actually runs today spelled out.
+- `docs/accessibility-strategy.md`: "Verified with automated contrast checks in CI" —
+  there is no such check; rewritten to separate what runs (jsx-a11y, Lighthouse a11y 100,
+  the e2e keyboard/focus/live-region specs) from what does not (`axe-core` not wired,
+  no VoiceOver/NVDA pass on record).
+- `docs/3d-model-analysis.md` + `docs/project-structure.md`: the Task-3 carry-over. The
+  analysis doc now opens by stating the file it measures **no longer exists**, that the
+  measurements still hold for the shipped `-opt` model, and gives the exact recovery
+  command — verified: `git show 6ba828d^:public/models/macbook.glb | wc -c` -> 8,335,676.
+  `CLAUDE.md`'s inspect command and the folder tree repointed to `macbook-opt.glb`.
+Verify:
+- `npm run typecheck` -> exit 0. `npm run lint` -> exit 0. `npm run build` -> exit 0,
+  17/17 static pages. (E2E not re-run: the diff is 7 markdown files, no source.)
+- Post-edit grep for `17/17|7/7|5/5|100/100` across `docs/` + `CLAUDE.md` returns only
+  the four lines that explicitly quote the old claims in order to retract them.
+Commit: (this commit — the task-6 commit on main)

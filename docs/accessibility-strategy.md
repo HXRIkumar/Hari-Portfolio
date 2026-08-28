@@ -114,8 +114,11 @@ Tokens chosen to pass AA (`design-system.md` §2):
 
 - **Never color-only**: active nav uses `aria-current` + a shape/underline, not just hue;
   status uses icon + text, not just red/green.
-- Verified with automated contrast checks in CI + manual spot-checks; values re-confirmed if
-  tokens change.
+- *Planned*: automated contrast checks in CI + manual spot-checks, re-confirmed when tokens
+  change. **Today there is no automated contrast check.** What is actually verified: the
+  Playwright suite asserts one `h1` per route, the lightbox keyboard contract, focus return
+  and `aria-live` announcements, and Lighthouse's accessibility category scores **100** on
+  every route (which includes its contrast audit) — see `DEPLOYMENT.md` §3.
 
 ---
 
@@ -135,9 +138,13 @@ Tokens chosen to pass AA (`design-system.md` §2):
 
 ## 9. Testing & CI
 
-- **Automated**: `axe-core` / `@axe-core/playwright` on each route in CI; ESLint
-  `jsx-a11y`; Lighthouse a11y ≥ 90.
-- **Manual checklist per phase**: keyboard-only walkthrough, VoiceOver (macOS/iOS) +
-  NVDA pass, reduced-motion pass, 200%/400% zoom, forced-colors, focus-order audit.
+- **Automated**: ESLint `jsx-a11y` — **in place** (`npm run lint`). Lighthouse a11y ≥ 90 —
+  **met**, 100 on every route measured. `axe-core` / `@axe-core/playwright` on each route —
+  **not yet wired**; the Playwright suite covers keyboard/focus/live-region contracts but
+  runs no axe scan.
+- **Manual checklist per phase** (*aspirational — no record of a completed pass exists in
+  this repo*): keyboard-only walkthrough, VoiceOver (macOS/iOS) + NVDA pass, reduced-motion
+  pass, 200%/400% zoom, forced-colors, focus-order audit. Reduced-motion is the one item now
+  covered automatically (an e2e fallback spec).
 - **Definition of done** for any interactive feature includes its keyboard + SR path, not
   just the mouse path.

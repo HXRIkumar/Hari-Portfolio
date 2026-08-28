@@ -81,8 +81,9 @@ hari-portfolio/
 │
 ├─ public/
 │  ├─ models/
-│  │  ├─ macbook.glb            # original (kept for reference)
 │  │  └─ macbook-opt.glb        # optimized, shipped (meshopt + KTX2) — generated, committed
+│  │                            # (the 8.3 MB original was deleted: zero references, and it
+│  │                            #  was publicly fetchable on every deploy)
 │  ├─ posters/                  # pre-rendered laptop poster(s) for fallback/LCP
 │  ├─ images/                   # project screenshots, OG assets (placeholders marked)
 │  ├─ hari-k-resume.pdf         # downloadable resume

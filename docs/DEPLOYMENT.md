@@ -20,16 +20,103 @@ Vercel Analytics + Speed Insights need **no** env vars — they auto-enable on V
 - Node **22.x** is pinned via `package.json` `engines` + `.nvmrc`. Vercel will match it.
 - Framework preset: **Next.js** (auto-detected). Build: `next build`. Output: default.
 
-## 3. What's verified (end-to-end, this build)
+## 3. What's verified — and how you check it yourself
 
-- `npm run typecheck` / `lint` / `build` all clean; 17 pages prerendered (4 case studies SSG).
-- Playwright E2E against `next start`: **17/17** — gallery lightbox (open/next/prev/Esc/focus-return),
-  covers on `/work` + mobile, no console/page errors (the two `/_vercel/*/script.js`
-  404s are expected off-Vercel and resolve on the platform).
-- In-MacBook flow: **7/7** — open project → case study → gallery → full-screen lightbox → close.
-- Site-URL resolver: 5/5 across explicit / Vercel-prod / preview / local.
-- Routes, SEO endpoints (`sitemap.xml`, `robots.txt`, `opengraph-image`), 404, and all
-  assets serve correctly in production mode.
+Everything in this section is reproducible with the commands shown. Nothing here is a
+number someone remembered.
+
+> **History, on the record.** Earlier revisions of this section claimed "Playwright E2E:
+> **17/17**", "In-MacBook flow: **7/7**" and "Site-URL resolver: 5/5" at a time when the
+> repository contained **no test files, no test runner and no test script**. Those numbers
+> were fiction. The suite below is real; if you change it, change the count here by running
+> it, not by editing the digit.
+
+### 3.1 Gates
+
+```bash
+npm run typecheck     # tsc --noEmit, strict
+npm run lint          # eslint (incl. jsx-a11y)
+npm run build         # next build
+npm run test:e2e      # next build && playwright test   (first run: npx playwright install chromium)
+npm run test:e2e:run  # playwright test only, against an existing build
+```
+
+Last full run — **2026-08-28**, Node 22.23.1, Next 15.5.19, Playwright 1.62.1:
+
+| Gate | Result |
+|---|---|
+| `typecheck` | exit 0, no diagnostics |
+| `lint` | exit 0, no warnings |
+| `build` | exit 0, **17** pages prerendered (4 case studies SSG); `/` First Load JS 141 kB, shared 103 kB |
+| `playwright test` | **34 passed**, 0 failed (~1.5 min, 2 workers, chromium, against `next start` on :3100) |
+
+The 34 tests, by area: **11** routes (all 7 real routes 200 + exactly one `h1` + zero
+console/page/failed-request errors; a real 404 page; `robots.txt` + `sitemap.xml` origins;
+dependent static assets; JSON-LD parses with Person + WebSite) · **6** legacy redirects
+(`/research`, `/experience`, `/resume` — raw 308 + `Location`, and a real navigation) ·
+**5** no-3D fallbacks (reduced-motion, no-WebGL2, phone viewport, Save-Data all reach
+`FlatWorkspace` with zero canvas / zero GLB / zero three chunk; plus a GLB-abort case
+proving the error boundary degrades instead of dying) · **7** lightbox keyboard contract
+(open, arrow wrap both ways, Esc, close button, backdrop, 8-stop focus trap, scroll lock) ·
+**5** boot cinematic at fixed scroll positions (hero owns scroll 0 with the browser `inert`;
+at track progress 0.55 the canvas is mounted, the GLB fetched, the hero faded and the
+in-screen browser opaque, interactive and projected; at 0.95 the laptop has receded; tabs
+announce via `aria-live`; a project opens in-screen, moves focus, and Back returns).
+
+The two `/_vercel/*/script.js` 404s are expected off-Vercel and are filtered **by URL** in
+`e2e/helpers.ts`, so a genuinely missing asset still fails the suite. They resolve on the
+platform.
+
+### 3.2 Measured performance
+
+Lighthouse **13.4.1**, `next start` on localhost, Apple M4, headless Chrome, median of
+repeated runs, **2026-08-28**:
+
+| Route | Perf | A11y | Best-pract. | SEO | FCP | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|---|
+| `/` desktop | 97–98 | 100 | 96 | 100 | 0.2s | 1.1–1.2s | 0ms | 0 |
+| `/work` desktop | 100 | 100 | 96 | 100 | — | 0.8s | 0ms | 0 |
+| `/contact` desktop | 100 | 100 | 96 | 100 | — | 0.8s | 0ms | 0 |
+| `/work/talentgraph-ai` desktop | 100 | 100 | 96 | 100 | — | 0.7s | 0ms | 0 |
+| `/` mobile (LH default throttling) | 84 | 100 | 96 | 100 | 0.8s | 4.5s | 0ms | 0 |
+
+Reproduce:
+
+```bash
+npm run build && PORT=3100 npm run start
+CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  npx lighthouse@13 http://localhost:3100/ --preset=desktop \
+  --chrome-flags="--headless=new" --output=json --output-path=/tmp/lh.json
+```
+
+Read these honestly:
+
+- **Best-practices is 96 everywhere, not 100.** Sole cause: the two `/_vercel/*` beacon
+  404s log browser console errors when not deployed on Vercel. Expected to be 100 on the
+  platform — but that has not been measured here, because nothing is deployed.
+- **`/` desktop is 97–98, not 100.** Repeated runs agree. The first run of a cold session
+  measured 60 with 1,870ms TBT; that was contention from a concurrent download on the same
+  machine, not the site. Always discard a cold first run.
+- **`/` mobile is 84 with LCP 4.5s** — the biggest honest gap between this site's docs and
+  its behaviour. Lighthouse names the LCP element as the hero photo served through
+  `/_next/image`, and reports `fetchpriority=high` missing from its preload request. Note
+  this also contradicts `docs/performance-strategy.md`'s "LCP element is hero **DOM text**":
+  measurably, it is the image. Not yet fixed; no fix has been attempted in this pass.
+- The previously documented "desktop 100/100/100/100, mobile Performance 99 / LCP 1.6s"
+  does **not** reproduce and has been replaced by the table above.
+
+### 3.3 Not verified
+
+- **Nothing has been deployed.** No Vercel project, no domain, no remote — so every
+  on-platform claim (Vercel-resolved base URL, beacons loading, edge caching) is untested.
+- **CI has never run.** `.github/workflows/ci.yml` exists and its commands all pass
+  locally, but with no remote configured GitHub has never executed it.
+- **60 fps in the cinematic** is a by-eye claim. There is no frame-rate harness.
+- **Site-URL resolver**: the localhost branch is asserted by the e2e suite (robots +
+  every sitemap `<loc>`). The Vercel branches are code-reviewed only — they cannot run off
+  the platform.
+- **Screen readers**: `aria-live`, focus management and the keyboard paths are covered by
+  the e2e suite; an actual VoiceOver/NVDA pass has not been done in this repo's history.
 
 ## 4. Pending — owner-supplied content (NOT blockers for a first deploy, but finish for a real v1)
 

@@ -101,7 +101,8 @@ blown-out hotspot. The screen is a black panel whose backlight ramps up during b
 per frame and writes plain values to shared objects (open progress, content scrub, screen
 rectangle). The 3D scene and the browser read those values in their own loops. **Nothing
 about per-frame motion is React state**, so scrolling never triggers re-renders. A tall
-"track" section (640vh) drives the whole sequence; the laptop stays pinned (sticky) while
+"track" section (370vh — `TRACK_VH` in `HomeExperience.tsx`; measured at 3330px on a
+900px-tall viewport) drives the whole sequence; the laptop stays pinned (sticky) while
 its progress is scrubbed, then releases into Journey.
 
 **The boot choreography.** Lid-open, screen wake, Apple-logo fade, and browser handoff are
@@ -110,8 +111,16 @@ perceptible lag between stages.
 
 **Performance.** Three.js is **not** in the landing's first-load JavaScript — it's loaded
 lazily. A capability gate routes phones, low-end GPUs, reduced-motion, and no-WebGL users
-to the flat fallback (zero Three.js). Measured: desktop Lighthouse **100 across the board**,
-LCP ~0.7s; mobile Performance ~99.
+to the flat fallback (zero Three.js).
+
+Measured 2026-08-28 (Lighthouse 13.4.1, `next start` on localhost, Apple M4): desktop
+**97–98** performance on `/` and **100** on `/work`, `/contact` and the case studies;
+accessibility **100** and SEO **100** everywhere; best-practices **96** everywhere (the
+two `/_vercel/*` beacon 404s, which resolve on Vercel). Desktop LCP 0.7–1.2s, TBT 0ms,
+CLS 0. **Mobile `/` is 84 with LCP 4.5s** — the hero photo, served through `/_next/image`
+without `fetchpriority=high` on its preload, is the LCP element. Full table and how to
+reproduce: `docs/DEPLOYMENT.md` §3.2. The older "100 across the board / mobile 99" figures
+did not reproduce.
 
 **Accessibility.** Every section is a real SSG route, crawlable and keyboard/screen-reader
 usable with WebGL off. The rotating identity line, decorative motion, and the boot are all
@@ -127,8 +136,9 @@ hidden from assistive tech or given a static path; reduced-motion is respected t
 | Email | **Real** (`hari.k@talbotiq.com`) |
 | Apple-logo boot mark | **Real asset present** (trademark use is Hari's call) |
 | Overall structure, flow, copy tone | **Real / final-ish** |
-| Project case-study details (metrics, write-ups) | **Placeholder** — realistic stand-ins |
-| Project screenshots | **Placeholder** — gradient tiles, no real images yet |
+| Project case-study details (metrics, write-ups) | **Owner-supplied prose in `src/content/projects.ts`** — treat every figure in it as the owner's claim, not something this repo verified |
+| Project screenshots | **Real** — real captures under `public/images/projects/<slug>/`; no `placeholder: true` remains on any project cover |
+| Per-project architecture diagrams | **Placeholder** — badged section on each case study, awaiting owner-verified diagrams |
 | Résumé PDF | **Placeholder** — a stub file |
 | GitHub / LinkedIn handles | **Placeholder** — `hari-k` |
 | Journey entries, focus areas, interests | **Realistic placeholder** — to be confirmed |
