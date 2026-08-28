@@ -125,8 +125,11 @@ Read these honestly:
   then drop `placeholder: true` on the resume item in `src/components/contact/TerminalContact.tsx`.
 - **Architecture diagrams** — each `/work/[slug]` case study has a badged placeholder
   "Architecture" section (`src/components/sections/ProjectCaseStudy.tsx`). Supply diagrams to wire in.
-- **Résumé data** — `src/content/resume.ts` has placeholder education/certifications, but note
-  it is **not rendered anywhere** (no `/resume` route), so it's invisible until a resume page exists.
+- **Résumé data** — there is deliberately no résumé *data* file any more.
+  `src/content/resume.ts` held placeholder education/certifications and was rendered by
+  nothing (there is no `/resume` route — `/resume` redirects to `/contact`), so it was
+  deleted. If a résumé page is ever wanted, rebuild it from the owner's real data rather
+  than reviving placeholders.
 
 ## 5. Housekeeping already done
 

@@ -137,6 +137,12 @@ Full timeline in `animation-plan.md`.
 
 ## 6. AI Assistant — provider-swappable, mock-first
 
+> **NOT BUILT. This entire section is a design, not a description of the repo.**
+> There is no `src/lib/ai/`, no `app/api/assistant/`, no chat UI and no `AI_PROVIDER`
+> env var — nothing below exists in code. The table further down calling the `mock`
+> provider "**Implemented**" is wrong and is corrected there. Keep the section as the
+> design of record for a future phase; do not read it as a feature list.
+
 Goal: ship a fully functional **offline mock** today; flip to real LLM/RAG via config
 later with zero component changes.
 
@@ -162,14 +168,17 @@ export interface AssistantToolCall {
 }
 ```
 
-### Providers (selected by `AI_PROVIDER` env)
+### Providers (would be selected by an `AI_PROVIDER` env var — not currently read anywhere)
 
 | Provider | Status now | Swap effort |
 |---|---|---|
-| `mock` | **Implemented** — intent matching + retrieval over the typed content; deterministic, offline, streams token-by-token for feel | default |
-| `openai` | Adapter stub | implement `send()` against Responses API + tool-calling |
-| `gemini` | Adapter stub | implement `send()` |
-| `langgraph` | Adapter stub | for an agentic RAG graph |
+| `mock` | **Not implemented.** Planned: intent matching + retrieval over the typed content; deterministic, offline, streams token-by-token for feel | write it |
+| `openai` | Not implemented | implement `send()` against Responses API + tool-calling |
+| `gemini` | Not implemented | implement `send()` |
+| `langgraph` | Not implemented | for an agentic RAG graph |
+
+`AI_PROVIDER` was removed from `.env.example` in the dead-code pass: an env var no code
+reads is a promise the repo does not keep. Re-add it in the same commit that reads it.
 
 ### RAG pipeline (designed; mock-backed)
 
@@ -195,10 +204,19 @@ Keys are never in the client; inference goes through `app/api/assistant/route.ts
 
 ---
 
-## 7. GitHub integration (mock-first, real-swap-ready)
+## 7. GitHub integration (designed; the mock was written, then deleted)
+
+> **NOT IN THE REPO.** `src/lib/github/source.ts` and `src/content/github.mock.ts` did
+> exist — a `GitHubSource` interface, a `MockGitHubSource` with typed fixtures, and a
+> documented REST swap point. `getGitHubSource()` had **zero call sites**: no panel, route
+> or component ever consumed it, and no UI for it was ever designed. An interface with a
+> mock and no consumer is more expensive than nothing — a reader has to work out that it
+> is unused, and it reads as architecture theatre. All of it was deleted, along with the
+> `Repo` / `ActivityEvent` / `WorkItem` types and the `GITHUB_SOURCE` env var. The design
+> below is kept as the shape to rebuild if a repos panel is ever actually designed.
 
 ```ts
-// src/lib/github/types.ts
+// former src/lib/github/source.ts — recover with `git show <pre-deletion>:<path>`
 export interface GitHubSource {
   recentRepos(): Promise<Repo[]>
   recentActivity(): Promise<ActivityEvent[]>
@@ -206,9 +224,8 @@ export interface GitHubSource {
 }
 ```
 
-`MockGitHubSource` (typed fixtures) ships now. `RestGitHubSource` (hits the GitHub REST
-API from a server route, token from env, cached/revalidated) is the documented swap point
-in `src/lib/github/source.ts`. Components depend only on the interface.
+Rebuilding it needs three things this repo does not have: a `GITHUB_TOKEN`, a designed
+UI, and a decision about caching/rate limits. Build the consumer first, then the source.
 
 ---
 
@@ -235,6 +252,9 @@ One content layer feeds pages, the OS UI, the AI, and structured data. No duplic
   assistant (inference failure → graceful message), and each lazy workspace section.
 - **Suspense** boundaries: Canvas + GLB, each route segment, assistant.
 - **Strict TS, no `any`.** Content, AI events, tool calls, and the GLTF result are all typed.
-- **Env-driven config** (`AI_PROVIDER`, `GITHUB_TOKEN`, model ids) — never hardcoded.
-- **Feature flags** (`NEXT_PUBLIC_ENABLE_3D`, quality auto-detect) so the cinematic can be
+- **Env-driven config** (*planned*: `AI_PROVIDER`, `GITHUB_TOKEN`, model ids) — never
+  hardcoded. Today the only vars any code reads are `NEXT_PUBLIC_SITE_URL`,
+  `NEXT_PUBLIC_CLARITY_ID` and Vercel's own `VERCEL_*`; `.env.example` lists exactly those.
+- **Feature flags** (*`NEXT_PUBLIC_ENABLE_3D` was never read by any code and has been
+  removed*; the live gate is the `useCanRender3D` capability check) so the cinematic can be
   killed instantly without code changes if a regression ships.

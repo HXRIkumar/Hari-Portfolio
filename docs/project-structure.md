@@ -54,13 +54,13 @@ hari-portfolio/
 │  │
 │  ├─ content/                   # TYPED CONTENT LAYER — single source of truth
 │  │  ├─ profile.ts              # bio, roles, taglines, focus areas
-│  │  ├─ projects.ts            # Project[] (Talbotiq, Apollo, Smart Resume AI, ML)
-│  │  ├─ research.ts            # Research entries, experiments, papers
-│  │  ├─ resume.ts              # education/experience/internships/certs/skills
-│  │  ├─ experience.ts         # roles & internships
+│  │  ├─ projects.ts            # Project[] — the four case studies
 │  │  ├─ journey.ts            # 2023→2026 timeline stages
-│  │  ├─ github.mock.ts        # typed GitHub fixtures
+│  │  ├─ site.ts               # siteConfig (URL resolver), navSections
 │  │  └─ index.ts              # barrel + content helpers
+│  │  # PLANNED, not present: research.ts, experience.ts.
+│  │  # DELETED: resume.ts (exported, imported by nothing) and github.mock.ts
+│  │  #          (fixtures for a source with zero call sites).
 │  │
 │  ├─ lib/
 │  │  ├─ ai/                    # assistant: types, providers (mock/openai/gemini/langgraph), retriever, tools
@@ -98,7 +98,8 @@ hari-portfolio/
 ├─ next.config.ts                # transpile drei, GLB loader, image domains, headers
 ├─ tailwind.config.ts            # design tokens → Tailwind theme
 ├─ tsconfig.json                 # strict; path aliases (@/…)
-├─ .env.example                  # AI_PROVIDER, GITHUB_TOKEN, model ids (no secrets committed)
+├─ .env.example                  # only vars the code reads: NEXT_PUBLIC_SITE_URL,
+│                                #   NEXT_PUBLIC_CLARITY_ID (no secrets committed)
 └─ package.json
 ```
 
@@ -140,5 +141,7 @@ layer feeds: SSG pages, the workspace UI, the AI retriever, and JSON-LD. There i
 copy of the truth. Placeholder assets are referenced from `public/images` and rendered with
 a visible `Placeholder` badge until real assets land.
 
-The **swap points** (mock → real) are explicitly commented in:
-`src/lib/ai/provider.ts`, `src/lib/ai/retriever.ts`, `src/lib/github/source.ts`.
+The **swap points** (mock → real) were to be commented in `src/lib/ai/provider.ts`,
+`src/lib/ai/retriever.ts` and `src/lib/github/source.ts`. **None of those files exist:**
+the `ai/` layer was never written, and `github/source.ts` was deleted for having zero call
+sites. See `architecture.md` §6–§7, which are now marked as designs rather than features.

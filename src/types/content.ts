@@ -104,69 +104,9 @@ export interface ResearchItem {
   link?: ProjectLink
 }
 
-export interface TimelineEntry {
-  org: string
-  role: string
-  type: 'full-time' | 'internship' | 'contract' | 'education'
-  start: string
-  end: string
-  location: string
-  summary: string
-  highlights: string[]
-  stack?: string[]
-}
-
-export interface Certification {
-  name: string
-  issuer: string
-  year: string
-  link?: string
-}
-
-export interface SkillGroup {
-  category: string
-  skills: string[]
-}
-
-export interface ResumeData {
-  education: TimelineEntry[]
-  experience: TimelineEntry[]
-  internships: TimelineEntry[]
-  certifications: Certification[]
-  skills: SkillGroup[]
-  achievements: string[]
-}
-
 export interface JourneyStage {
   year: string
   title: string
   body: string
   highlights: string[]
-}
-
-/* ── GitHub (mock-first; interface lives in src/lib/github) ── */
-
-export interface Repo {
-  name: string
-  description: string
-  language: string
-  stars: number
-  forks: number
-  url: string
-  updatedAt: string
-  topics: string[]
-}
-
-export interface ActivityEvent {
-  type: 'push' | 'pr' | 'release' | 'create'
-  repo: string
-  message: string
-  date: string
-}
-
-export interface WorkItem {
-  title: string
-  repo: string
-  status: 'in-progress' | 'planned' | 'shipped'
-  description: string
 }

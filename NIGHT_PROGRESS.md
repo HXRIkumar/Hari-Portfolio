@@ -300,3 +300,57 @@ Verify:
 - Post-edit grep for `17/17|7/7|5/5|100/100` across `docs/` + `CLAUDE.md` returns only
   the four lines that explicitly quote the old claims in order to retract them.
 Commit: (this commit — the task-6 commit on main)
+
+## Task 7 — Delete the dead code — DONE
+Pass: 2  Time: 06:14
+What changed: Deleted the three unconsumed modules the queue named, the types that only
+they used, and every env var no code reads. Then fixed the docs that described them, so
+the deletion does not just move the dishonesty into `/docs`.
+Files deleted: `src/content/resume.ts` (103 lines), `src/content/github.mock.ts` (98),
+`src/lib/github/source.ts` (35) — `src/lib/github/` is now gone entirely.
+Files modified: `src/content/index.ts`, `src/types/content.ts`, `.env.example`,
+`docs/architecture.md`, `docs/project-structure.md`, `docs/DEPLOYMENT.md`.
+Zero-call-site evidence (grep over `src app e2e scripts`, before deleting):
+- `resume`: only `src/content/index.ts:4` re-exported it and `src/content/resume.ts`
+  itself imported its type. No component, route or test read it. The 33 hits for the word
+  "resume" elsewhere are all `profile.social.resumeUrl` / `hari-k-resume.pdf` — the PDF
+  CTA, which is untouched (Hard Rule 4).
+- `getGitHubSource`: 1 definition, **0 callers**. `mockRepos`/`mockActivity`/
+  `mockCurrentWork`: imported only by the source file that nothing called.
+Types pruned as orphans created by this deletion (each verified to have no remaining
+reference): `ResumeData`, and `TimelineEntry`/`Certification`/`SkillGroup` which existed
+only to type it; `Repo`, `ActivityEvent`, `WorkItem` and their section comment.
+`JourneyStage` kept (used by `journey.ts`).
+Noted, NOT deleted — pre-existing dead code outside this task's scope: `ResearchItem` and
+`ResearchKind` in `src/types/content.ts` have zero references (the planned `research.ts`
+was never written). Flagging rather than removing; say the word and it goes.
+`.env.example` pruned to only what `grep -rn "process.env." src app` actually finds:
+`NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_CLARITY_ID`. Dropped `AI_PROVIDER`,
+`GITHUB_SOURCE`, `NEXT_PUBLIC_ENABLE_3D` (all three read by nothing), plus the commented
+`OPENAI_API_KEY` / `GEMINI_API_KEY` / `AI_MODEL` / `GITHUB_TOKEN` / `GITHUB_USERNAME`
+block. The file now states the rule: a var here that no code reads is a promise the repo
+does not keep. `VERCEL_*` are documented in place as platform-set, and `ANALYZE` / `CI` as
+build-only.
+Docs corrected, because deleting code silently would have left the docs lying again:
+- `docs/architecture.md` §6 (AI Assistant) now opens with **NOT BUILT** — there is no
+  `src/lib/ai/`, no `app/api/assistant/`, no chat UI. Its provider table listed the `mock`
+  provider as "**Implemented**"; it never was, and now says so.
+- `docs/architecture.md` §7 (GitHub) retitled and marked NOT IN THE REPO, with why the
+  mock was deleted (interface + fixtures + zero consumers = theatre) and what rebuilding
+  would need first: a token, a designed UI, a caching decision. Design kept as the shape.
+- `docs/architecture.md` §"Env-driven config"/"Feature flags" corrected to the vars that
+  exist; `NEXT_PUBLIC_ENABLE_3D` never gated anything — `useCanRender3D` is the real gate.
+- `docs/project-structure.md`: content tree corrected (also marks `research.ts` and
+  `experience.ts` as planned-not-present), `.env.example` description corrected, and the
+  "swap points are commented in these three files" line corrected — none of the three
+  files exists.
+- `docs/DEPLOYMENT.md` §4: the "Résumé data" bullet no longer points at a deleted file; it
+  now says rebuild from the owner's real data rather than reviving placeholders.
+Verify:
+- `npm run typecheck` -> exit 0 (this is the real check for orphaned types under
+  `noUnusedLocals`). `npm run lint` -> exit 0. `npm run build` -> exit 0, 17/17 static
+  pages, shared First Load JS unchanged at 103 kB.
+- `npx playwright test` -> **34 passed** — the deletion is invisible to every route, so
+  nothing consumed it, exactly as the greps predicted.
+- Net: **-339 / +66** lines across 9 files; 3 source files and 7 type definitions gone.
+Commit: (this commit — the task-7 commit on main)
