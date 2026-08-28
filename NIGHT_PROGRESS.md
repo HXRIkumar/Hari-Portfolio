@@ -424,3 +424,54 @@ Verify:
   deprecation notice is gone from every run. Grep for `next lint` across `docs/`,
   `CLAUDE.md`, `package.json` and `.github/` returns zero hits.
 Commit: (this commit — the task-9 commit on main)
+
+## Task 10 — Loading state — DONE
+Pass: 2  Time: 07:05
+What changed: Added `app/loading.tsx` plus the CSS it needs, so a slow route transition
+shows the site's own "system voice" instead of an empty column — and two e2e tests that
+prove it actually renders, because on a fully static site this state is otherwise
+invisible and easy to ship broken.
+Files: `app/loading.tsx` (new), `e2e/loading.spec.ts` (new), `app/globals.css`,
+`docs/DEPLOYMENT.md`, `CLAUDE.md`.
+Design decisions:
+- Matches `not-found.tsx` and `error.tsx` exactly: `grid min-h-dvh place-items-center`,
+  a `label-mono` kicker, mono body copy. All three states occupy the same box, so moving
+  between them never jumps the layout.
+- Copy is the terminal voice already used in `ScenePoster`/`BootSequence`:
+  `Loading` / `Opening workspace_`.
+- The bar is **indeterminate** — a 40%-wide accent sweep. There is no real progress
+  figure available, so it must not draw something that implies one.
+- Motion lives in `.loading-track` in `globals.css`, not in Tailwind arbitrary values,
+  so the reduced-motion rule is a plain `@media (prefers-reduced-motion: reduce)` block
+  that **freezes** the sweep into a static dimmed rail rather than removing the bar —
+  the "still working" signal has to survive.
+- A11y: `aria-busy` on the section, `aria-hidden` on the decorative bar, and a
+  `role="status"` `sr-only` "Loading page" — the visible copy is styling, the status node
+  is what actually gets announced.
+Verify:
+- `npm run typecheck` -> exit 0. `npm run lint` -> exit 0 (`--max-warnings=0`; the first
+  draft tripped `consistent-type-imports` with an inline `import()` type — fixed, not
+  suppressed). `npm run build` -> exit 0, 17/17 static pages, shared First Load JS
+  unchanged at 103 kB.
+- `npx playwright test` -> **36 passed** (34 + the 2 new), and re-run a second time to
+  confirm: 36 passed again.
+Proving a loading state that "never happens" — worth recording, since it is the whole
+difficulty of this task:
+- A full-document `goto` can never show `loading.tsx`; it just serves prerendered HTML.
+  The test has to do a real client-side navigation.
+- `next/link` **prefetches** the destination RSC payload the moment the link is in the
+  viewport, so the click then resolves from the router cache with no suspense at all.
+  Prefetches are identified by the `Next-Router-Prefetch` header and aborted; the real
+  navigation request is delayed. Both routes must be installed *before* `goto` or the
+  prefetch has already landed.
+- First version used a 1500ms delay: passed alone, **flaked in the full suite**. Under
+  worker contention Playwright's first poll can land after the payload has arrived, so the
+  state is already gone. Fixed by widening to 5000ms and pinning the file to serial mode —
+  the window must be wider than a scheduling hiccup, not merely wider than the render.
+  Not fixed by loosening the assertion.
+- The reduced-motion test reads `getComputedStyle(el, '::after').animationName` and
+  requires `'none'` — the freeze is asserted on the pseudo-element that actually animates.
+Docs kept in step: the test count in `docs/DEPLOYMENT.md` §3.1 and `CLAUDE.md` moved
+34 -> **36** with the new area described. (Task 6's rule: never edit the digit without
+running the suite. It was run.)
+Commit: (this commit — the task-10 commit on main)

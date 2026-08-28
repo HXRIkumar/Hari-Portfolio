@@ -141,6 +141,26 @@
     color: var(--color-fg-subtle);
   }
 
+  /* route-transition loading bar (app/loading.tsx) — indeterminate: there is no
+     real progress to report, so it must not pretend to have one. */
+  .loading-track {
+    position: relative;
+    height: 2px;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: var(--color-surface-2);
+  }
+  .loading-track::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 40%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+    animation: loading-sweep 1.15s ease-in-out infinite;
+  }
+
   /* the workstation panel material (subtle inner highlight + soft drop) */
   .panel {
     background-color: var(--color-surface-1);
@@ -148,6 +168,26 @@
     box-shadow:
       inset 0 1px 0 oklch(1 0 0 / 0.04),
       0 12px 40px -12px oklch(0 0 0 / 0.6);
+  }
+}
+
+@keyframes loading-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(350%);
+  }
+}
+
+/* Reduced motion: keep the bar (it is the "still working" signal) but stop it
+   moving — a static, dimmed accent rail instead of a sweep. */
+@media (prefers-reduced-motion: reduce) {
+  .loading-track::after {
+    animation: none;
+    width: 100%;
+    background: var(--color-accent);
+    opacity: 0.55;
   }
 }
 

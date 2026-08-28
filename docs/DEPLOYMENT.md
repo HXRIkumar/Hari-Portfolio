@@ -48,9 +48,9 @@ Last full run — **2026-08-28**, Node 22.23.1, Next 15.5.19, Playwright 1.62.1:
 | `typecheck` | exit 0, no diagnostics |
 | `lint` | exit 0, no warnings |
 | `build` | exit 0, **17** pages prerendered (4 case studies SSG); `/` First Load JS 141 kB, shared 103 kB |
-| `playwright test` | **34 passed**, 0 failed (~1.5 min, 2 workers, chromium, against `next start` on :3100) |
+| `playwright test` | **36 passed**, 0 failed (~1.9 min, 2 workers, chromium, against `next start` on :3100) |
 
-The 34 tests, by area: **11** routes (all 7 real routes 200 + exactly one `h1` + zero
+The 36 tests, by area: **11** routes (all 7 real routes 200 + exactly one `h1` + zero
 console/page/failed-request errors; a real 404 page; `robots.txt` + `sitemap.xml` origins;
 dependent static assets; JSON-LD parses with Person + WebSite) · **6** legacy redirects
 (`/research`, `/experience`, `/resume` — raw 308 + `Location`, and a real navigation) ·
@@ -61,7 +61,10 @@ proving the error boundary degrades instead of dying) · **7** lightbox keyboard
 **5** boot cinematic at fixed scroll positions (hero owns scroll 0 with the browser `inert`;
 at track progress 0.55 the canvas is mounted, the GLB fetched, the hero faded and the
 in-screen browser opaque, interactive and projected; at 0.95 the laptop has receded; tabs
-announce via `aria-live`; a project opens in-screen, moves focus, and Back returns).
+announce via `aria-live`; a project opens in-screen, moves focus, and Back returns) ·
+**2** route loading state (a client-side navigation with its RSC prefetch aborted and its
+payload held back shows `app/loading.tsx` and then hands over to the real page; the sweep
+is frozen, not removed, under reduced motion).
 
 The two `/_vercel/*/script.js` 404s are expected off-Vercel and are filtered **by URL** in
 `e2e/helpers.ts`, so a genuinely missing asset still fails the suite. They resolve on the
