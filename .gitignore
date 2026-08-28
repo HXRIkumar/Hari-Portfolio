@@ -39,7 +39,7 @@ yarn-error.log*
 /*-screen/
 /hero.png
 
-# Playwright artifacts (task 4)
+# Playwright artifacts — traces, screenshots and HTML reports are per-run output
 /test-results/
 /playwright-report/
 /blob-report/

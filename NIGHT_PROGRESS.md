@@ -354,3 +354,40 @@ Verify:
   nothing consumed it, exactly as the greps predicted.
 - Net: **-339 / +66** lines across 9 files; 3 source files and 7 type definitions gone.
 Commit: (this commit — the task-7 commit on main)
+
+## Task 8 — Repo hygiene — DONE (near no-op; verified rather than changed)
+Pass: 2  Time: 06:22
+What changed: Almost nothing, because the ignores the queue asked for were already
+correct. Only edit: replaced the `# Playwright artifacts (task 4)` comment — an internal
+reference that means nothing to a future reader — with what the entries are for.
+Files: `.gitignore`.
+Every item the queue listed, checked against the current file:
+| Asked for | State |
+|---|---|
+| `.next/` | already ignored (`/.next/`, plus `.next/analyze`) |
+| `tsconfig.tsbuildinfo` | already ignored (`*.tsbuildinfo`) |
+| `node_modules/` | already ignored (`/node_modules`) |
+| `test-results/` | ignored — added in Task 4, when Playwright first produced them |
+| `playwright-report/` | ignored — same, alongside `/blob-report/` + `/playwright/.cache/` |
+`git rm -r --cached` was a **no-op, as Task 1 predicted**:
+`git ls-files | grep -E "^\.next/|tsbuildinfo|^node_modules/|^test-results/|^playwright-report/"`
+returns nothing. Nothing stale was ever tracked. The queue's "stale 95 MB `.next/`" and
+"414 KB tsbuildinfo" exist on disk (285 MB and 432 KB right now) but only in the working
+tree — they were never committed, so there is nothing to remove from the index.
+Wider hygiene audit while here (all clean, nothing to fix):
+- **151 tracked files.** Largest is `public/models/macbook-opt.glb` at 1.2 MB; then
+  `package-lock.json` 256 KB; then real project screenshots at 48–80 KB each. No stray
+  binaries, no build output, no secrets.
+- `git status --porcelain` is **empty** — no untracked strays. The ignored top-level
+  entries are exactly the expected set: `.next/`, `node_modules/`, `tsconfig.tsbuildinfo`,
+  `next-env.d.ts` (Next regenerates it), `test-results/`, `hero.png` and the four
+  `*-screen/` raw-capture folders.
+Honest note: `git count-objects -vH` reports `size-pack: 0 bytes` — the repo has never
+been packed, so every object including the deleted 8.3 MB GLB blob sits loose in `.git`.
+`git gc` would pack them, but that rewrites nothing and was not asked for; the blob stays
+reachable from history either way (see Task 3's caveat). Left alone deliberately.
+Verify:
+- `git ls-files` cross-check above; `git status` clean.
+- `npm run typecheck` -> exit 0, `npm run lint` -> exit 0, `npm run build` -> exit 0
+  (17/17). A `.gitignore` comment cannot affect these; run for the record, not for doubt.
+Commit: (this commit — the task-8 commit on main)
