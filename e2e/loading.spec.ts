@@ -1,75 +1,79 @@
 import { test, expect, type Page } from '@playwright/test'
 
 /**
- * `app/loading.tsx`. Every route is statically generated, so on a normal connection
- * this state is a frame or two and asserting it would be a race. To test it at all,
- * the RSC payload for the destination is held back deliberately — that is the slow
- * case the file exists for.
+ * The motion contract of the route loading state (`app/loading.tsx` +
+ * `.loading-track` in `app/globals.css`): the sweep animates normally, and under
+ * `prefers-reduced-motion: reduce` it FREEZES rather than disappearing — the bar is
+ * the "still working" signal and has to survive.
  *
- * Client-side navigation, not `goto`: a full document load never shows a
- * `loading.tsx`, it just serves the prerendered HTML.
+ * ── Why this tests the CSS and not the router ────────────────────────────────
+ * `app/loading.tsx` cannot be deterministically observed through a real navigation
+ * on this site. Measured, over repeated runs against `next start`:
  *
- * Two things have to be defeated, in this order:
- *  1. `next/link` **prefetches** the destination's RSC payload as soon as the link
- *     enters the viewport. If that lands, the click resolves from the router cache
- *     with no suspense at all. Prefetches are identified by the
- *     `Next-Router-Prefetch` header and aborted.
- *  2. The real navigation request is then delayed, which is what opens the boundary.
- * Both routes are installed BEFORE `goto`, or the prefetch has already happened.
+ *  · Every route is statically generated and `next/link` prefetches the destination
+ *    as soon as the link is in the viewport, so a normal click resolves from the
+ *    router cache with no suspense at all — nothing to see.
+ *  · Delay every RSC request (prefetch included) and the click coalesces with the
+ *    in-flight prefetch. Next then shows the loading boundary only SOMETIMES:
+ *    `seen` was true in 2 of 6 identical runs. It is scheduling-dependent.
+ *  · Abort the prefetch instead and the click stops being a client-side navigation
+ *    altogether — it becomes a full document load (the injected probe object is wiped
+ *    and the URL changes instantly, with the delay never applied). Prerendered HTML
+ *    is served, and again there is no loading state.
+ *
+ * An earlier version of this file appeared to cover the full flow. It did not: its
+ * "and then it hands over to the real page" assertion used
+ * `getByRole('heading', { level: 1 })`, which matched the ORIGIN page's own h1 while
+ * the browser had never left it. It passed while proving nothing. Rather than keep a
+ * flaky test of a race, this file pins the part that is a real, testable contract,
+ * and states plainly what is not covered.
+ *
+ * NOT covered here: that Next actually mounts `app/loading.tsx` during a slow
+ * navigation. That is Next's own Suspense behaviour, and on a fully static site with
+ * prefetching a visitor may rarely see it at all.
  */
-// Deliberately generous. At 1500ms this passed alone and flaked in the full suite:
-// under worker contention Playwright's first poll can land after the payload has
-// already arrived, and the state it is looking for is gone. The window has to be
-// wider than any scheduling hiccup, not merely wider than the render.
-const NAV_DELAY_MS = 5000
 
-/** Aborts RSC prefetches and slows the real navigation, so loading.tsx is observable. */
-async function slowRscNavigation(page: Page) {
-  await page.route(/_rsc=/, async (route) => {
-    if (route.request().headers()['next-router-prefetch'] === '1') return route.abort()
-    await new Promise((r) => setTimeout(r, NAV_DELAY_MS))
-    await route.continue()
+/** Injects the loading markup so the real stylesheet styles it, and reads the sweep. */
+async function readSweep(page: Page) {
+  return page.evaluate(() => {
+    const host = document.createElement('div')
+    host.setAttribute('data-test-loading', '')
+    host.innerHTML = '<div class="loading-track"></div>'
+    document.body.appendChild(host)
+    const track = host.firstElementChild as HTMLElement
+    const after = getComputedStyle(track, '::after')
+    const result = {
+      animationName: after.animationName,
+      width: after.width,
+      trackHeight: getComputedStyle(track).height,
+      present: after.content !== 'none',
+    }
+    host.remove()
+    return result
   })
 }
 
-// One worker for this file: both tests hold a navigation open for 5s, and running
-// them against each other only adds contention to the thing being timed.
-test.describe.configure({ mode: 'serial' })
+test.describe('route loading state — motion contract', () => {
+  test('the sweep animates when motion is allowed', async ({ page }) => {
+    await page.goto('/contact', { waitUntil: 'load' })
+    const sweep = await readSweep(page)
 
-test.describe('route loading state', () => {
-  test('a slow client-side navigation shows the loading state, then the page', async ({
-    page,
-  }) => {
-    await slowRscNavigation(page)
-    await page.goto('/contact', { waitUntil: 'networkidle' })
-
-    await page.getByRole('navigation').getByRole('link', { name: 'Work' }).first().click()
-
-    // The loading state, including what a screen reader is told.
-    await expect(page.getByText('Opening workspace_')).toBeVisible()
-    await expect(page.getByRole('status')).toHaveText('Loading page')
-    // The site chrome must survive the transition — only the content area swaps.
-    await expect(page.getByRole('banner')).toBeVisible()
-
-    // ...and it hands over to the real page rather than getting stuck.
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await expect(page.getByText('Opening workspace_')).toHaveCount(0)
+    expect(sweep.present, 'the ::after sweep element must exist').toBe(true)
+    expect(sweep.animationName).toBe('loading-sweep')
+    // A 2px rail with a partial-width sweep: indeterminate by construction, because
+    // there is no real progress figure to report.
+    expect(sweep.trackHeight).toBe('2px')
+    expect(sweep.width).not.toBe(sweep.trackHeight)
   })
 
-  test('the loading bar is frozen, not removed, under reduced motion', async ({ page }) => {
+  test('the sweep freezes — and the bar stays — under reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await slowRscNavigation(page)
-    await page.goto('/contact', { waitUntil: 'networkidle' })
+    await page.goto('/contact', { waitUntil: 'load' })
+    const sweep = await readSweep(page)
 
-    await page.getByRole('navigation').getByRole('link', { name: 'Work' }).first().click()
-    await expect(page.getByText('Opening workspace_')).toBeVisible()
-
-    const bar = page.locator('.loading-track')
-    await expect(bar).toBeVisible()
-    // The sweep is on ::after — read the pseudo-element, not the track itself.
-    const animation = await bar.evaluate(
-      (el) => getComputedStyle(el, '::after').animationName,
+    expect(sweep.animationName, 'the sweep must not animate under reduced motion').toBe('none')
+    expect(sweep.present, 'the bar itself must NOT be removed — it is the status signal').toBe(
+      true,
     )
-    expect(animation, 'the sweep must not animate under reduced motion').toBe('none')
   })
 })

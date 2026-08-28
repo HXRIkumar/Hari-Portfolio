@@ -475,3 +475,43 @@ Docs kept in step: the test count in `docs/DEPLOYMENT.md` §3.1 and `CLAUDE.md` 
 34 -> **36** with the new area described. (Task 6's rule: never edit the digit without
 running the suite. It was run.)
 Commit: (this commit — the task-10 commit on main)
+
+## Task 10 — CORRECTION to the entry above (loading-state tests) — DONE
+Pass: 2  Time: 07:41
+The two tests committed with Task 10 did not prove what that entry claimed. Replaced.
+Files: `e2e/loading.spec.ts` (rewritten). No source change — `app/loading.tsx` and the
+CSS are untouched and correct.
+What was wrong:
+1. **A false pass.** The "…then it hands over to the real page" assertion used
+   `getByRole('heading', { level: 1 })`. During a pending transition React keeps the
+   ORIGIN page on screen, so that matched `/contact`'s own h1 while the browser had
+   never left `/contact`. Instrumented: `url: /contact`, `h1: "Let's build something
+   that ships"` at the moment the test declared success.
+2. **A race dressed as a pass.** `loading.tsx` paints ~5ms after the click and is
+   replaced by the previous page ~300ms later, so `expect(...).toBeVisible()` was
+   polling a ~300ms window — which is why it flaked in the full suite.
+What the instrumentation actually established (6 identical runs each):
+- Delay every RSC request, prefetch included: the click coalesces with the in-flight
+  prefetch and Next shows the loading boundary in only **2 of 6** runs. It is
+  scheduling-dependent, not deterministic.
+- Abort the prefetch instead: the click stops being a client-side navigation at all —
+  it becomes a **full document load** (injected probe object wiped, URL changes
+  instantly, the delay never applied), which serves prerendered HTML and never shows a
+  loading state. So the earlier "abort" variant never exercised the feature either.
+- Conclusion: on this site — every route statically generated, every link prefetched —
+  `app/loading.tsx` cannot be deterministically driven through the router, and a real
+  visitor may rarely see it. The file is still correct and worth having; its practical
+  impact is smaller than the original entry implied.
+What is now tested (2 tests, deterministic — 3 consecutive clean runs):
+- The **motion contract**, which is the part that can actually regress: the loading
+  markup is injected into a real page so the real stylesheet applies, then
+  `getComputedStyle(track, '::after')` is read. Motion allowed ->
+  `animation-name: loading-sweep`, a 2px rail with a partial-width sweep (indeterminate
+  by construction). Reduced motion -> `animation-name: none` **and the bar still
+  present**, because the bar is the status signal and must not be removed.
+- The spec header states plainly what is NOT covered and why, with the measured
+  numbers, so nobody re-derives this from scratch.
+Verify: `npm run typecheck` -> exit 0. `npm run lint` -> exit 0. `npx playwright test`
+-> **40 passed** (36 previous + the 4 added by Task 11 in the next commit; the loading
+count is unchanged at 2). The loading spec alone: 3 runs, 2 passed each time.
+Commit: (this commit — the task-10 correction commit on main)
