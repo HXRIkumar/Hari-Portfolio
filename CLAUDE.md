@@ -76,7 +76,7 @@ Zustand · deployed on Vercel.
 ```bash
 npm run dev          # dev server — must work after every phase
 npm run build        # production build — must pass
-npm run lint         # eslint (incl. jsx-a11y)
+npm run lint         # eslint CLI: `eslint . --max-warnings=0` (incl. jsx-a11y)
 npm run typecheck    # tsc --noEmit (strict)
 
 # GLB inspection / optimization (see docs/3d-model-analysis.md §8–§9)
