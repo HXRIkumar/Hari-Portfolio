@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { collectErrors, ROUTES } from './helpers'
+import { collectErrors, EXPECTED_ORIGIN, ROUTES } from './helpers'
 
 test.describe('routes', () => {
   for (const route of ROUTES) {
@@ -34,15 +34,22 @@ test.describe('routes', () => {
     // /dev/* must stay out of the index (dev-only calibration harnesses).
     expect(robotsBody).toContain('/dev/')
     expect(robotsBody).toContain('Sitemap:')
-    // A localhost base URL must never ship in production metadata.
-    expect(robotsBody).not.toContain('localhost')
+    // The base URL must be whatever siteConfig resolved at BUILD time, and nothing
+    // else. Unset locally that is localhost:3000 by design, so asserting "never
+    // localhost" would just fail every local run; asserting the resolver's own
+    // contract is the check that actually catches a hardcoded or leaked origin.
+    expect(robotsBody).toContain(`Sitemap: ${EXPECTED_ORIGIN}/sitemap.xml`)
+    expect(robotsBody).toContain(`Host: ${EXPECTED_ORIGIN}`)
+    if (process.env.NEXT_PUBLIC_SITE_URL) expect(robotsBody).not.toContain('localhost')
 
     const sitemap = await request.get('/sitemap.xml')
     expect(sitemap.status()).toBe(200)
     const sitemapBody = await sitemap.text()
     for (const route of ROUTES) {
       const suffix = route === '/' ? '' : route
-      expect(sitemapBody, `sitemap missing ${route}`).toContain(`${suffix}</loc>`)
+      expect(sitemapBody, `sitemap missing ${route}`).toContain(
+        `${EXPECTED_ORIGIN}${suffix}</loc>`,
+      )
     }
   })
 

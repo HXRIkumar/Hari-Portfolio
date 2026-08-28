@@ -17,7 +17,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 2 : undefined,
+  // Capped locally too: the cinematic specs each mount a WebGL scene, and more
+  // concurrent GPU contexts than this starves their rAF loop into false timeouts.
+  workers: 2,
   reporter: process.env.CI ? [['github'], ['list']] : [['list']],
   timeout: 45_000,
   expect: { timeout: 10_000 },

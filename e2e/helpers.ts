@@ -40,6 +40,17 @@ export function collectErrors(page: Page): CollectedErrors {
   return out
 }
 
+/**
+ * The absolute origin `siteConfig.url` resolved at build time (src/content/site.ts):
+ * NEXT_PUBLIC_SITE_URL, else a Vercel domain, else localhost:3000. Metadata,
+ * sitemap, robots, OG and JSON-LD all derive from it — so it is asserted, not
+ * assumed, and a build that leaks the wrong origin fails the suite.
+ */
+export const EXPECTED_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(
+  /\/$/,
+  '',
+)
+
 /** Every real, indexable route the site serves. Mirrors app/sitemap.ts. */
 export const ROUTES = [
   '/',

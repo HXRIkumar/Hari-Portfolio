@@ -38,3 +38,9 @@ yarn-error.log*
 # (and any scratch exports) out of the repo + Vercel deploy upload
 /*-screen/
 /hero.png
+
+# Playwright artifacts (task 4)
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/

@@ -112,3 +112,71 @@ Verify:
   1,237,004 bytes (the scene's model still serves); `/models/macbook.glb` -> 404
   (the dead 8.3 MB is gone from the deploy surface).
 Commit: (this commit — the task-3 commit on main)
+
+## Task 4 — Playwright smoke suite — DONE
+Pass: 2  Time: 04:38
+What changed: Finished and made honest the e2e suite that pass 1 had left uncommitted
+to the ledger. Added the missing boot-cinematic + in-MacBook flow spec, deleted the
+reconnaissance probe, fixed four tests that were passing/failing for the wrong reason,
+and wired `test:e2e` scripts.
+Files: `e2e/cinematic.spec.ts` (new), `e2e/fallback.spec.ts`, `e2e/lightbox.spec.ts`,
+`e2e/routes.spec.ts`, `e2e/helpers.ts`, `playwright.config.ts`, `package.json`,
+`.gitignore`; `e2e/_probe.spec.ts` (deleted).
+Install: `@playwright/test` 1.62.1 was already present and chromium already in
+`~/Library/Caches/ms-playwright` — no network install was needed, so the BLOCKED
+branch of this task never applied.
+Coverage now (34 tests, all chromium against `next start` on :3100):
+- routes (11): all 7 real routes 200 + exactly one h1 + zero console/page/request
+  errors; unknown route -> real 404 page with a working way back; robots.txt +
+  sitemap.xml; the static assets the pages depend on; JSON-LD parses and carries
+  Person + WebSite.
+- redirects (6): `/research`, `/experience`, `/resume` asserted twice — raw 308 +
+  `Location` header (what crawlers read) and a real navigation that lands and renders.
+- fallback (5): reduced-motion, no-WebGL2, phone viewport, Save-Data all reach
+  `FlatWorkspace` with **zero** canvas, zero GLB fetch and no three chunk; plus the
+  GLB-abort case that proves the task-2 error boundary degrades instead of dying.
+- lightbox (7): open reports "image N of 5", arrows navigate and wrap both ways, Esc
+  closes and returns focus to the exact trigger, the X button and the backdrop both
+  do the same, Tab stays trapped for 8 stops, body scroll locks and unlocks.
+- cinematic (5): at scroll 0 the hero owns the screen and the browser is `inert`; at
+  a FIXED scroll (track progress 0.55 = 1337px) the canvas is mounted, the GLB was
+  fetched, the hero has faded to 0 and stopped taking clicks, and the in-screen
+  browser is opacity 1 / not inert / pointer-events auto / projected to a real box;
+  at 0.95 the laptop has receded and the browser is inert again; the section tabs
+  announce via aria-live; a project opens in-screen, moves focus to the case-study
+  heading, and Back returns.
+Four tests were wrong, not four bugs found — recorded because the difference matters:
+1. `test.use({ reducedMotion: 'reduce' })` never reached `window.matchMedia` in this
+   Chromium (probed: `matches === false`), so the "reduced motion" test was silently
+   exercising the **3D** path and its no-canvas assertion only passed by luck. Now set
+   with `page.emulateMedia()` and the emulation itself is asserted before the test body.
+2. The suite claimed to test `ScenePoster` via `/dev/poster`. `/dev/poster` is a
+   different thing — a WebGL harness that renders the real 3D MacBook for capturing
+   the hero still. And `ScenePoster` is **unreachable from any route**: it is the
+   fallback for `CinematicSection`, which still has zero call sites. Test removed and
+   replaced with the phone + Save-Data paths, which are real users. Carried to Task 6.
+3. `robots.txt` "must not contain localhost" cannot hold for a local build — the
+   resolver's documented last resort *is* localhost:3000. Replaced with the resolver's
+   actual contract: robots + every sitemap `<loc>` must equal the origin
+   `NEXT_PUBLIC_SITE_URL` resolves to, and the not-localhost check now runs only when
+   that var is set. Catches a hardcoded origin; no longer red by design.
+4. The GLB-abort test asserted zero `pageerror`. drei's GLTF cache rejects its promise
+   outside React's tree, so `Could not load /models/macbook-opt.glb` reaches
+   `window.onerror` no matter what the boundary does. Narrowed to "nothing except
+   that message" — the degradation itself (hero survives, `#flat-about` renders) is
+   still asserted hard.
+Also: local `workers` capped to 2 and `cinematic.spec.ts` pinned to serial mode. Five
+concurrent WebGL scenes on one GPU starved the rAF loop the assertions read, timing
+out `evaluate`/`click` on pages that were fine. Untracked `test-results/` (the autosave
+commit had added it) and gitignored the Playwright artifact dirs — the rest of Task 8
+is still Task 8.
+No 3D constants touched: `CLOSE_ANGLE`, `BOOT_HTML_SCALE`, `LID_MESH_NAMES`,
+`progress.ts`, `stages.ts`, `macbookConfig.ts` all byte-identical. Zero `src/` or
+`app/` source changes in this task — the whole diff is tests, config and ignores.
+Verify:
+- `npm run typecheck` -> exit 0. `npm run lint` -> exit 0, no warnings.
+- `npm run build` -> exit 0, 17/17 static pages, `/` First Load JS unchanged at 141 kB.
+- `npx playwright test` -> **34 passed**, 0 failed, 1.4m (2 workers).
+Known gap: `next lint` only lints the Next source dirs, so `e2e/` is currently
+unlinted. Task 9's move to the ESLint CLI is where that gets fixed.
+Commit: (this commit — the task-4 commit on main)
