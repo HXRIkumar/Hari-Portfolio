@@ -180,3 +180,49 @@ Verify:
 Known gap: `next lint` only lints the Next source dirs, so `e2e/` is currently
 unlinted. Task 9's move to the ESLint CLI is where that gets fixed.
 Commit: (this commit — the task-4 commit on main)
+
+## Task 5 — CI workflow — DONE
+Pass: 2  Time: 05:02
+What changed: Added `.github/workflows/ci.yml` — one `verify` job that runs the same
+four gates a human runs (typecheck, lint, build, e2e) on every push and PR to main,
+with the Playwright browser download cached.
+Files: `.github/workflows/ci.yml` (new), `playwright.config.ts`.
+Workflow shape and why:
+- Triggers: push + PR on `main`, plus `workflow_dispatch`. `concurrency` cancels a
+  superseded run on the same ref. `permissions: contents: read` — nothing here needs
+  write, so nothing gets it.
+- Node comes from `node-version-file: .nvmrc` rather than a literal, so `.nvmrc` (22),
+  `engines.node` (22.x) and CI cannot drift apart. `cache: npm` + `npm ci`.
+- Order is typecheck -> lint -> version probe -> browser cache -> build -> e2e: the
+  cheap gates fail first, and the browser download is warmed while the build runs.
+- Playwright cache key is `playwright-<os>-<version>`, with the version read at run
+  time from `@playwright/test/package.json`. Browser builds are pinned per release, so
+  the version is the only thing that can invalidate them.
+- Both cache branches exist on purpose: a cache HIT restores the browser binaries but
+  not the apt libraries they link against, so `playwright install-deps chromium` still
+  runs. A MISS does `install --with-deps chromium`.
+- `test:e2e:run` (not `test:e2e`) in CI — the build is its own step, so the suite runs
+  tests only and does not build twice.
+- Report + traces uploaded on any non-cancelled outcome, 7-day retention,
+  `if-no-files-found: ignore` so a green run does not fail on a missing artifact.
+- `playwright.config.ts`: added CI-only Chromium launch args
+  (`--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`). GitHub
+  runners have no GPU, and if `getContext('webgl2')` returns null there the five
+  cinematic specs would silently take the FALLBACK path and fail for the wrong
+  reason. Local runs are untouched and still use the real GPU.
+Verify:
+- YAML parses (js-yaml): 1 job, 12 steps, triggers `push`/`pull_request`/
+  `workflow_dispatch`, `node-version-file: .nvmrc`.
+- `npm run typecheck` -> exit 0. `npm run lint` -> exit 0. `npm run build` -> exit 0,
+  17/17 static pages. `npx playwright test` -> **34 passed** (the config edit is
+  CI-gated, so the local run is unchanged).
+Honest limits — this workflow has NOT executed:
+- No git remote is configured (Hard Rule 6 forbids adding one and pushing), so GitHub
+  has never run this file. It is verified as syntax + the commands it invokes, all of
+  which pass locally. First push will be its first real run.
+- The specific unknown is WebGL under SwiftShader on a GPU-less runner: the software
+  path is much slower than the M4, and the cinematic specs assert against a 45s
+  per-test timeout. If they time out on the first real CI run, the fix is to raise
+  `timeout` for that file or gate the five WebGL specs behind a
+  `test.skip(!!process.env.CI_NO_GPU)` — not to weaken the assertions.
+Commit: (this commit — the task-5 commit on main)

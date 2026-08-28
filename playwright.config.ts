@@ -26,6 +26,13 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: 'on-first-retry',
+    // GitHub runners have no GPU. Without an explicit software rasteriser,
+    // `canvas.getContext('webgl2')` can return null there, which would send the
+    // cinematic specs down the FALLBACK path and fail them for the wrong reason.
+    // Locally this is left alone so the tests run on the real GPU.
+    launchOptions: process.env.CI
+      ? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }
+      : {},
     // The 3D path requires a desktop-width viewport: useCanRender3D sends
     // anything under 768px with a coarse pointer to the flat fallback.
     viewport: { width: 1440, height: 900 },
