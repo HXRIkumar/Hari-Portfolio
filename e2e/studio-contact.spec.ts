@@ -16,7 +16,7 @@ test.describe('studio: connected conversation', () => {
     await trigger.press('Enter')
     const dialog = page.getByRole('dialog', { name: 'Start a conversation', exact: true })
     await expect(dialog).toBeVisible()
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/workspace$/)
     const message = dialog.getByRole('textbox', { name: 'Your message', exact: true })
     await message.fill('Hello Hari,')
     await message.press('End')

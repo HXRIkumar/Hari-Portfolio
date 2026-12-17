@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import { PerformanceMonitor, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
@@ -20,6 +20,8 @@ export interface AISceneProps {
   active: boolean
   /** Freeze time at this value and skip parallax (poster capture). */
   still?: number
+  /** Container of DOM labels (`data-anchor="x,y,z"`) to keep pinned to the scene. */
+  labels?: RefObject<HTMLDivElement | null>
   onReady?: () => void
   onDegrade?: () => void
 }
@@ -41,7 +43,7 @@ function toCurve(points: Vec3[]) {
   return new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), false, 'centripetal')
 }
 
-function Scene({ active, still, onReady }: Omit<AISceneProps, 'onDegrade'>) {
+function Scene({ active, still, labels, onReady }: Omit<AISceneProps, 'onDegrade'>) {
   const gltf = useGLTF(MODEL_URL)
   const bake = useLoader(THREE.TextureLoader, BAKE_URL)
   const { camera, gl, invalidate } = useThree()
@@ -57,7 +59,7 @@ function Scene({ active, still, onReady }: Omit<AISceneProps, 'onDegrade'>) {
 
     const root = gltf.scene.clone(true)
     const meta = parseMeta(gltf.scene)
-    const uniforms = { uTime: { value: 0 } }
+    const uniforms = { uTime: { value: 0 }, uGate: { value: 0 } }
     const lengths = new Array<number>(8).fill(1)
     for (const [key, id] of Object.entries(meta.streams)) {
       const list = meta.paths[key]
@@ -131,6 +133,19 @@ function Scene({ active, still, onReady }: Omit<AISceneProps, 'onDegrade'>) {
     const request = [...(meta.paths.prompt?.[0]?.points ?? []), ...(meta.paths.core?.[0]?.points ?? []),
       ...(meta.paths.output?.[0]?.points ?? [])]
     const curve = request.length > 3 ? toCurve(request) : null
+    // Where along the request path the eval gate sits (closest sample).
+    let gateU = -1
+    const gate = (gltf.scene.getObjectByName('Scene_meta') ?? gltf.scene.getObjectByName('Scene meta'))?.userData.eval_gate
+    if (curve && gate) {
+      const g = new THREE.Vector3(...(JSON.parse(String(gate)) as { position: Vec3 }).position)
+      let best = Infinity
+      const p = new THREE.Vector3()
+      for (let i = 0; i <= 400; i++) {
+        curve.getPointAt(i / 400, p)
+        const d = p.distanceToSquared(g)
+        if (d < best) { best = d; gateU = i / 400 }
+      }
+    }
 
     const tokenGeometry = new THREE.BoxGeometry(0.075, 0.075, 0.075)
     const tokenMaterial = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.82, 0.92, 1.0), toneMapped: false })
@@ -150,7 +165,17 @@ function Scene({ active, still, onReady }: Omit<AISceneProps, 'onDegrade'>) {
     halos.frustumCulled = false
     halos.renderOrder = 3
 
-    return { root, meta, uniforms, tools, curve, tokens, halos, materials, unlit }
+    // Tool-call beams: model -> tool, lit while the agent "calls" that tool.
+    const beamGeometry = new THREE.BufferGeometry()
+    beamGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(tools.length * 6), 3))
+    beamGeometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(tools.length * 6), 3))
+    const beams = new THREE.LineSegments(beamGeometry, new THREE.LineBasicMaterial({
+      vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    }))
+    beams.frustumCulled = false
+    beams.renderOrder = 3
+
+    return { root, meta, uniforms, tools, curve, gateU, tokens, halos, beams, materials, unlit }
   }, [gltf, bake, gl])
 
   useEffect(() => () => {
@@ -158,6 +183,8 @@ function Scene({ active, still, onReady }: Omit<AISceneProps, 'onDegrade'>) {
     ;(built.tokens.material as THREE.Material).dispose()
     built.halos.geometry.dispose()
     ;(built.halos.material as THREE.Material).dispose()
+    built.beams.geometry.dispose()
+    ;(built.beams.material as THREE.Material).dispose()
     Object.values(built.materials).forEach((m) => m.dispose())
     built.unlit.dispose()
   }, [built])
@@ -194,6 +221,19 @@ function Scene({ active, still, onReady }: Omit<AISceneProps, 'onDegrade'>) {
     scratch.sph.phi += p.sy * PARALLAX.pitch
     camera.position.setFromSpherical(scratch.sph).add(target)
     camera.lookAt(target)
+    camera.updateMatrixWorld()
+
+    // Keep the DOM labels pinned to their 3D anchors as the camera drifts.
+    const pins = labels?.current?.children
+    if (pins) {
+      for (let i = 0; i < pins.length; i++) {
+        const pin = pins[i] as HTMLElement
+        const [x, y, z] = (pin.dataset.anchor ?? '0,0,0').split(',').map(Number)
+        scratch.v.set(x, y, z).project(camera)
+        pin.style.left = `${((scratch.v.x + 1) * 50).toFixed(2)}%`
+        pin.style.top = `${((1 - scratch.v.y) * 50).toFixed(2)}%`
+      }
+    }
 
     // Agent tools orbit the model (Blender circle tilted about X -> three coords).
     const { center, radius, tilt } = built.meta.orbit
@@ -207,14 +247,31 @@ function Scene({ active, still, onReady }: Omit<AISceneProps, 'onDegrade'>) {
       tool.object.rotation.set(t * 0.4 + tool.phase, t * 0.6, 0)
     }
 
+    // Each tool is called in turn: a beam from the model's core lights up for ~1 s.
+    const beamPos = built.beams.geometry.getAttribute('position') as THREE.BufferAttribute
+    const beamCol = built.beams.geometry.getAttribute('color') as THREE.BufferAttribute
+    built.tools.forEach((tool, i) => {
+      const cycle = (t / 4.2 + i / built.tools.length) % 1
+      const k = cycle < 0.28 ? Math.sin((cycle / 0.28) * Math.PI) : 0
+      const p = tool.object.position
+      beamPos.setXYZ(i * 2, center[0], p.y, center[2])
+      beamPos.setXYZ(i * 2 + 1, p.x, p.y, p.z)
+      beamCol.setXYZ(i * 2, 0.1 * k, 0.25 * k, 0.6 * k)
+      beamCol.setXYZ(i * 2 + 1, 0.45 * k, 0.75 * k, 1.0 * k)
+    })
+    beamPos.needsUpdate = true
+    beamCol.needsUpdate = true
+
     // Tokens travel the request path; brighter inside the model.
     const curve = built.curve
     if (curve) {
       const length = curve.getLength()
       const positions = built.halos.geometry.getAttribute('position') as THREE.BufferAttribute
       const alphas = built.halos.geometry.getAttribute('aAlpha') as THREE.BufferAttribute
+      let gatePulse = 0
       for (let i = 0; i < TOKEN_COUNT; i++) {
         const u = ((t * TOKEN_SPEED) / length + i / TOKEN_COUNT) % 1
+        if (built.gateU >= 0) gatePulse = Math.max(gatePulse, Math.exp(-((((u - built.gateU) * length) / 0.35) ** 2)))
         curve.getPointAt(u, scratch.v)
         const fade = Math.min(1, u * 14, (1 - u) * 10)
         const size = 0.55 + 0.45 * fade
@@ -224,6 +281,7 @@ function Scene({ active, still, onReady }: Omit<AISceneProps, 'onDegrade'>) {
         positions.setXYZ(i, scratch.v.x, scratch.v.y, scratch.v.z)
         alphas.setX(i, 0.85 * fade)
       }
+      built.uniforms.uGate.value = gatePulse
       built.tokens.instanceMatrix.needsUpdate = true
       positions.needsUpdate = true
       alphas.needsUpdate = true
@@ -240,6 +298,7 @@ function Scene({ active, still, onReady }: Omit<AISceneProps, 'onDegrade'>) {
     <primitive object={built.root} />
     <primitive object={built.tokens} />
     <primitive object={built.halos} />
+    <primitive object={built.beams} />
   </>
 }
 
@@ -256,7 +315,7 @@ function FovRig() {
   return null
 }
 
-export default function AIScene({ active, still, onReady, onDegrade }: AISceneProps) {
+export default function AIScene({ active, still, labels, onReady, onDegrade }: AISceneProps) {
   const [dpr, setDpr] = useState(() =>
     typeof window === 'undefined' ? 1 : Math.min(window.devicePixelRatio || 1, still !== undefined ? 2 : 1.75))
   const declines = useRef(0)
@@ -280,7 +339,7 @@ export default function AIScene({ active, still, onReady, onDegrade }: AIScenePr
         else onDegrade?.()
       }}
     />}
-    <Scene active={active} still={still} onReady={onReady} />
+    <Scene active={active} still={still} labels={labels} onReady={onReady} />
   </Canvas>
 }
 

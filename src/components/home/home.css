@@ -131,6 +131,70 @@
   display: block;
 }
 
+/* DOM labels pinned to the scene (desktop/tablet only; the caption covers phones) */
+.hero-stage__labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+}
+@media (min-width: 768px) {
+  .hero-stage__labels {
+    display: block;
+  }
+}
+.scene-label {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 9px));
+  padding: 0.3rem 0.55rem;
+  border: 1px solid oklch(0.66 0.09 255 / 0.32);
+  border-radius: 999px;
+  background: oklch(0.15 0.03 262 / 0.72);
+  backdrop-filter: blur(6px);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: oklch(0.88 0.03 255);
+  animation: label-in 0.8s var(--ease-out-soft) both;
+}
+.scene-label::after {
+  /* leader line + anchor dot */
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 9px;
+  background: linear-gradient(oklch(0.7 0.1 255 / 0.6), oklch(0.82 0.1 255 / 0.95));
+}
+.scene-label::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 2px);
+  top: calc(100% + 8px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: oklch(0.86 0.09 250);
+  box-shadow: 0 0 6px oklch(0.75 0.13 255);
+}
+.scene-label:nth-child(2) { animation-delay: 0.08s; }
+.scene-label:nth-child(3) { animation-delay: 0.16s; }
+.scene-label:nth-child(4) { animation-delay: 0.24s; }
+.scene-label:nth-child(5) { animation-delay: 0.32s; }
+.scene-label:nth-child(6) { animation-delay: 0.4s; }
+.scene-label:nth-child(7) { animation-delay: 0.48s; }
+@keyframes label-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
 /* ── Buttons ──────────────────────────────────────────────────────── */
 .btn {
   display: inline-flex;

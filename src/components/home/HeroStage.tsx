@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useCanRender3D } from '@/hooks/useCanRender3D'
 import { ErrorBoundary } from '@/components/errors/ErrorBoundary'
-import { POSTER } from './scene/sceneConfig'
+import { POSTER, SCENE_LABELS } from './scene/sceneConfig'
 
 // three.js, R3F and the GLB never enter the first-load bundle.
 const AIScene = dynamic(() => import('./scene/AIScene'), { ssr: false })
@@ -19,6 +19,7 @@ const POSTER_ALT =
  */
 export function HeroStage() {
   const stage = useRef<HTMLDivElement>(null)
+  const labels = useRef<HTMLDivElement>(null)
   const [intent, setIntent] = useState(false)
   const decision = useCanRender3D(true, intent)
   const [ready, setReady] = useState(false)
@@ -87,10 +88,19 @@ export function HeroStage() {
       {live && (
         <div className="hero-stage__canvas" style={{ opacity: ready ? 1 : 0 }}>
           <ErrorBoundary fallback={null} onError={onFail}>
-            <AIScene active={visible && pageVisible} onReady={onReady} onDegrade={onFail} />
+            <AIScene active={visible && pageVisible} labels={labels} onReady={onReady} onDegrade={onFail} />
           </ErrorBoundary>
         </div>
       )}
+      {/* Decorative: the figcaption names the same parts for assistive tech. */}
+      <div ref={labels} className="hero-stage__labels" aria-hidden>
+        {SCENE_LABELS.map((label) => (
+          <span key={label.id} className="scene-label" data-anchor={label.anchor.join(',')}
+            style={{ left: `${label.poster[0]}%`, top: `${label.poster[1]}%` }}>
+            {label.text}
+          </span>
+        ))}
+      </div>
     </div>
   )
 }

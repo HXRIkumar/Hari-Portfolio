@@ -33,6 +33,7 @@ const tagVertex = /* glsl */ `
 
 const common = /* glsl */ `
   uniform float uTime;
+  uniform float uGate; // 0..1, peaks as a token passes the eval gate
   #ifdef SHELL
     uniform float uShell;
     varying vec3 vN;
@@ -83,8 +84,9 @@ export const glowShader = {
         // rings (model base, retrieval store, agent orbit, console)
         col = BLUE * (0.62 + 0.26 * sin(uTime * 0.9 + vTag.g * 6.283));
       } else {
-        // production + eval gate: healthy mint
+        // production + eval gate: healthy mint; the gate (B = 1) flashes as tokens pass
         col = MINT * (0.72 + 0.22 * sin(uTime * 1.1 + vTag.g * 4.0));
+        col *= 1.0 + step(0.5, vTag.b) * uGate * 1.4;
       }
       float w = g < 2.5 ? 0.45 : (g < 3.5 ? 0.6 : 1.0);
       gl_FragColor = emit(col, w);

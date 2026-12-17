@@ -11,7 +11,7 @@ const proof = [
   { value: '39/39', label: 'replay-eval cases stayed grounded and in scope', source: 'Axiom · TalbotIQ' },
   { value: '1,804', label: 'backend tests on an AI platform I built and deployed solo', source: 'Axiom · TalbotIQ' },
   { value: '2,360', label: 'automated tests behind a CAD automation tool', source: 'ATTP · Apollo Tyres' },
-  { value: '2', label: 'fixes to LLM tooling used in production', source: 'Promptfoo · Instructor' },
+  { value: '2', label: 'upstream fixes to widely used LLM eval and structured-output libraries', source: 'Promptfoo · Instructor' },
 ]
 
 const principles = [
@@ -124,7 +124,8 @@ export function HomePage() {
               <span className="hero__claim">I ship LLM features to production.</span>
             </h1>
             <p className="hero__lede">
-              Forward Deployed Engineer intern at Xeno and final-year computer science student at SRM.
+              Forward Deployed Engineer intern at Xeno and final-year computer science student at SRM
+              (graduating 2027).
               I turn messy requirements into AI systems that hold up with real users: grounded agents,
               human approval where mistakes are expensive, evals before release, and a rollback for
               every change.

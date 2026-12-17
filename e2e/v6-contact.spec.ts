@@ -13,7 +13,7 @@ test.describe('studio correspondence', () => {
     await trigger.press('Enter')
     const dialog = page.getByRole('dialog', { name: 'Start a conversation', exact: true })
     await expect(dialog.getByRole('heading', { name: 'Have something in mind?', exact: true })).toBeVisible()
-    await expect(page).toHaveURL(/\/$/)
+    await expect(page).toHaveURL(/\/workspace$/)
     const message = dialog.getByLabel('Your message', { exact: true })
     await message.fill('Hi Hari,\nI’d like to discuss a role.')
     await message.press('Enter')
