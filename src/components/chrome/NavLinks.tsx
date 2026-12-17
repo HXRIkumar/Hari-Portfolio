@@ -11,12 +11,10 @@ export function NavLinks() {
   return (
     <ul className="flex items-center gap-1">
       {navSections.map((s) => {
-        // section anchors (e.g. /#about) are "active" only on the home route
+        // Section anchors (/#work) are in-page jumps, never "the current page";
+        // only real routes get aria-current.
         const isAnchor = s.href.includes('#')
-        const targetPath = isAnchor ? '/' : s.href
-        const active = isAnchor
-          ? pathname === '/'
-          : pathname === targetPath || pathname.startsWith(`${targetPath}/`)
+        const active = !isAnchor && (pathname === s.href || pathname.startsWith(`${s.href}/`))
         return (
           <li key={s.id}>
             <Link

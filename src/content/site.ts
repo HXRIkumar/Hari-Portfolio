@@ -22,20 +22,20 @@ function resolveSiteUrl(): string {
 
 export const siteConfig = {
   name: 'Hari K',
-  title: 'Hari K — Software Developer & AI Engineer',
+  title: 'Hari K — AI & Forward Deployed Engineer',
   description:
-    'Hari K takes products from requirements to deployment: full-stack applications, AI systems, integrations and reliable backends.',
+    'Hari K ships LLM features to production: grounded agents, human-approval gates, evals and rollback-safe integrations. Case studies from Xeno, TalbotIQ and Apollo Tyres.',
   url: resolveSiteUrl(),
   locale: 'en_US',
-  ogImageAlt: 'Hari K — Software Developer & AI Engineer',
+  ogImageAlt: 'Hari K — AI & Forward Deployed Engineer. A 3D diorama of GPU racks, a transformer model and production servers.',
 } as const
 
 /** Document-route navigation. The immersive studio has its own menu and dock. */
 export const navSections = [
-  { id: 'home', label: 'Home', href: '/' },
-  { id: 'work', label: 'Work', href: '/work' },
-  { id: 'desktop', label: 'Desktop', href: '/os' },
-  { id: 'contact', label: 'Contact', href: '/contact' },
+  { id: 'work', label: 'Work', href: '/#work' },
+  { id: 'open-source', label: 'Open source', href: '/#open-source' },
+  { id: 'contact', label: 'Contact', href: '/#contact' },
+  { id: 'projects', label: 'All projects', href: '/work' },
 ] as const
 
 export type NavSection = (typeof navSections)[number]

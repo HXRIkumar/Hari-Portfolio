@@ -55,9 +55,7 @@ export function MobileNav() {
           <ul className="flex flex-col">
             {navSections.map((s) => {
               const isAnchor = s.href.includes('#')
-              const active = isAnchor
-                ? pathname === '/'
-                : pathname === s.href || pathname.startsWith(`${s.href}/`)
+              const active = !isAnchor && (pathname === s.href || pathname.startsWith(`${s.href}/`))
               return (
                 <li key={s.id}>
                   <Link

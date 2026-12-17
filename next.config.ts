@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
       { source: '/experience', destination: '/', permanent: true },
       // Résumé download now lives in Contact.
       { source: '/resume', destination: '/contact', permanent: true },
+      // The 3D studio room was replaced by the AI scene on the home page.
+      { source: '/workspace', destination: '/', permanent: false },
     ]
   },
   async headers() {

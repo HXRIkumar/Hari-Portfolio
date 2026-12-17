@@ -11,25 +11,26 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  /* surfaces — warm graphite, layered, never pure black */
-  --color-bg: oklch(0.16 0.004 60);
-  --color-surface-1: oklch(0.19 0.004 60);
-  --color-surface-2: oklch(0.23 0.005 60);
-  --color-surface-3: oklch(0.28 0.006 60);
-  --color-border: oklch(0.36 0.006 60 / 0.55);
-  --color-border-strong: oklch(0.44 0.008 60);
+  /* surfaces — deep navy, matched to the Blender scene's world colour */
+  --color-bg: oklch(0.145 0.02 262);
+  --color-surface-1: oklch(0.18 0.024 262);
+  --color-surface-2: oklch(0.215 0.028 262);
+  --color-surface-3: oklch(0.26 0.03 262);
+  --color-border: oklch(0.4 0.035 262 / 0.5);
+  --color-border-strong: oklch(0.5 0.04 262);
 
-  /* text — warm off-whites + greys */
-  --color-fg: oklch(0.96 0.004 80);
-  --color-fg-muted: oklch(0.79 0.005 80);
-  --color-fg-subtle: oklch(0.64 0.006 80);
+  /* text — cool off-whites + greys (subtle stays >= 4.5:1 on bg) */
+  --color-fg: oklch(0.97 0.006 250);
+  --color-fg-muted: oklch(0.83 0.015 255);
+  --color-fg-subtle: oklch(0.7 0.02 258);
 
-  /* emitted light — the warm "screen on" glow */
-  --color-glow: oklch(0.97 0.03 95);
+  /* emitted light — the scene's GPU blue */
+  --color-glow: oklch(0.82 0.09 250);
 
-  /* functional accent — focus / active / AI-live ONLY, low saturation */
-  --color-accent: oklch(0.8 0.07 230);
-  --color-accent-fg: oklch(0.18 0.02 230);
+  /* functional accent — links, focus, live states */
+  --color-accent: oklch(0.74 0.13 255);
+  --color-accent-fg: oklch(0.16 0.03 262);
+  --color-mint: oklch(0.86 0.13 165);
 
   /* status (sparse) */
   --color-success: oklch(0.8 0.1 155);
@@ -78,7 +79,7 @@
   }
 
   ::selection {
-    background-color: oklch(0.97 0.03 95 / 0.22);
+    background-color: oklch(0.74 0.13 255 / 0.3);
     color: var(--color-fg);
   }
 

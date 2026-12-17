@@ -54,7 +54,8 @@ PAL = {
 
 # Stream ids (also used at runtime for colour/speed).
 STREAM_IDS = {"compute": 1, "retrieval": 2, "output": 3, "traffic": 4, "prompt": 5}
-GLOW_GROUPS = {"gpu": 1, "status": 2, "edge": 3, "ring": 4, "mint": 5}
+# Stored in the Tag colour (0..1 normalised): runtime group = round(R * 8).
+GLOW_GROUPS = {k: v / 8 for k, v in {"gpu": 1, "status": 2, "edge": 3, "ring": 4, "mint": 5}.items()}
 
 
 # ----------------------------------------------------------------------------
@@ -567,7 +568,7 @@ def build():
     cam_data.sensor_width = 36
     cam = bpy.data.objects.new("Hero camera", cam_data)
     cam.location = (-6.0, -12.6, 6.1)
-    target = Vector((0.3, 1.0, 1.05))
+    target = Vector((0.3, 1.0, 0.95))
     cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
     c_rig.objects.link(cam)
     cam["role"] = "camera"
@@ -583,7 +584,7 @@ def build():
     bg.inputs["Strength"].default_value = 1.0
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
-    scene.render.resolution_x, scene.render.resolution_y = 1600, 1000
+    scene.render.resolution_x, scene.render.resolution_y = 1600, 900  # 16:9 hero stage
 
     # Hide stray factory objects if present (never delete user data outside our collection).
     for name in ("Cube", "Light", "Camera", "MCP_Test_Sphere"):

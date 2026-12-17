@@ -74,3 +74,8 @@ yarn-error.log*
 /assets/studio/office-webp-v5.glb
 /assets/studio/v5-pre-support-bake.png
 /scripts/studio/__pycache__/
+
+# AI scene: reproducible bake/export intermediates (scripts/blender/ai-scene)
+/assets/ai-scene/build/
+/assets/ai-scene/poster-*.png
+/assets/ai-scene/*.blend1
