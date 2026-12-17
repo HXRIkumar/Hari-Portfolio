@@ -6,7 +6,7 @@ test.describe('portfolio content remains reachable outside the studio', () => {
   })
 
   test('the photo-free entry provides work and contact routes without entering 3D', async ({ page }, testInfo) => {
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/workspace', { waitUntil: 'networkidle' })
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Software Developer')
     await expect(page.getByRole('heading', { level: 1 })).toContainText('AI Engineer')
     await expect(page.getByLabel('Current time in India', { exact: true })).toBeVisible()
@@ -32,7 +32,7 @@ test.describe('portfolio content remains reachable outside the studio', () => {
 
   test('a phone can enter the desktop and reach readable project and contact content', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/workspace', { waitUntil: 'networkidle' })
     await expect(page.getByRole('button', { name: 'Enter my workspace', exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Open desktop', exact: true }).click()
     const dock = page.getByRole('navigation', { name: 'Application dock' })

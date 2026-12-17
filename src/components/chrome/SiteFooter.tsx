@@ -51,7 +51,7 @@ export function SiteFooter() {
       </div>
       <div className="page-container mt-8 space-y-1">
         <p className="font-mono text-[0.7rem] text-fg-subtle">
-          © {new Date().getFullYear()} {profile.name}. Built as a portfolio OS.
+          © {new Date().getFullYear()} {profile.name}. Built with Next.js and React Three Fiber; the 3D scene is modelled and baked in Blender from Python scripts.
         </p>
         <p className="font-mono text-[0.7rem] text-fg-subtle">
           This site uses privacy-friendly analytics to understand how visitors use it.

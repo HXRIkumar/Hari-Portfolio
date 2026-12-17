@@ -13,7 +13,9 @@ const AIScene = dynamic(() => import('@/components/home/scene/AIScene'), { ssr: 
 export default function PosterPage() {
   const [ready, setReady] = useState(false)
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'grid', placeItems: 'center', background: '#090d18' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'grid', placeItems: 'center' }}>
+      {/* Transparent page so the captured poster keeps its alpha channel. */}
+      <style>{'html, body { background: transparent !important; }'}</style>
       <div id="poster-stage" data-ready={ready ? 'true' : 'false'} style={{ width: 1600, height: 900 }}>
         <AIScene active still={6.3} onReady={() => setReady(true)} />
       </div>

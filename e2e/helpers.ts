@@ -79,6 +79,15 @@ export function officeSceneChunks(): string[] {
     .filter(file => file.endsWith('.js')))]
 }
 
+/** Production chunks of the lazily imported home-hero WebGL scene (three, R3F, AIScene). */
+export function aiSceneChunks(): string[] {
+  const manifest = JSON.parse(readFileSync('.next/react-loadable-manifest.json', 'utf8')) as Record<string, { files: string[] }>
+  return [...new Set(Object.entries(manifest)
+    .filter(([name]) => name.includes('HeroStage') && name.includes('AIScene'))
+    .flatMap(([, entry]) => entry.files)
+    .filter(file => file.endsWith('.js')))]
+}
+
 /** Lazy app chunks must not inflate an unopened desktop. A stale Arcade entry
  * is also a shipped-bundle regression even if no launcher points to it. */
 export function studioAppChunks(component: string): string[] {

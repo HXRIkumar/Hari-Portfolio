@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { collectErrors, disableWebGL2, officeSceneChunks } from './helpers'
 
 /** Every capability gate provides the same useful DOM apps with no 3D cost. */
-async function expectAccessibleDesktop(page: Page, path = '/') {
+async function expectAccessibleDesktop(page: Page, path = '/workspace') {
   const errors = collectErrors(page)
   const requested: string[] = []
   const sceneChunks = officeSceneChunks()
@@ -76,7 +76,7 @@ test.describe('fallback: office asset unavailable', () => {
     let attempted = false
     page.on('pageerror', error => pageErrors.push(error.message))
     await page.route('**/models/studio/hari-office-v6.glb', route => { attempted = true; return route.abort() })
-    await page.goto('/')
+    await page.goto('/workspace')
     await page.getByRole('button', { name: 'Enter my workspace', exact: true }).click()
     await expect(page.getByRole('navigation', { name: 'Application dock' })).toBeVisible({ timeout: 30_000 })
     expect(attempted, 'the failure test must actually attempt a model load').toBe(true)

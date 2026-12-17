@@ -7,7 +7,7 @@ import { armCameraProbe, installCameraProbe, readCameraProbe, roomRadius } from 
  * Keep GPU work serial; app tests run independently without loading this scene. */
 test.describe.configure({ mode: 'serial', timeout: 120_000 })
 
-async function readyRoom(page: Page, path = '/') {
+async function readyRoom(page: Page, path = '/workspace') {
   await page.goto(path, { waitUntil: 'networkidle' })
   // WebGL is intent-loaded so the still image paints without GPU work.
   await page.getByRole('button', { name: 'Enter my workspace', exact: true }).hover()

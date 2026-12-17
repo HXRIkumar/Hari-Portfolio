@@ -4,7 +4,7 @@ import { disableWebGL2 } from './helpers'
 test.describe('studio: Enter entry contract', () => {
   test('a failed intent-time graphics probe does not move Explore out from under the pointer', async ({ page }) => {
     await disableWebGL2(page)
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/workspace', { waitUntil: 'networkidle' })
     const trigger = page.getByRole('button', { name: 'Explore the desk', exact: true })
     const before = await trigger.boundingBox()
     expect(before).not.toBeNull()
@@ -21,7 +21,7 @@ test.describe('studio: Enter entry contract', () => {
   for (const surface of ['body', 'main', 'room'] as const) {
     test(`Enter opens the workspace from ${surface} focus`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.goto('/', { waitUntil: 'networkidle' })
+      await page.goto('/workspace', { waitUntil: 'networkidle' })
       if (surface === 'main') {
         await page.getByRole('link', { name: 'Skip to content', exact: true }).focus()
         await page.keyboard.press('Enter')
@@ -38,7 +38,7 @@ test.describe('studio: Enter entry contract', () => {
 
   test('Enter on a discovery control keeps its normal action', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/workspace', { waitUntil: 'networkidle' })
     const explore = page.getByRole('button', { name: 'Explore the desk', exact: true })
     await explore.focus()
     await page.keyboard.press('Enter')

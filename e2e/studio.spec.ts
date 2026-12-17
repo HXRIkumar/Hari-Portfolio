@@ -73,7 +73,7 @@ test.describe('studio: desktop windows', () => {
       await route.abort()
     })
     try {
-      await page.goto('/', { waitUntil: 'networkidle' })
+      await page.goto('/workspace', { waitUntil: 'networkidle' })
       await page.waitForTimeout(1200)
       expect(await webGLProbeMetrics(page)).toEqual({ probes: 0, releases: 0 })
       expect(requested.filter(url => sceneChunks.some(chunk => url.includes(chunk)))).toEqual([])
@@ -96,7 +96,7 @@ test.describe('studio: desktop windows', () => {
     const sceneChunks = officeSceneChunks()
     expect(sceneChunks.length).toBeGreaterThan(0)
     page.on('request', request => requested.push(request.url()))
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/workspace', { waitUntil: 'networkidle' })
     expect(await webGLProbeMetrics(page)).toEqual({ probes: 0, releases: 0 })
     // Body Enter enters while capability is still pending; this must not wait
     // for the network-error timeout or optimistically mount the scene.
@@ -121,7 +121,7 @@ test.describe('studio: desktop windows', () => {
     const desktopChunks = desktopCodeChunks()
     expect(desktopChunks.length).toBeGreaterThan(0)
     page.on('request', request => requested.push(request.url()))
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/workspace', { waitUntil: 'networkidle' })
     await page.waitForTimeout(1200)
     expect(requested.filter(url => desktopChunks.some(chunk => url.includes(chunk)))).toEqual([])
     await expect(dock(page)).toHaveCount(0)
@@ -147,7 +147,7 @@ test.describe('studio: desktop windows', () => {
       await route.continue()
     })
     try {
-      await page.goto('/', { waitUntil: 'networkidle' })
+      await page.goto('/workspace', { waitUntil: 'networkidle' })
       await page.getByRole('button', { name: 'Open desktop', exact: true }).click()
       await expect(page.getByRole('status')).toContainText('Opening the desktop')
       const links = page.getByRole('navigation', { name: 'Portfolio without the desktop', exact: true })
@@ -166,7 +166,7 @@ test.describe('studio: desktop windows', () => {
     const desktopChunks = desktopCodeChunks()
     expect(desktopChunks.length).toBeGreaterThan(0)
     await page.route(url => desktopChunks.some(chunk => url.pathname.endsWith(chunk)), route => route.abort())
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/workspace', { waitUntil: 'networkidle' })
     const bypass = page.getByRole('button', { name: 'Open desktop', exact: true })
     await bypass.focus()
     await bypass.press('Enter')
@@ -200,7 +200,7 @@ test.describe('studio: desktop windows', () => {
     const sceneChunks = officeSceneChunks()
     expect(sceneChunks.length).toBeGreaterThan(0)
     page.on('request', request => requested.push(request.url()))
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/workspace', { waitUntil: 'networkidle' })
     // Catch the former delayed automatic scene mount, even on capable desktops.
     await page.waitForTimeout(1200)
     await expect(page.locator('canvas')).toHaveCount(0)
@@ -792,7 +792,7 @@ test.describe('studio: accessible entry without 3D', () => {
       const requested: string[] = []
       page.on('request', request => requested.push(request.url()))
       const errors = collectErrors(page)
-      await page.goto('/', { waitUntil: 'networkidle' })
+      await page.goto('/workspace', { waitUntil: 'networkidle' })
       await expect(page.getByRole('button', { name: 'Enter my workspace', exact: true })).toBeVisible()
       await expect(page.getByRole('link', { name: /Selected work/ })).toHaveAttribute('href', '/work')
       await page.getByRole('button', { name: 'Enter my workspace', exact: true }).click()
@@ -828,7 +828,7 @@ test.describe('studio: desk discoveries', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const requested: string[] = []
     page.on('request', request => requested.push(request.url()))
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/workspace', { waitUntil: 'networkidle' })
     const trigger = page.getByRole('button', { name: 'Explore the desk', exact: true })
     await expect(trigger).toHaveAttribute('aria-expanded', 'false')
     await trigger.focus()
@@ -869,7 +869,7 @@ test.describe('studio: desk discoveries', () => {
     const requested: string[] = []
     page.on('request', request => requested.push(request.url()))
     const errors = collectErrors(page)
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/workspace', { waitUntil: 'networkidle' })
     await page.getByRole('button', { name: 'Explore the desk', exact: true }).click()
     const guide = page.getByRole('complementary', { name: 'Desk guide', exact: true })
     await guide.getByRole('button', { name: 'Field journal', exact: true }).click()
@@ -886,7 +886,7 @@ test.describe('studio: desk discoveries', () => {
   test('the desk guide fits a small reduced-motion phone and opens selected work without animation', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/workspace', { waitUntil: 'networkidle' })
     const trigger = page.getByRole('button', { name: 'Explore the desk', exact: true })
     await trigger.click()
     const guide = page.getByRole('complementary', { name: 'Desk guide', exact: true })

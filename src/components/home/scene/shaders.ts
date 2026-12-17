@@ -9,17 +9,44 @@ const tagVertex = /* glsl */ `
   attribute vec4 color;
   varying vec4 vTag;
   varying vec2 vUv;
+  #ifdef SHELL
+    uniform float uWidth;
+    varying vec3 vN;
+    varying vec3 vV;
+  #endif
   void main() {
     vTag = color;
     #ifdef USE_UV_FLOW
       vUv = uv;
     #endif
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    #ifdef SHELL
+      // Glow shell: inflate in view space, in world units (meshes are quantized,
+      // so a local-space offset would be scaled by the dequantization transform).
+      vN = normalize(normalMatrix * normal);
+      mv.xyz += vN * uWidth;
+      vV = normalize(-mv.xyz);
+    #endif
+    gl_Position = projectionMatrix * mv;
   }
 `
 
 const common = /* glsl */ `
   uniform float uTime;
+  #ifdef SHELL
+    uniform float uShell;
+    varying vec3 vN;
+    varying vec3 vV;
+  #endif
+  // Solid core, or a soft additive halo when compiled as a glow shell.
+  vec4 emit(vec3 col, float shellWeight) {
+    #ifdef SHELL
+      float f = abs(dot(normalize(vN), normalize(vV)));
+      return vec4(col, pow(f, 2.2) * uShell * shellWeight);
+    #else
+      return vec4(col, 1.0);
+    #endif
+  }
   varying vec4 vTag;
   varying vec2 vUv;
   float hash(float n) { return fract(sin(n) * 43758.5453123); }
@@ -59,7 +86,8 @@ export const glowShader = {
         // production + eval gate: healthy mint
         col = MINT * (0.72 + 0.22 * sin(uTime * 1.1 + vTag.g * 4.0));
       }
-      gl_FragColor = vec4(col, 1.0);
+      float w = g < 2.5 ? 0.45 : (g < 3.5 ? 0.6 : 1.0);
+      gl_FragColor = emit(col, w);
     }
   `,
 }
@@ -113,7 +141,12 @@ export const streamShader = {
       float head = smoothstep(0.78, 0.97, p) * (1.0 - smoothstep(0.97, 1.0, p));
       vec3 hue = id == 4 ? MINT : (id == 2 || id == 3 ? ICE : BLUE);
       vec3 c = DEEP * 1.8 + BLUE * 0.18 + hue * head * 1.05;
-      gl_FragColor = vec4(c, 1.0);
+      #ifdef SHELL
+        // the halo follows the pulses, with only a faint idle glow
+        gl_FragColor = emit(BLUE * 0.25 + hue * head * 1.3, 0.35 + head * 1.6);
+      #else
+        gl_FragColor = vec4(c, 1.0);
+      #endif
     }
   `,
 }

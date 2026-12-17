@@ -9,7 +9,7 @@ test.describe('studio: connected conversation', () => {
     const errors = collectErrors(page)
     const models: string[] = []
     page.on('request', request => { if (/\.(glb|gltf|bin)(?:\?|$)/.test(request.url())) models.push(request.url()) })
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/workspace', { waitUntil: 'networkidle' })
     const trigger = page.getByRole('link', { name: /Have something in mind/ })
     await expect(trigger).toHaveAttribute('href', '/contact')
     await trigger.focus()
@@ -44,7 +44,7 @@ test.describe('studio: connected conversation', () => {
   test('the conversation is usable and dismissible on a narrow screen', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 320, height: 568 })
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/workspace', { waitUntil: 'networkidle' })
     await page.getByRole('link', { name: /Have something in mind/ }).click()
     const dialog = page.getByRole('dialog', { name: 'Start a conversation', exact: true })
     await expect(dialog).toBeVisible()

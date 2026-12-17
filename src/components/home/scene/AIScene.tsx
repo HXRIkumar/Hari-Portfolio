@@ -76,11 +76,21 @@ function Scene({ active, still, onReady }: Omit<AISceneProps, 'onDegrade'>) {
       }),
       glass: shader(glassShader, { transparent: true, depthWrite: false }),
       tool: shader(toolShader),
+      // Fresnel glow shells: same geometry, inflated, additive — bloom without a post pass.
+      glowShell: shader(glowShader, {
+        uniforms: { ...uniforms, uWidth: { value: 0.03 }, uShell: { value: 0.5 } },
+        defines: { SHELL: '' }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      }),
+      streamShell: shader(streamShader, {
+        uniforms: { ...uniforms, uLength: { value: lengths }, uWidth: { value: 0.045 }, uShell: { value: 0.55 } },
+        defines: { USE_UV_FLOW: '', SHELL: '' }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      }),
     }
     // The stream material got its own uniforms object; keep uTime shared.
     materials.stream.uniforms.uTime = uniforms.uTime
 
     const tools: { object: THREE.Object3D; phase: number }[] = []
+    const shells: [THREE.Mesh, THREE.ShaderMaterial][] = []
     root.traverse((object) => {
       const role = object.userData.role as string | undefined
       if (role === 'tool') tools.push({ object, phase: Number(object.userData.orbit_phase ?? 0) })
@@ -89,14 +99,21 @@ function Scene({ active, still, onReady }: Omit<AISceneProps, 'onDegrade'>) {
       const name = object.parent?.userData.role ? object.parent.userData.role : role
       switch (name ?? role) {
         case 'static': object.material = unlit; break
-        case 'glow': object.material = materials.glow; break
+        case 'glow': object.material = materials.glow; shells.push([object, materials.glowShell]); break
         case 'cells': object.material = materials.cells; break
-        case 'stream': object.material = materials.stream; break
+        case 'stream': object.material = materials.stream; shells.push([object, materials.streamShell]); break
         case 'glass': object.material = materials.glass; object.renderOrder = 2; break
         case 'tool': object.material = materials.tool; break
         default: break
       }
     })
+
+    for (const [mesh, material] of shells) {
+      const shell = new THREE.Mesh(mesh.geometry, material)
+      shell.renderOrder = 4
+      shell.frustumCulled = false
+      mesh.add(shell) // inherits the (dequantizing) transform
+    }
 
     // Quantized meshes carry their dequantization in the node transform: animate a
     // pivot placed at each tool's centre instead of overwriting that transform.

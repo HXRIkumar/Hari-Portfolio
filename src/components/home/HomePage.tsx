@@ -59,6 +59,7 @@ function CaseStudyArticle({ study, index }: { study: CaseStudy; index: number })
           {study.status}
         </p>
         <p className="case__summary">{study.summary}</p>
+        <p className="case__highlight">{study.highlight}</p>
         {study.links?.length ? (
           <ul className="case__links">
             {study.links.map((link) => {
@@ -209,7 +210,7 @@ export function HomePage() {
         <div className="page-container">
           <header className="section__head">
             <p className="label-mono">Open source</p>
-            <h2 id="oss-title" className="section__title">Fixes upstream in the LLM tooling I rely on.</h2>
+            <h2 id="oss-title" className="section__title">Upstream fixes to LLM eval and structured-output tooling.</h2>
           </header>
           <ul className="oss">
             {contributions.map((c) => (

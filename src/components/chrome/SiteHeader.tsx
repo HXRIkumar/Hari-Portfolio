@@ -15,7 +15,6 @@ export function SiteHeader() {
           <Link
             href="/"
             className="group flex items-center gap-2.5"
-            aria-label={`${profile.name} — home`}
           >
             <span
               aria-hidden
@@ -25,6 +24,7 @@ export function SiteHeader() {
             </span>
             <span className="font-display text-sm font-bold tracking-tight text-fg">
               {profile.name}
+              <span className="sr-only"> — home</span>
             </span>
           </Link>
 

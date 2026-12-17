@@ -562,3 +562,14 @@
   margin-top: 2rem;
   list-style: none;
 }
+
+.case__highlight {
+  margin-top: 1.1rem;
+  padding-left: 0.85rem;
+  border-left: 2px solid var(--color-mint);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.02rem;
+  line-height: 1.45;
+  color: var(--color-fg);
+}

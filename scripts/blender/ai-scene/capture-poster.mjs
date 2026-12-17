@@ -20,4 +20,6 @@ const out = `public/posters/ai-scene-${version}`
 await sharp(png).webp({ quality: 86, alphaQuality: 90, effort: 6 }).toFile(`${out}.webp`)
 await sharp(png).resize(800, 450).webp({ quality: 84, alphaQuality: 88, effort: 6 }).toFile(`${out}-sm.webp`)
 await sharp(png).toFile(`assets/ai-scene/poster-${version}.png`)
+// Share-card source for app/opengraph-image.tsx (satori needs PNG).
+await sharp(png).resize(960, 540).png({ compressionLevel: 9, palette: false }).toFile(`public/posters/ai-scene-share-${version}.png`)
 console.log('poster written', `${out}.webp`, `${out}-sm.webp`)

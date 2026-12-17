@@ -14,14 +14,17 @@ export function personJsonLd() {
     description: profile.shortBio,
     email: `mailto:${profile.social.email}`,
     knowsAbout: [
+      'Forward deployed engineering',
+      'AI engineering',
+      'Large language model applications',
+      'LLM evaluation',
+      'Agent systems with human approval',
+      'Retrieval-augmented generation',
+      'API and data integrations',
       'Full-stack product development',
-      'AI Engineering',
-      'Agent systems',
-      'API integrations',
-      'Realtime systems',
-      'Data engineering',
-      'Software Engineering',
     ],
+    worksFor: { '@type': 'Organization', name: 'Xeno' },
+    alumniOf: { '@type': 'CollegeOrUniversity', name: 'SRM Institute of Science and Technology' },
     sameAs: [profile.social.github, profile.social.linkedin],
   }
 }

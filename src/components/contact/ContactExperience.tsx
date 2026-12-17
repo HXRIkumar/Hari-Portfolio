@@ -72,7 +72,7 @@ export function ContactExperience({ context = 'page', onClose, headingId }: Cont
             <span className="contact-wordmark" aria-hidden>h<span>.</span></span>
             <span>Hari’s studio</span>
           </Link>
-          <Link href="/" prefetch={false} className="contact-back"><ArrowLeft size={15} aria-hidden /> Back to the room</Link>
+          <Link href="/workspace" prefetch={false} className="contact-back"><ArrowLeft size={15} aria-hidden /> Back to the room</Link>
         </header>
       ) : null}
 

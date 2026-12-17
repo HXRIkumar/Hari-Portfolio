@@ -3,14 +3,15 @@ import { profile } from '@/content/profile'
 import { siteConfig } from '@/content/site'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { SCENE_VERSION } from '@/components/home/scene/sceneConfig'
 
 export const alt = siteConfig.ogImageAlt
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-/** A share card of the actual authored room, not an unrelated marketing mockup. */
+/** Share card built from the real hero scene (captured from the runtime), not a mockup. */
 export default async function OgImage() {
-  const room = await readFile(join(process.cwd(), 'public/posters/studio-share-v6.png'))
+  const scene = await readFile(join(process.cwd(), `public/posters/ai-scene-share-${SCENE_VERSION}.png`))
   return new ImageResponse(
     (
       <div
@@ -18,21 +19,22 @@ export default async function OgImage() {
           width: '100%',
           height: '100%',
           display: 'flex',
-          background: '#f0f2f5',
-          color: '#263545',
+          background: 'radial-gradient(70% 90% at 78% 55%, #16264a 0%, #090d18 70%)',
+          color: '#eef2fb',
           fontFamily: 'sans-serif',
         }}
       >
-        <img src={`data:image/png;base64,${room.toString('base64')}`} alt=""
-          width={1500} height={938} style={{ position: 'absolute', left: 40, top: -140 }} />
-        <div style={{ display: 'flex', flexDirection: 'column', position: 'absolute', top: 90, left: 70, width: 430 }}>
-          <div style={{ display: 'flex', fontSize: 19, color: '#627183' }}>Inside my workspace</div>
-          <div style={{ display: 'flex', fontSize: 86, fontWeight: 700, letterSpacing: -5, marginTop: 30 }}>Hari K</div>
-          <div style={{ display: 'flex', fontSize: 29, lineHeight: 1.35, marginTop: 10, maxWidth: 380 }}>{profile.roles[0]}</div>
-          <div style={{ display: 'flex', fontSize: 21, lineHeight: 1.55, color: '#5b6a7b', marginTop: 24, maxWidth: 335 }}>{profile.tagline}</div>
+        <img src={`data:image/png;base64,${scene.toString('base64')}`} alt=""
+          width={900} height={506} style={{ position: 'absolute', right: -90, top: 92 }} />
+        <div style={{ display: 'flex', flexDirection: 'column', position: 'absolute', top: 78, left: 72, width: 520 }}>
+          <div style={{ display: 'flex', fontSize: 22, color: '#8fb4ff', letterSpacing: 1 }}>{profile.roles[0]}</div>
+          <div style={{ display: 'flex', fontSize: 84, fontWeight: 700, letterSpacing: -4, lineHeight: 1, marginTop: 26 }}>Hari K</div>
+          <div style={{ display: 'flex', fontSize: 40, lineHeight: 1.15, marginTop: 22, maxWidth: 470, fontWeight: 700, letterSpacing: -1 }}>
+            {profile.tagline}
+          </div>
         </div>
-        <div style={{ display: 'flex', position: 'absolute', left: 70, bottom: 58, fontSize: 18, color: '#52667b' }}>
-          Selected work · Field notes · A little curiosity
+        <div style={{ display: 'flex', position: 'absolute', left: 72, bottom: 64, fontSize: 20, color: '#9aa8c4' }}>
+          Case studies · Xeno · TalbotIQ · Apollo Tyres · Open source
         </div>
       </div>
     ),

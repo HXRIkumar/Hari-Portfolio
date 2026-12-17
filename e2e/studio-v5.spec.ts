@@ -6,7 +6,7 @@ test.describe('studio: process board discovery', () => {
   test('the study is keyboard-accessible, links to real work and restores guide focus', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const errors = collectErrors(page)
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/workspace', { waitUntil: 'networkidle' })
     const trigger = page.getByRole('button', { name: 'Explore the desk', exact: true })
     await trigger.focus()
     await trigger.press('Enter')
@@ -50,7 +50,7 @@ test.describe('studio: process board discovery', () => {
       const errors = collectErrors(page)
       const requested: string[] = []
       page.on('request', request => requested.push(request.url()))
-      await page.goto('/', { waitUntil: 'networkidle' })
+      await page.goto('/workspace', { waitUntil: 'networkidle' })
       await page.getByRole('button', { name: 'Explore the desk', exact: true }).tap()
       const guide = page.getByRole('complementary', { name: 'Desk guide', exact: true })
       const stops = guide.getByRole('navigation', { name: 'Desk discoveries', exact: true })

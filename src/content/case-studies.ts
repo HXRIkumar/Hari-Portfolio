@@ -23,6 +23,8 @@ export interface CaseStudy {
   status: string
   /** One sentence a recruiter can read in three seconds. */
   summary: string
+  /** The skimmable headline evidence (measured, or labelled otherwise). */
+  highlight: string
   problem: string
   built: string[]
   result: string[]
@@ -39,6 +41,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Forward Deployed Engineer Intern',
     meta: 'Customer Data Platform · Jul 2026 – present',
     status: 'Production · customer-facing',
+    highlight: 'Silent data-loss bug caught before merge',
     summary:
       'Integrations and customer data for enterprise retail accounts — changed live, with a rollback ready for every step.',
     problem:
@@ -62,6 +65,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Axiom — AI-assisted performance management',
     meta: 'Sole developer & PM · May – Sep 2026',
     status: 'Deployed on Cloud Run',
+    highlight: '39/39 eval cases grounded · 1,804 tests',
     summary:
       'A multi-tenant HR platform where the AI only proposes and a human approves every action — built, evaluated and deployed solo.',
     problem:
@@ -85,6 +89,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'ATTP — CAD tread-pattern tuning workbench',
     meta: 'Industry project, team of three · Jun – Oct 2026',
     status: 'Delivered for review',
+    highlight: '2,360 tests · verified DXF round-trip',
     summary:
       'A geometry tool that turns hours of manual CAD nudging into a guided, verified edit — and never invents an engineering rule.',
     problem:
@@ -108,6 +113,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'AI marketing co-pilot with a human in the loop',
     meta: 'Solo build · June 2026',
     status: 'Open source',
+    highlight: '170 tests · grounded proposal in 4 tool calls',
     summary:
       'An agent that reads live CRM data, proposes a complete campaign with its reasoning, and never sends anything without approval.',
     problem:
@@ -134,6 +140,7 @@ export const caseStudies: CaseStudy[] = [
     title: 'Catching wrong-bag packing with one camera',
     meta: 'Computer-vision R&D · Dec 2026',
     status: 'R&D · simulated results only',
+    highlight: 'Simulated: 2 of 2 swaps flagged where scans saw none',
     summary:
       'Every barcode scanned, both bag counts matched — and both customers still got the wrong order. This prototype catches that.',
     problem:

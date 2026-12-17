@@ -1,0 +1,136 @@
+import { test, expect, type Page } from '@playwright/test'
+import { aiSceneChunks, collectErrors, disableWebGL2 } from './helpers'
+
+const MODEL = /\/models\/ai\/ai-scene-[\w-]+\.(glb|webp)(?:\?|$)/
+
+function track(page: Page) {
+  const requested: string[] = []
+  page.on('request', (request) => requested.push(request.url()))
+  return requested
+}
+
+test.describe('home: content', () => {
+  test('hero states the role and the claim in a single h1', async ({ page }) => {
+    const errors = collectErrors(page)
+    await page.goto('/')
+    const h1 = page.getByRole('heading', { level: 1 })
+    await expect(h1).toHaveCount(1)
+    await expect(h1).toHaveText(/AI & Forward Deployed Engineer\s*—\s*I ship LLM features to production\./)
+    await expect(page.getByRole('img', { name: /3D diorama of an AI system/ })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'See the case studies' })).toHaveAttribute('href', '#work')
+    expect(errors.page).toEqual([])
+    expect(errors.console).toEqual([])
+    expect(errors.failedRequests).toEqual([])
+  })
+
+  test('five case studies each read Problem → What I built → Result → Stack', async ({ page }) => {
+    await page.goto('/')
+    const work = page.locator('#work')
+    const articles = work.locator('article')
+    await expect(articles).toHaveCount(5)
+    for (const name of ['Forward Deployed Engineer Intern', 'Axiom — AI-assisted performance management',
+      'ATTP — CAD tread-pattern tuning workbench', 'AI marketing co-pilot with a human in the loop',
+      'Catching wrong-bag packing with one camera']) {
+      await expect(work.getByRole('heading', { level: 3, name })).toBeVisible()
+    }
+    for (let i = 0; i < 5; i++) {
+      const labels = await articles.nth(i).getByRole('heading', { level: 4 }).allTextContents()
+      expect(labels).toEqual(['Problem', 'What I built', 'Result', 'Stack'])
+    }
+    // Simulated or estimated results must say so on the page.
+    await expect(work.getByText('R&D · simulated results only')).toBeVisible()
+    await expect(work.getByText(/an estimate, not a controlled study/)).toBeVisible()
+  })
+
+  test('open-source contributions link to the real PRs with their true state', async ({ page }) => {
+    await page.goto('/')
+    const oss = page.locator('#open-source')
+    await expect(oss.getByRole('link', { name: /preserve JavaScript grader method receivers/ }))
+      .toHaveAttribute('href', 'https://github.com/promptfoo/promptfoo/pull/12391')
+    await expect(oss.getByRole('link', { name: /preserve generation options without a response model/ }))
+      .toHaveAttribute('href', 'https://github.com/567-labs/instructor/pull/3011')
+    await expect(oss.getByText('Open · in review')).toBeVisible()
+    await expect(oss).not.toContainText(/\bmerged\b/i)
+  })
+
+  test('contact offers email, LinkedIn and GitHub', async ({ page }) => {
+    await page.goto('/')
+    const contact = page.locator('#contact')
+    await expect(contact.getByRole('link', { name: /@gmail\.com/ })).toHaveAttribute('href', /^mailto:/)
+    await expect(contact.getByRole('link', { name: /LinkedIn/ })).toHaveAttribute('href', /linkedin\.com/)
+    await expect(contact.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', /github\.com\/HXRIkumar/)
+  })
+
+  test('section anchors are never marked as the current page', async ({ page }) => {
+    await page.goto('/')
+    const nav = page.getByRole('navigation', { name: 'Primary' })
+    await expect(nav.locator('[aria-current="page"]')).toHaveCount(0)
+  })
+})
+
+test.describe('home: 3D is an enhancement', () => {
+  test('nothing 3D loads before intent; pointer intent upgrades to the live scene', async ({ page }) => {
+    const errors = collectErrors(page)
+    const requested = track(page)
+    const chunks = aiSceneChunks()
+    expect(chunks.length, 'manifest must list the lazy AI scene').toBeGreaterThan(0)
+    await page.goto('/', { waitUntil: 'networkidle' })
+    expect(requested.filter((url) => MODEL.test(url))).toEqual([])
+    expect(requested.filter((url) => chunks.some((c) => url.includes(c)))).toEqual([])
+    await page.mouse.move(700, 400)
+    await page.mouse.move(760, 420)
+    await expect(page.locator('.hero-stage')).toHaveAttribute('data-state', 'live', { timeout: 30_000 })
+    await expect(page.locator('.hero-stage canvas')).toHaveCount(1)
+    expect(requested.filter((url) => MODEL.test(url)).length).toBe(2)
+    expect(errors.page).toEqual([])
+    expect(errors.console).toEqual([])
+  })
+
+  async function expectPosterOnly(page: Page) {
+    const requested = track(page)
+    const chunks = aiSceneChunks()
+    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.mouse.move(300, 300)
+    await page.waitForTimeout(1500)
+    await expect(page.locator('.hero-stage')).toHaveAttribute('data-state', 'poster')
+    await expect(page.locator('canvas')).toHaveCount(0)
+    await expect(page.getByRole('img', { name: /3D diorama of an AI system/ })).toBeVisible()
+    expect(requested.filter((url) => MODEL.test(url))).toEqual([])
+    expect(requested.filter((url) => chunks.some((c) => url.includes(c)))).toEqual([])
+  }
+
+  test('reduced motion keeps the poster and downloads no WebGL', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expectPosterOnly(page)
+  })
+
+  test('no WebGL2 keeps the poster', async ({ page }) => {
+    await disableWebGL2(page)
+    await expectPosterOnly(page)
+  })
+
+  test('Save-Data keeps the poster', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'connection', { configurable: true, get: () => ({ saveData: true }) })
+    })
+    await expectPosterOnly(page)
+  })
+
+  test.describe('phone', () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+    test('a phone gets the poster, all content and no horizontal scroll', async ({ page }) => {
+      await expectPosterOnly(page)
+      await expect(page.locator('#work article')).toHaveCount(5)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    })
+  })
+
+  test('a failed model download leaves the poster in place', async ({ page }) => {
+    await page.route('**/models/ai/**', (route) => route.abort())
+    await page.goto('/')
+    await page.mouse.move(600, 400)
+    await page.waitForTimeout(4000)
+    await expect(page.getByRole('img', { name: /3D diorama of an AI system/ })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  })
+})

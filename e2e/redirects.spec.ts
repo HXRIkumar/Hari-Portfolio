@@ -6,8 +6,8 @@ import { test, expect } from '@playwright/test'
  * and through a real navigation (so the destination actually renders).
  */
 const REDIRECTS = [
-  { from: '/research', to: '/', renders: 'Software Developer' },
-  { from: '/experience', to: '/', renders: 'Software Developer' },
+  { from: '/research', to: '/', renders: 'Forward Deployed Engineer' },
+  { from: '/experience', to: '/', renders: 'Forward Deployed Engineer' },
   { from: '/resume', to: '/contact', renders: null },
 ] as const
 

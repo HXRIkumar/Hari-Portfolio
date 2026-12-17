@@ -6,7 +6,7 @@ test.describe('studio correspondence', () => {
   test('the studio opens a conversation in place, keeps typing inside it and restores keyboard focus', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     const errors = collectErrors(page)
-    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.goto('/workspace', { waitUntil: 'networkidle' })
     const trigger = page.getByRole('link', { name: /Have something in mind/ })
     await expect(trigger).toHaveAttribute('href', '/contact')
     await trigger.focus()
@@ -45,7 +45,7 @@ test.describe('studio correspondence', () => {
       await page.goto('/contact', { waitUntil: 'networkidle' })
       await expect(page.getByRole('heading', { level: 1, name: 'Have something in mind?' })).toBeVisible()
       await expect(page.getByRole('link', { name: 'Write an email', exact: true })).toHaveAttribute('href', /^mailto:hari\.dharmaraj18@gmail\.com\?/)
-      await expect(page.getByRole('link', { name: 'Back to the room', exact: true })).toHaveAttribute('href', '/')
+      await expect(page.getByRole('link', { name: 'Back to the room', exact: true })).toHaveAttribute('href', '/workspace')
       await expect(page.getByRole('link', { name: /View selected work/ })).toHaveAttribute('href', '/work')
       await expect(page.locator('canvas')).toHaveCount(0)
     } finally {
