@@ -4,7 +4,7 @@ import { Github, Linkedin } from '@/components/ui/icons/BrandIcons'
 import { profile } from '@/content/profile'
 import { caseStudies, type CaseStudy } from '@/content/case-studies'
 import { contributions } from '@/content/open-source'
-import { HeroStage } from './HeroStage'
+import { ScrollStory, type StoryCard } from './ScrollStory'
 import './home.css'
 
 const proof = [
@@ -36,8 +36,6 @@ const principles = [
     proof: 'Xeno',
   },
 ]
-
-const flow = ['Prompt', 'GPU cluster', 'Transformer + retrieval + agent tools', 'Eval gate', 'Production']
 
 function statusTone(status: string) {
   if (/R&D|simulated/i.test(status)) return 'amber'
@@ -110,55 +108,44 @@ function CaseStudyArticle({ study, index }: { study: CaseStudy; index: number })
   )
 }
 
+// Every chip is backed by a case study below.
+const skills = ['LLM apps & agents', 'Tool use + human approval', 'Evals', 'Python', 'TypeScript', 'Django',
+  'Next.js', 'Node.js', 'Java', 'Postgres · MySQL', 'Redis · queues', 'Docker · Cloud Run', 'OpenCV']
+
+const cards: StoryCard[] = caseStudies.map(({ id, org, title, highlight, status }) => ({ id, org, title, highlight, status }))
+
 export function HomePage() {
   const { email, github, linkedin } = profile.social
   return (
     <>
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="page-container hero__grid">
-          <div className="hero__copy">
-            <p className="label-mono hero__eyebrow">Hari K · Chennai, India</p>
-            <h1 id="hero-title" className="hero__title">
-              <span className="hero__role">AI &amp; Forward Deployed Engineer</span>
-              <span className="sr-only"> — </span>
-              <span className="hero__claim">I ship LLM features to production.</span>
-            </h1>
-            <p className="hero__lede">
-              Forward Deployed Engineer intern at Xeno and final-year computer science student at SRM
-              (graduating 2027).
-              I turn messy requirements into AI systems that hold up with real users: grounded agents,
-              human approval where mistakes are expensive, evals before release, and a rollback for
-              every change.
-            </p>
-            <div className="hero__actions">
-              <a href="#work" className="btn btn--primary">
-                See the case studies <ArrowDown size={16} aria-hidden />
-              </a>
-              <a href={`mailto:${email}`} className="btn btn--ghost">
-                <Mail size={16} aria-hidden /> Email me
-              </a>
-              <a href={github} className="icon-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">
-                <Github size={18} aria-hidden />
-              </a>
-              <a href={linkedin} className="icon-link" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">
-                <Linkedin size={18} aria-hidden />
-              </a>
-            </div>
+      <ScrollStory cards={cards} skills={skills}>
+        <div className="page-container story__copy">
+          <p className="label-mono hero__eyebrow">Hari K · Chennai, India</p>
+          <h1 id="hero-title" className="hero__title">
+            <span className="hero__role">AI &amp; Forward Deployed Engineer</span>
+            <span className="sr-only"> — </span>
+            <span className="hero__claim">I ship LLM features to production.</span>
+          </h1>
+          <p className="hero__lede">
+            FDE intern at Xeno. Final-year CS at SRM, graduating 2027. I build AI that holds up with
+            real users: grounded, evaluated, reversible.
+          </p>
+          <div className="hero__actions">
+            <a href="#work" className="btn btn--primary">
+              See the work <ArrowDown size={16} aria-hidden />
+            </a>
+            <a href={`mailto:${email}`} className="btn btn--ghost">
+              <Mail size={16} aria-hidden /> Email me
+            </a>
+            <a href={github} className="icon-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">
+              <Github size={18} aria-hidden />
+            </a>
+            <a href={linkedin} className="icon-link" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">
+              <Linkedin size={18} aria-hidden />
+            </a>
           </div>
-          <figure className="hero__stage-wrap">
-            <HeroStage />
-            <figcaption className="hero__flow">
-              <span className="sr-only">The scene shows one request moving through an AI system: </span>
-              {flow.map((step, i) => (
-                <span key={step} className="hero__flow-step">
-                  {i > 0 && <span aria-hidden className="hero__flow-arrow">→</span>}
-                  {step}
-                </span>
-              ))}
-            </figcaption>
-          </figure>
         </div>
-      </section>
+      </ScrollStory>
 
       <section className="proof" aria-label="Evidence at a glance">
         <ul className="page-container proof__grid">

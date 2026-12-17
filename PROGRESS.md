@@ -44,6 +44,25 @@ Lighthouse 90+.
    studies (Problem → What I built → Result → Stack), "How I work", open source,
    contact. Navy design tokens site-wide.
 
+7. **Round 2 (Hari's feedback ~04:15 and ~04:30: "feels like a video", "tags feel
+   like AI", "transformer looks crossed", "awkward placement", "tell a story")**:
+   - Hero is now a **pinned, scroll-driven 3D story** (900vh): the camera follows one
+     request through the system, and each stop says something about Hari —
+     01 Work (5 project sleds slide out of the GPU rack, top to bottom, each with a
+     card) → 02 Skills (retrieval store + embedding cloud, skills as chips) → 03 How I
+     build (camera flies *between* two transformer layers while they fire) →
+     04 Open source (eval gate flashing as tokens pass) → 05 Production (Xeno) →
+     pull back. Chapter rail (click to jump) + "Skip to the work".
+   - All floating tags and the flow caption removed. Copy shortened.
+   - Blender v2: project sleds are real GPU nodes (chassis, board, heatsinks, glowing
+     chip) baked in a second pass *pulled out*; transformer has no cage or crossing
+     orbit ring (smoked-glass layers + a light core); agent tools orbit low; hero
+     camera 65 mm (calm product shot, no wide-angle distortion); bake is now
+     view-independent so the camera can fly.
+   - Runtime: opening light surge, blue compute packets, white retrieval chunks,
+     mint production requests, embedding cloud lit by a moving query, world-sized
+     points, per-station FOV.
+
 ## Next
 - Final 4096² bake → re-export → recapture poster (in progress).
 - OG/share image from the new scene; e2e tests updated for the new home.

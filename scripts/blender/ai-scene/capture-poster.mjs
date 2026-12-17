@@ -1,7 +1,7 @@
 // Capture the hero poster from the real runtime (so poster == first WebGL frame).
 //   1. npm run build && npx next start -p 3001
 //   2. node scripts/blender/ai-scene/capture-poster.mjs [http://localhost:3001] [v1]
-// Writes public/posters/ai-scene-<v>.webp (1600x900) and -sm.webp (800x450), with alpha.
+// Writes public/posters/ai-scene-<v>.webp (1600x900) and -sm.webp (640x360), with alpha.
 import { chromium } from '@playwright/test'
 import sharp from 'sharp'
 
@@ -18,7 +18,7 @@ await browser.close()
 
 const out = `public/posters/ai-scene-${version}`
 await sharp(png).webp({ quality: 86, alphaQuality: 90, effort: 6 }).toFile(`${out}.webp`)
-await sharp(png).resize(800, 450).webp({ quality: 84, alphaQuality: 88, effort: 6 }).toFile(`${out}-sm.webp`)
+await sharp(png).resize(640, 360).webp({ quality: 80, alphaQuality: 82, effort: 6 }).toFile(`${out}-sm.webp`)
 await sharp(png).toFile(`assets/ai-scene/poster-${version}.png`)
 // Share-card source for app/opengraph-image.tsx (satori needs PNG).
 await sharp(png).resize(960, 540).png({ compressionLevel: 9, palette: false }).toFile(`public/posters/ai-scene-share-${version}.png`)

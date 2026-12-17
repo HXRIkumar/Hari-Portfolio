@@ -23,14 +23,7 @@ export const satoshi = localFont({
 /** UI / body face — Geist Sans (auto self-hosted by the `geist` package). */
 export const geistSans = GeistSans
 
-/** System / mono voice — Geist Mono. */
-export const geistMono = localFont({
-  src: '../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2',
-  variable: '--font-geist-mono',
-  weight: '100 900',
-  display: 'swap',
-  preload: false,
-})
+/** Mono voice: the system monospace stack in app/globals.css (no web font). */
 
-/** Combined className for <html>; exposes --font-display, --font-sans, --font-mono. */
-export const fontVariables = `${satoshi.variable} ${geistSans.variable} ${geistMono.variable}`
+/** Combined className for <html>; exposes --font-display and --font-sans. */
+export const fontVariables = `${satoshi.variable} ${geistSans.variable}`

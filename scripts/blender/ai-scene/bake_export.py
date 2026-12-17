@@ -85,32 +85,56 @@ for o in objs("glass") + objs("tool"):
     o.visible_glossy = False
     o.visible_transmission = False
 
-# ---- Static bake target -----------------------------------------------------------
-static = join(objs("static"), "Static")
-for o in objs("static"):
-    o.hide_render = True  # the joined copy stands in for them during the bake
-me = static.data
-for uv in list(me.uv_layers):
-    me.uv_layers.remove(uv)
-bake_uv = me.uv_layers.new(name="BakeUV")
-me.uv_layers.active = bake_uv
-
-# Faces pointing down are never seen from the hero camera envelope: drop them from the
-# bake mesh so they cost neither triangles nor atlas space.
+# ---- Bake targets: one joined static mesh + one object per project sled -------------------
 import bmesh  # noqa: E402
-bm = bmesh.new()
-bm.from_mesh(me)
-bm.normal_update()
-down = [f for f in bm.faces if (static.matrix_world.to_3x3() @ f.normal).z < -0.7]
-bmesh.ops.delete(bm, geom=down, context="FACES")
-bm.to_mesh(me)
-bm.free()
 
-bpy.ops.object.select_all(action="DESELECT")
-static.select_set(True)
-bpy.context.view_layer.objects.active = static
-with bpy.context.temp_override(active_object=static, object=static, selected_objects=[static],
-                               selected_editable_objects=[static]):
+meta_obj = bpy.data.objects["Scene meta"]
+sled_info = json.loads(meta_obj.get("sleds", '{"project_sleds": [], "slide": 0.8}'))
+static = join(objs("static"), "Static")
+sleds = []
+for index in sled_info["project_sleds"]:
+    parts = [o for o in objs("sled") if o.get("sled_index") == index]
+    if not parts:
+        continue
+    sled = join(parts, f"Sled_{index}")
+    sled["role"] = "sled"
+    sled["sled_index"] = index
+    sleds.append(sled)
+for o in objs("static") + objs("sled"):
+    o.hide_render = True  # the joined copies stand in for them during the bake
+targets = [static] + sleds
+
+
+def prepare(obj):
+    me = obj.data
+    for uv in list(me.uv_layers):
+        me.uv_layers.remove(uv)
+    me.uv_layers.active = me.uv_layers.new(name="BakeUV")
+    # Faces pointing down are never seen from above: drop them (triangles + atlas space).
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.normal_update()
+    down = [f for f in bm.faces if (obj.matrix_world.to_3x3() @ f.normal).z < -0.7]
+    bmesh.ops.delete(bm, geom=down, context="FACES")
+    bm.to_mesh(me)
+    bm.free()
+
+
+for obj in targets:
+    prepare(obj)
+
+
+def selection(objects):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objects:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    return bpy.context.temp_override(active_object=objects[0], object=objects[0], selected_objects=objects,
+                                     selected_editable_objects=objects)
+
+
+# One shared atlas: multi-object edit packs every island from every target together.
+with selection(targets):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0, area_weight=0.0,
@@ -122,21 +146,32 @@ with bpy.context.temp_override(active_object=static, object=static, selected_obj
 
 img = bpy.data.images.new("AI lightmap (float)", SIZE, SIZE, alpha=False, float_buffer=True)
 img.colorspace_settings.name = "Linear Rec.709"
-for slot in static.material_slots:
-    nt = slot.material.node_tree
+baked_materials = {slot.material for o in targets for slot in o.material_slots}
+for mat in baked_materials:
+    nt = mat.node_tree
     node = nt.nodes.new("ShaderNodeTexImage")
     node.image = img
     nt.nodes.active = node
 
 scene.render.bake.margin = 16
 scene.render.bake.margin_type = "EXTEND"
-scene.render.bake.view_from = "ACTIVE_CAMERA"  # glossy highlights as seen from the hero camera
-scene.render.bake.use_clear = True
+# The camera flies through the scene, so bake view-independent lighting.
+scene.render.bake.view_from = "ABOVE_SURFACE"
 scene.render.bake.target = "IMAGE_TEXTURES"
-print(f"BAKE start {SIZE}² @ {SAMPLES} spp", flush=True)
-with bpy.context.temp_override(active_object=static, object=static, selected_objects=[static],
-                               selected_editable_objects=[static]):
+print(f"BAKE start {SIZE}² @ {SAMPLES} spp (static + {len(sleds)} sleds)", flush=True)
+# Pass A: the room with every sled pushed in.
+with selection([static]):
     bpy.ops.object.bake(type="COMBINED", margin=16, use_clear=True)
+print(f"BAKE pass A {time.time() - t0:.0f}s", flush=True)
+# Pass B: the sleds pulled out, so the GPU node revealed at runtime is lit, not black.
+if sleds:
+    slide = sled_info["slide"]
+    for o in sleds:
+        o.location.y -= slide
+    with selection(sleds):
+        bpy.ops.object.bake(type="COMBINED", margin=16, use_clear=False)
+    for o in sleds:
+        o.location.y += slide
 print(f"BAKE done in {time.time() - t0:.0f}s", flush=True)
 
 # ---- Save display-referred (AgX applied, exactly like the Cycles render) -------------------
@@ -146,12 +181,12 @@ scene.render.image_settings.color_depth = "8"
 img.save_render(filepath=os.path.join(OUT, "baked.png"), scene=scene)
 
 # ---- Export meshes ------------------------------------------------------------------
-for slot in static.material_slots:  # the atlas ships separately as WebP
-    nt = slot.material.node_tree
+for mat in baked_materials:  # the atlas ships separately as WebP
+    nt = mat.node_tree
     for n in [n for n in nt.nodes if n.type == "TEX_IMAGE"]:
         nt.nodes.remove(n)
 
-export = [static]
+export = [static] + sleds
 for role, name in (("glow", "Glow"), ("cells", "Cells"), ("stream", "Streams"), ("glass", "Glass")):
     j = join(objs(role), name)
     if j.data.color_attributes.get("Tag"):

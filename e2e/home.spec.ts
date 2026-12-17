@@ -17,7 +17,7 @@ test.describe('home: content', () => {
     await expect(h1).toHaveCount(1)
     await expect(h1).toHaveText(/AI & Forward Deployed Engineer\s*—\s*I ship LLM features to production\./)
     await expect(page.getByRole('img', { name: /3D diorama of an AI system/ })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'See the case studies' })).toHaveAttribute('href', '#work')
+    await expect(page.getByRole('link', { name: 'See the work' })).toHaveAttribute('href', '#work')
     expect(errors.page).toEqual([])
     expect(errors.console).toEqual([])
     expect(errors.failedRequests).toEqual([])
@@ -123,6 +123,36 @@ test.describe('home: 3D is an enhancement', () => {
       await expect(page.locator('#work article')).toHaveCount(5)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     })
+  })
+
+  test('the story pins and reveals project sleds, skills and chapters as you scroll', async ({ page }) => {
+    const errors = collectErrors(page)
+    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.mouse.move(700, 400)
+    await expect(page.locator('.hero-stage')).toHaveAttribute('data-state', 'live', { timeout: 30_000 })
+    const scrollTo = (p: number) => page.evaluate((progress) => {
+      const story = document.querySelector<HTMLElement>('.story')!
+      const top = story.getBoundingClientRect().top + window.scrollY
+      window.scrollTo(0, top + progress * (story.offsetHeight - window.innerHeight))
+    }, p)
+    const opacity = (selector: string) => page.locator(selector).evaluate((el) => Number(getComputedStyle(el).opacity))
+
+    // The stage stays pinned while the story scrolls.
+    await scrollTo(0.2)
+    await expect.poll(() => page.locator('.story__sticky').evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(0)
+    await expect.poll(() => opacity('[data-beat="card-0"]')).toBeGreaterThan(0.8)
+    await expect(page.locator('[data-beat="card-0"]')).toContainText('Xeno')
+    expect(await opacity('.story__hero')).toBeLessThan(0.05)
+
+    await scrollTo(0.56)
+    await expect.poll(() => opacity('[data-beat="skills"]')).toBeGreaterThan(0.8)
+    await expect(page.locator('[data-beat="skills"] li')).not.toHaveCount(0)
+
+    // Chapter rail jumps to a chapter.
+    await page.getByRole('button', { name: 'Production' }).click()
+    await expect.poll(() => opacity('[data-beat="prod"]'), { timeout: 15_000 }).toBeGreaterThan(0.8)
+    expect(errors.page).toEqual([])
+    expect(errors.console).toEqual([])
   })
 
   test('a failed model download leaves the poster in place', async ({ page }) => {

@@ -1,0 +1,255 @@
+'use client'
+
+import dynamic from 'next/dynamic'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowDown } from 'lucide-react'
+import { useCanRender3D } from '@/hooks/useCanRender3D'
+import { ErrorBoundary } from '@/components/errors/ErrorBoundary'
+import { POSTER } from './scene/sceneConfig'
+import { BEATS, CHAPTERS, clamp01, createStoryState, envelope, heroFrame, poseAt, updateStoryState } from './scene/story'
+
+// three.js, R3F and the GLB never enter the first-load bundle.
+const AIScene = dynamic(() => import('./scene/AIScene'), { ssr: false })
+
+/** Must match the story media query in home.css. */
+const STORY_QUERY = '(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+
+const POSTER_ALT =
+  'A dark 3D diorama of an AI system: GPU server racks feed a transformer model stack, helped by a retrieval store and agent tools; its output passes an evaluation gate before reaching production servers.'
+
+export interface StoryCard {
+  id: string
+  org: string
+  title: string
+  highlight: string
+  status: string
+}
+
+/**
+ * The home hero. On capable desktops it is a pinned, scroll-driven 3D story:
+ * the camera follows one request through the system, and each stop says
+ * something about Hari — the rack holds his work, the retrieval store his
+ * skills, the model how he builds, the eval gate his open source, production
+ * his current role. Everywhere else it is a normal hero with the poster.
+ */
+export function ScrollStory({ children, cards, skills }: { children: ReactNode; cards: StoryCard[]; skills: string[] }) {
+  const section = useRef<HTMLElement>(null)
+  const frame = useRef<HTMLDivElement>(null)
+  const hero = useRef<HTMLDivElement>(null)
+  const beats = useRef<HTMLDivElement>(null)
+  const rail = useRef<HTMLOListElement>(null)
+  const story = useRef(createStoryState())
+  const liveRef = useRef(false)
+
+  const [intent, setIntent] = useState(false)
+  const decision = useCanRender3D(true, intent)
+  const [ready, setReady] = useState(false)
+  const [settled, setSettled] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [inView, setInView] = useState(true)
+  const [pageVisible, setPageVisible] = useState(true)
+  const live = decision === '3d' && !failed
+
+  // Intent: any interaction, or a quiet moment after load. Never competes with first paint.
+  useEffect(() => {
+    let fired = false
+    const events = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const
+    const fire = () => {
+      if (fired) return
+      fired = true
+      setIntent(true)
+      events.forEach((e) => window.removeEventListener(e, fire))
+    }
+    events.forEach((e) => window.addEventListener(e, fire, { passive: true }))
+    const timer = window.setTimeout(() => {
+      if ('requestIdleCallback' in window) window.requestIdleCallback(fire, { timeout: 2000 })
+      else fire()
+    }, 4500)
+    return () => {
+      window.clearTimeout(timer)
+      events.forEach((e) => window.removeEventListener(e, fire))
+    }
+  }, [])
+
+  useEffect(() => {
+    const node = section.current
+    if (!node) return
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting))
+    observer.observe(node)
+    const onVisibility = () => setPageVisible(document.visibilityState === 'visible')
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [])
+
+  useEffect(() => { liveRef.current = live && ready }, [live, ready])
+
+  // Scroll → story state + DOM overlays, written directly (no per-frame React state).
+  useEffect(() => {
+    const media = window.matchMedia(STORY_QUERY)
+    let raf = 0
+    const apply = () => {
+      raf = 0
+      const node = section.current
+      if (!node) return
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      const state = story.current
+      state.story = media.matches
+      const rect = node.getBoundingClientRect()
+      const p = state.story ? clamp01(-rect.top / Math.max(1, rect.height - vh)) : 0
+      updateStoryState(state, p, vw, vh)
+      if (!state.story) {
+        for (const el of [hero.current, frame.current]) el?.removeAttribute('style')
+        return
+      }
+      const heroK = envelope(p, BEATS.hero)
+      if (hero.current) {
+        hero.current.style.opacity = String(heroK)
+        hero.current.style.transform = `translate3d(0, ${(-(1 - heroK) * 40).toFixed(1)}px, 0)`
+        hero.current.style.visibility = heroK < 0.01 ? 'hidden' : 'visible'
+      }
+      let scrim = 0
+      beats.current?.querySelectorAll<HTMLElement>('[data-beat]').forEach((el) => {
+        const id = el.dataset.beat ?? ''
+        const k = id.startsWith('card-') ? state.cards[Number(id.slice(5))] ?? 0
+          : envelope(p, BEATS[id as keyof typeof BEATS] ?? [0, 0, 0, 0])
+        el.style.opacity = k.toFixed(3)
+        el.style.transform = `translate3d(0, ${((1 - k) * 22).toFixed(1)}px, 0)`
+        el.style.visibility = k < 0.01 ? 'hidden' : 'visible'
+        if (el.classList.contains('beat--left')) scrim = Math.max(scrim, k)
+      })
+      // A soft shade behind left-hand captions keeps them readable over the scene.
+      beats.current?.style.setProperty('--scrim', scrim.toFixed(3))
+      // Progress rail: show once the story starts, mark the current chapter.
+      if (rail.current) {
+        const railK = clamp01((p - 0.05) / 0.04) * (1 - clamp01((p - 0.97) / 0.03))
+        rail.current.style.opacity = String(railK)
+        rail.current.style.visibility = railK < 0.01 ? 'hidden' : 'visible'
+        let current = -1
+        CHAPTERS.forEach(([, at], i) => { if (p >= at - 0.09) current = i })
+        rail.current.querySelectorAll('li').forEach((li, i) => li.toggleAttribute('data-current', i === current))
+      }
+      // Without the live scene, the poster itself follows the camera frame (a gentle zoom).
+      if (frame.current) {
+        const f = liveRef.current ? heroFrame(vw, vh) : poseAt(p, vw, vh).frame
+        Object.assign(frame.current.style, { left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px` })
+      }
+    }
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(apply) }
+    apply()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    media.addEventListener('change', schedule)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      media.removeEventListener('change', schedule)
+    }
+  }, [])
+
+  const jump = useCallback((progress: number) => {
+    const node = section.current
+    if (!node) return
+    const top = node.getBoundingClientRect().top + window.scrollY
+    window.scrollTo({ top: top + progress * (node.offsetHeight - window.innerHeight), behavior: 'smooth' })
+  }, [])
+
+  const onReady = useCallback(() => {
+    setReady(true)
+    window.setTimeout(() => setSettled(true), 900)
+  }, [])
+  const onFail = useCallback(() => setFailed(true), [])
+
+  return (
+    <section ref={section} className="story" aria-labelledby="hero-title">
+      <div className="story__sticky">
+        <div ref={hero} className="story__hero">{children}</div>
+
+        <div className="story__stage hero-stage" data-state={live ? (ready ? 'live' : 'loading') : 'poster'}>
+          <div ref={frame} className="story__frame">
+            <picture>
+              <source media="(max-width: 767px)" srcSet={POSTER.small} type="image/webp" />
+              <img
+                src={POSTER.src}
+                alt={POSTER_ALT}
+                width={POSTER.width}
+                height={POSTER.height}
+                fetchPriority="high"
+                decoding="async"
+                className="hero-stage__poster"
+                style={{ opacity: settled && live ? 0 : 1 }}
+              />
+            </picture>
+          </div>
+          {live && (
+            <div className="hero-stage__canvas" style={{ opacity: ready ? 1 : 0 }}>
+              <ErrorBoundary fallback={null} onError={onFail}>
+                <AIScene active={inView && pageVisible} story={story} onReady={onReady} onDegrade={onFail} />
+              </ErrorBoundary>
+            </div>
+          )}
+        </div>
+
+        {/* Story captions: short restatements of the sections below (which hold the full text). */}
+        <div ref={beats} className="story__beats" aria-hidden>
+          <div className="beat beat--right" data-beat="rack">
+            <p className="beat__kicker">01 · Work</p>
+            <p className="beat__title">Five projects.<br />One rack.</p>
+            <p className="beat__text">Each sled is something I built. Keep scrolling.</p>
+          </div>
+          {cards.map((card, k) => (
+            <div key={card.id} className="beat beat--right beat--card" data-beat={`card-${k}`}>
+              <p className="beat__kicker">{String(k + 1).padStart(2, '0')} / 05 · {card.org}</p>
+              <p className="beat__title">{card.title}</p>
+              <p className="beat__metric">{card.highlight}</p>
+              <p className="beat__status">{card.status}</p>
+            </div>
+          ))}
+          <div className="beat beat--left" data-beat="skills">
+            <p className="beat__kicker">02 · Skills</p>
+            <p className="beat__title">What I bring to the context.</p>
+            <ul className="beat__chips">
+              {skills.map((skill) => <li key={skill}>{skill}</li>)}
+            </ul>
+          </div>
+          <div className="beat beat--left" data-beat="model">
+            <p className="beat__kicker">03 · How I build</p>
+            <p className="beat__title">Grounded. Gated. Measured.</p>
+            <p className="beat__text">Agents read real data and cite it. Risky steps wait for a human. Nothing ships without evals.</p>
+          </div>
+          <div className="beat beat--left" data-beat="gate">
+            <p className="beat__kicker">04 · Open source</p>
+            <p className="beat__title">Checked before it ships.</p>
+            <p className="beat__text">Upstream fixes in Promptfoo and Instructor, the tools that test and structure LLM output.</p>
+          </div>
+          <div className="beat beat--left" data-beat="prod">
+            <p className="beat__kicker">05 · Right now</p>
+            <p className="beat__title">In production at Xeno.</p>
+            <p className="beat__text">Forward Deployed Engineer intern: live retail integrations, changed safely.</p>
+          </div>
+        </div>
+
+        <nav className="story__rail" aria-label="Story chapters">
+          <ol ref={rail}>
+            {CHAPTERS.map(([label, at]) => (
+              <li key={label}>
+                <button type="button" onClick={() => jump(at)}>
+                  <span className="story__rail-dot" aria-hidden />
+                  <span className="story__rail-label">{label}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        <a href="#work" className="story__skip">
+          Skip to the work <ArrowDown size={14} aria-hidden />
+        </a>
+      </div>
+    </section>
+  )
+}

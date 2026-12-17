@@ -9,6 +9,10 @@ const tagVertex = /* glsl */ `
   attribute vec4 color;
   varying vec4 vTag;
   varying vec2 vUv;
+  varying float vWX;
+  #ifdef SLED_OFFSET
+    uniform float uSled[8];
+  #endif
   #ifdef SHELL
     uniform float uWidth;
     varying vec3 vN;
@@ -19,7 +23,17 @@ const tagVertex = /* glsl */ `
     #ifdef USE_UV_FLOW
       vUv = uv;
     #endif
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    #ifdef SLED_OFFSET
+      // Rack A GPU bars / status dots / chips ride along with their sliding sled.
+      float g = floor(color.r * 8.0 + 0.5);
+      if (color.b < 0.5 && g > 0.5 && g < 2.5) {
+        float idx = g < 1.5 ? floor(color.g * 7.0 + 0.5) : floor(color.g * 8.0 + 0.001);
+        wp.z += uSled[int(idx)];
+      }
+    #endif
+    vWX = wp.x;
+    vec4 mv = viewMatrix * wp;
     #ifdef SHELL
       // Glow shell: inflate in view space, in world units (meshes are quantized,
       // so a local-space offset would be scaled by the dequantization transform).
@@ -33,7 +47,15 @@ const tagVertex = /* glsl */ `
 
 const common = /* glsl */ `
   uniform float uTime;
-  uniform float uGate; // 0..1, peaks as a token passes the eval gate
+  uniform float uGate;  // 0..1, peaks as a token passes the eval gate
+  uniform float uIntro; // seconds since the live scene appeared
+  uniform float uFocus; // 0..1, camera is at the model beat
+  varying float vWX;
+  // Opening moment: a band of light sweeps left -> right across the diorama.
+  float surge() {
+    float front = -8.0 + uIntro * 6.2;
+    return uIntro < 3.4 ? exp(-pow((vWX - front) * 0.55, 2.0)) : 0.0;
+  }
   #ifdef SHELL
     uniform float uShell;
     varying vec3 vN;
@@ -88,6 +110,7 @@ export const glowShader = {
         col = MINT * (0.72 + 0.22 * sin(uTime * 1.1 + vTag.g * 4.0));
         col *= 1.0 + step(0.5, vTag.b) * uGate * 1.4;
       }
+      col *= 1.0 + 1.9 * surge();
       float w = g < 2.5 ? 0.45 : (g < 3.5 ? 0.6 : 1.0);
       gl_FragColor = emit(col, w);
     }
@@ -121,6 +144,7 @@ export const cellsShader = {
         float w = pow(hash(layer * 71.0 + row * 23.0 + col * 5.0 + tick * 3.3), 9.0);
         i = 0.05 + w * 1.5 * (0.35 + 0.65 * near) + 0.05 * near;
       }
+      i = i * (1.0 + 0.9 * uFocus) + 0.9 * surge();
       vec3 c = mix(DEEP, BLUE, clamp(i, 0.0, 1.0)) + ICE * max(i - 1.0, 0.0) * 0.6;
       gl_FragColor = vec4(c, 1.0);
     }
@@ -142,7 +166,7 @@ export const streamShader = {
       float p = fract(d / spacing);
       float head = smoothstep(0.78, 0.97, p) * (1.0 - smoothstep(0.97, 1.0, p));
       vec3 hue = id == 4 ? MINT : (id == 2 || id == 3 ? ICE : BLUE);
-      vec3 c = DEEP * 1.8 + BLUE * 0.18 + hue * head * 1.05;
+      vec3 c = DEEP * 1.8 + BLUE * 0.18 + hue * head * 1.05 + ICE * surge() * 0.9;
       #ifdef SHELL
         // the halo follows the pulses, with only a faint idle glow
         gl_FragColor = emit(BLUE * 0.25 + hue * head * 1.3, 0.35 + head * 1.6);
@@ -170,7 +194,7 @@ export const glassShader = {
     varying vec3 vV;
     void main() {
       float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.2);
-      gl_FragColor = vec4(vec3(0.55, 0.72, 1.0), 0.035 + 0.32 * f);
+      gl_FragColor = vec4(vec3(0.55, 0.72, 1.0), 0.025 + 0.2 * f);
     }
   `,
 }
@@ -211,6 +235,37 @@ export const haloShader = {
       float d = length(p) * 2.0;
       float a = pow(max(1.0 - d, 0.0), 2.4) * vAlpha;
       gl_FragColor = vec4(0.55, 0.78, 1.0, a);
+    }
+  `,
+}
+
+/** Embedding space: soft points; those near the moving query light up white. */
+export const cloudShader = {
+  vertexShader: /* glsl */ `
+    attribute float aSeed;
+    uniform float uTime;
+    uniform vec3 uQuery;
+    uniform float uScale;
+    varying float vHit;
+    varying float vSeed;
+    void main() {
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      float d = distance(position, uQuery);
+      vHit = exp(-d * d / 0.028);
+      vSeed = aSeed;
+      float twinkle = 0.75 + 0.25 * sin(uTime * 1.4 + aSeed * 40.0);
+      gl_PointSize = uScale * (0.5 + 1.3 * vHit) * twinkle / -mv.z;
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    varying float vHit;
+    varying float vSeed;
+    void main() {
+      float d = length(gl_PointCoord - 0.5) * 2.0;
+      float a = pow(max(1.0 - d, 0.0), 1.8) * (0.42 + 0.58 * vHit);
+      vec3 c = mix(vec3(0.28, 0.52, 1.0), vec3(0.95, 0.98, 1.0), vHit);
+      gl_FragColor = vec4(c, a);
     }
   `,
 }

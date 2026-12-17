@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Inline the (small) Tailwind CSS into the HTML: no render-blocking stylesheet
   // request before the hero can paint on slow mobile networks.
-  experimental: { inlineCss: true },
+  experimental: { inlineCss: false },
   images: {
     formats: ['image/avif', 'image/webp'],
   },

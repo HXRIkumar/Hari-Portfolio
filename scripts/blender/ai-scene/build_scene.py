@@ -52,6 +52,11 @@ PAL = {
     "deep": srgb("#0a1630"),
 }
 
+# Rack A sleds that hold a project (top to bottom = case-study order). They are
+# separate objects so the runtime can slide them out of the rack.
+PROJECT_SLEDS = [6, 5, 4, 3, 2]
+SLED_SLIDE = 0.78  # metres the sled travels out (used for the second bake pass)
+
 # Stream ids (also used at runtime for colour/speed).
 STREAM_IDS = {"compute": 1, "retrieval": 2, "output": 3, "traffic": 4, "prompt": 5}
 # Stored in the Tag colour (0..1 normalised): runtime group = round(R * 8).
@@ -312,6 +317,7 @@ def build():
     c_glass = sub(root, "AI Glass")
     c_tool = sub(root, "AI Tools")
     c_rig = sub(root, "AI Lights + Camera")
+    c_sled = sub(root, "AI Project sleds")
 
     M = {
         "plinth": material("AI Plinth", PAL["plinth"], 0.1, 0.62),
@@ -327,6 +333,7 @@ def build():
     }
     M["mint"] = material("AI Glow Mint", PAL["deep"], 0, 0.4, emission=PAL["mint"], strength=3.0)
     M["edge"] = material("AI Edge", PAL["deep"], 0, 0.4, emission=PAL["blue"], strength=1.2)
+    M["board"] = material("AI Board", srgb("#0b1a26"), 0.2, 0.55)
 
     paths = {}
 
@@ -355,13 +362,34 @@ def build():
         glow = bmesh.new()
         for i in range(sleds):
             zc = z0 + i * (sled_h + gap) + sled_h / 2
-            add_box(bp, (w - 0.1, 0.05, sled_h), (cx, front - 0.012, zc), bevel=0.008, segs=2)
+            project = rack_index == 0 and i in PROJECT_SLEDS
+            # project sleds become their own objects (front plate + full-depth GPU node)
+            sp, sg, ss = (bmesh.new(), bmesh.new(), bmesh.new()) if project else (bp, bg, bs)
+            add_box(sp, (w - 0.1, 0.05, sled_h), (cx, front - 0.012, zc), bevel=0.008, segs=2)
             # vent slots
             for k in range(3):
-                add_box(bg, (0.5, 0.012, 0.026), (cx + 0.16, front - 0.04, zc - 0.07 + k * 0.07))
+                add_box(sg, (0.5, 0.012, 0.026), (cx + 0.16, front - 0.04, zc - 0.07 + k * 0.07))
             # handles
             for sx in (-1, 1):
-                add_box(bs, (0.03, 0.05, 0.19), (cx + sx * (w / 2 - 0.09), front - 0.055, zc), bevel=0.008)
+                add_box(ss, (0.03, 0.05, 0.19), (cx + sx * (w / 2 - 0.09), front - 0.055, zc), bevel=0.008)
+            if project:
+                # the node behind the faceplate: chassis, board, two heatsinks, glowing GPU strip
+                add_box(sp, (w - 0.16, 0.92, sled_h - 0.04), (cx, front + 0.47, zc), bevel=0.01, segs=2)
+                sb = bmesh.new()
+                add_box(sb, (w - 0.26, 0.8, 0.012), (cx, front + 0.5, zc + (sled_h - 0.04) / 2 + 0.006))
+                for hx in (-0.22, 0.22):
+                    add_box(ss, (0.34, 0.36, 0.07), (cx + hx, front + 0.56, zc + (sled_h - 0.04) / 2 + 0.047), bevel=0.012)
+                    for f in range(7):  # fins
+                        add_box(ss, (0.012, 0.36, 0.035), (cx + hx - 0.15 + f * 0.05, front + 0.56, zc + (sled_h - 0.04) / 2 + 0.1))
+                add_box(glow, (0.62, 0.022, 0.006), (cx, front + 0.22, zc + (sled_h - 0.04) / 2 + 0.016),
+                        tag=(GLOW_GROUPS["gpu"], i / max(sleds - 1, 1), rack_index, 1))
+                for hx in (-0.22, 0.22):
+                    add_box(glow, (0.05, 0.05, 0.006), (cx + hx, front + 0.8, zc + (sled_h - 0.04) / 2 + 0.016),
+                            tag=(GLOW_GROUPS["gpu"], i / max(sleds - 1, 1), rack_index, 1))
+                for part, bm_part, mat in (("plate", sp, M["plate"]), ("vents", sg, M["grille"]),
+                                           ("handles", ss, M["steel"]), ("board", sb, M["board"])):
+                    o = finish(bm_part, f"{name} sled {i} {part}", c_sled, mat, "sled")
+                    o["sled_index"] = i
             # GPU light bar + status dots
             add_box(glow, (0.32, 0.016, 0.018), (cx - 0.24, front - 0.042, zc + 0.065),
                     tag=(GLOW_GROUPS["gpu"], i / max(sleds - 1, 1), rack_index, 1))
@@ -390,15 +418,12 @@ def build():
     finish(bm, "Model pedestal", c_static, M["body"], "static")
 
     top_z = z_first + (layers - 1) * gap + 0.42
+    # No cage: the stack floats on its pedestal. A thin column of light runs through
+    # the centre of every layer (the residual stream the tokens climb).
     bm = bmesh.new()
-    post = 1.08
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            add_cylinder(bm, 0.03, top_z - 0.43, (SX + sx * post, SY + sy * post, 0.43 + (top_z - 0.43) / 2), segs=16)
-    for sx, sy, size in ((0, -1, (2 * post, 0.04, 0.04)), (0, 1, (2 * post, 0.04, 0.04)),
-                         (-1, 0, (0.04, 2 * post, 0.04)), (1, 0, (0.04, 2 * post, 0.04))):
-        add_box(bm, size, (SX + sx * post, SY + sy * post, top_z), bevel=0.008)
-    finish(bm, "Model frame", c_static, M["steel"], "static")
+    add_tube(bm, [Vector((SX, SY, 0.44)), Vector((SX, SY, z_first + (layers - 1) * gap + 0.12))], 0.018,
+             sides=10, tag=(GLOW_GROUPS["ring"], 0.95, 0, 1))
+    finish(bm, "Model core", c_glow, M["glow"], "glow")
 
     bm = bmesh.new()
     add_tube(bm, rounded_rect(2.05, 2.05, 0.22, 0.437), 0.011, sides=6, closed=True,
@@ -409,7 +434,7 @@ def build():
     bm_cells = bmesh.new()
     for li in range(layers):
         z = z_first + li * gap
-        add_box(bm_glass, (2.06, 2.06, 0.035), (SX, SY, z), bevel=0.012, segs=2)
+        add_box(bm_glass, (2.1, 2.1, 0.06), (SX, SY, z), bevel=0.028, segs=3)
         attention = li % 2 == 0
         n = 8 if attention else 12
         pitch = 0.215 if attention else 0.142
@@ -420,17 +445,13 @@ def build():
             for c in range(n):
                 x = SX - span / 2 + c * pitch
                 y = SY - span / 2 + r * pitch
-                add_box(bm_cells, (cell, cell, height), (x, y, z + 0.0175 + height / 2),
+                add_box(bm_cells, (cell, cell, height), (x, y, z + 0.03 + height / 2),
                         tag=((li + 0.5) / 8, r / (n - 1), c / (n - 1), 0.0 if attention else 1.0))
     finish(bm_glass, "Model layers (glass)", c_glass, M["glass"], "glass")
     finish(bm_cells, "Model cells", c_cells, M["cells"], "cells")
 
-    # agent orbit ring (tools travel on it at runtime)
-    orbit_z, orbit_r, orbit_tilt = 1.86, 1.86, math.radians(12)
-    bm = bmesh.new()
-    add_tube(bm, circle(SX, SY, orbit_z, orbit_r, 128, orbit_tilt), 0.007, sides=6, closed=True,
-             tag=(GLOW_GROUPS["ring"], 0.6, 0, 1))
-    finish(bm, "Agent orbit", c_glow, M["glow"], "glow")
+    # agent tools circle the model low, around its pedestal (no visible orbit ring)
+    orbit_z, orbit_r, orbit_tilt = 0.98, 1.74, 0.0
 
     # tool nodes (separate, animated at runtime)
     tools = [("Tool search", "octa"), ("Tool database", "cube"), ("Tool api", "cyl")]
@@ -541,6 +562,8 @@ def build():
     meta["orbit"] = json.dumps({"center": [SX, orbit_z, -SY], "radius": orbit_r, "tilt": orbit_tilt})
     meta["streams"] = json.dumps(STREAM_IDS)
     meta["eval_gate"] = json.dumps(eval_gate)
+    meta["sleds"] = json.dumps({"project_sleds": PROJECT_SLEDS, "slide": SLED_SLIDE,
+                                 "rack_sleds": 8, "direction": [0, 0, 1]})
 
     # ---- Lights (used by the bake and the Blender previews) ------------------------
     def area(name, loc, target, size, energy, color):
@@ -564,10 +587,10 @@ def build():
 
     # ---- Camera (hero framing reference; runtime uses the same numbers) --------------
     cam_data = bpy.data.cameras.new("Hero camera")
-    cam_data.lens = 40
+    cam_data.lens = 65  # long lens: a calm product shot without wide-angle distortion
     cam_data.sensor_width = 36
     cam = bpy.data.objects.new("Hero camera", cam_data)
-    cam.location = (-6.0, -12.6, 6.1)
+    cam.location = (-9.95, -21.14, 9.33)
     target = Vector((0.3, 1.0, 0.95))
     cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
     c_rig.objects.link(cam)
