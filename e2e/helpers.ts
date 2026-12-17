@@ -83,7 +83,7 @@ export function officeSceneChunks(): string[] {
 export function aiSceneChunks(): string[] {
   const manifest = JSON.parse(readFileSync('.next/react-loadable-manifest.json', 'utf8')) as Record<string, { files: string[] }>
   return [...new Set(Object.entries(manifest)
-    .filter(([name]) => name.includes('HeroStage') && name.includes('AIScene'))
+    .filter(([name]) => name.includes('ScrollStory') && name.includes('AIScene'))
     .flatMap(([, entry]) => entry.files)
     .filter(file => file.endsWith('.js')))]
 }

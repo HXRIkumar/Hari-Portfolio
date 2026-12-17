@@ -118,7 +118,7 @@
 }
 
 /* Story layout: desktop with a fine pointer and motion allowed. Must match STORY_QUERY. */
-@media (min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .story {
     display: block;
     height: 900vh;
@@ -155,6 +155,14 @@
   }
   .story__copy > * {
     max-width: 28rem;
+  }
+  @media (max-width: 1180px) {
+    .story__copy > * {
+      max-width: 23rem;
+    }
+    .story__copy .hero__claim {
+      font-size: clamp(2.3rem, 4.4vw, 3rem);
+    }
   }
   .story__stage {
     position: absolute;
@@ -224,7 +232,8 @@
   left: max(1.5rem, calc((100vw - var(--container-page)) / 2 + 1.5rem));
 }
 .beat--right {
-  right: max(1.5rem, calc((100vw - var(--container-page)) / 2 + 1.5rem));
+  /* clear the chapter rail (dots + current label) on narrower windows */
+  right: max(8.5rem, calc((100vw - var(--container-page)) / 2 + 1.5rem));
 }
 .beat__kicker {
   font-family: var(--font-mono);
@@ -319,7 +328,7 @@
 .story__rail {
   display: none;
 }
-@media (min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .story__rail {
     display: block;
     position: absolute;

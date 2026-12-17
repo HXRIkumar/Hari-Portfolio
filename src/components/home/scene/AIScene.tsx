@@ -428,7 +428,7 @@ function Scene({ active, still, story, onReady }: Omit<AISceneProps, 'onDegrade'
 
 export default function AIScene({ active, still, story, onReady, onDegrade }: AISceneProps) {
   const [dpr, setDpr] = useState(() =>
-    typeof window === 'undefined' ? 1 : Math.min(window.devicePixelRatio || 1, still !== undefined ? 2 : 1.75))
+    typeof window === 'undefined' ? 1 : Math.min(window.devicePixelRatio || 1, still !== undefined ? 2 : 1.5))
   const declines = useRef(0)
 
   return <Canvas

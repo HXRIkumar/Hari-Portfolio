@@ -12,7 +12,7 @@ import { BEATS, CHAPTERS, clamp01, createStoryState, envelope, heroFrame, poseAt
 const AIScene = dynamic(() => import('./scene/AIScene'), { ssr: false })
 
 /** Must match the story media query in home.css. */
-const STORY_QUERY = '(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+const STORY_QUERY = '(min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
 
 const POSTER_ALT =
   'A dark 3D diorama of an AI system: GPU server racks feed a transformer model stack, helped by a retrieval store and agent tools; its output passes an evaluation gate before reaching production servers.'

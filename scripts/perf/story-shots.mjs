@@ -7,7 +7,7 @@ const base = process.argv[3] ?? 'http://localhost:3001'
 const points = (process.argv[4] ?? '0,0.12,0.25,0.4,0.47,0.54,0.6,0.67,0.73,0.89,1').split(',').map(Number)
 
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] })
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
+const page = await browser.newPage({ viewport: { width: Number(process.env.VW ?? 1440), height: Number(process.env.VH ?? 900) }, deviceScaleFactor: 1 })
 page.on('pageerror', (e) => console.error('[pageerror]', e.message))
 page.on('console', (m) => m.type() === 'error' && console.error('[console]', m.text()))
 await page.goto(base, { waitUntil: 'networkidle' })
