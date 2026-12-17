@@ -61,10 +61,13 @@ export const SCREEN_GLASS_MESH = 'Object_105'
  */
 export const SCREEN = {
   /** inset from the glass edges (fraction) to land inside the bezel border */
-  insetX: 0.045,
-  insetY: 0.05,
+  // The glass already sits inside the physical bezel. A second 4–5% inset
+  // doubled its apparent thickness. These small safety margins retain the
+  // measured ~1.54 MacBook panel aspect while filling the actual glass.
+  insetX: 0.008,
+  insetY: 0.014,
   /** corner radius as a fraction of min(displayW, displayH) */
-  radiusFrac: 0.055,
+  radiusFrac: 0.012,
   /** lean of the open screen from vertical, radians (matches OPEN_ANGLE − 90°) */
   tilt: OPEN_ANGLE - Math.PI / 2,
 } as const

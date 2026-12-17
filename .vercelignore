@@ -1,0 +1,9 @@
+# Editable source and local QA do not belong in deployment uploads.
+# They remain in the working copy / Git source; optimized assets are in public/.
+assets/
+test-results/
+playwright-report/
+blob-report/
+.env
+.env*.local
+*.tsbuildinfo

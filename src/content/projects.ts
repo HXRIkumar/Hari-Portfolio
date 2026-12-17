@@ -1,12 +1,16 @@
 import type { Project } from '@/types/content'
+import { contentopsProject } from './contentops'
+import { leadScoutProject } from './leadscout'
+import { pulsePollProject } from './pulsepoll'
 
 /**
- * Real projects — all agentic-AI: LLM reasoning + tool-calling, grounding/anti-
- * hallucination, human-in-the-loop, shipped to production. Cover/gallery imagery
- * is real, optimized product screenshots (public/images/projects/<slug>/); links
- * are live.
+ * Project case studies. Each entry states its own scope and evidence;
+ * demonstrations are not represented as paid-client production deployments.
  */
-export const projects: Project[] = [
+const projectCatalog: Project[] = [
+  pulsePollProject,
+  leadScoutProject,
+  contentopsProject,
   {
     slug: 'loop-ai-marketing-copilot',
     title: 'Loop — AI Marketing Co-Pilot',
@@ -16,6 +20,7 @@ export const projects: Project[] = [
     role: 'Full-stack / Agentic AI Engineer',
     category: 'ai',
     featured: true,
+    status: 'Case study',
     summary:
       'An AI co-pilot that proposes, executes, attributes, and learns from marketing campaigns — with a human approving every send.',
     description:
@@ -103,10 +108,16 @@ export const projects: Project[] = [
         height: 923,
       },
     ],
-    links: [
-      { label: 'Live demo', href: 'https://xeno-loop-crm.vercel.app/login' },
-      { label: 'GitHub', href: 'https://github.com/HXRIkumar/xeno-loop' },
+    proof: [
+      'The public repository contains the role-scoped interface, auth boundary and delivery service for inspection.',
+      'The case study documents approval, event-processing and attribution decisions implemented in the codebase.',
+      'On 20 September 2026, the repository passed 158 CRM tests and 12 channel-service tests plus a production build.',
     ],
+    limitations: [
+      'The hosted demo login was unavailable during verification on 20 September 2026 because its configured Supabase database endpoint no longer resolved; the live link is withheld until data and deployment are restored.',
+      'The public build is product proof, not a claim of paid-client use or production scale.',
+    ],
+    links: [{ label: 'View source', href: 'https://github.com/HXRIkumar/xeno-loop' }],
   },
   {
     slug: 'talentgraph-ai',
@@ -117,6 +128,8 @@ export const projects: Project[] = [
     role: 'Agentic AI / Backend Engineer',
     category: 'ai',
     featured: true,
+    status: 'Open source',
+    primaryAction: { label: 'View source', href: 'https://github.com/HXRIkumar/talentgraph-ai' },
     summary:
       'An explainable talent-intelligence platform that extracts grounded skill profiles, maps career trajectories, and explains every score — built as a multi-agent LangGraph pipeline.',
     description:
@@ -178,7 +191,15 @@ export const projects: Project[] = [
         height: 923,
       },
     ],
-    links: [{ label: 'GitHub', href: 'https://github.com/HXRIkumar/talentgraph-ai' }],
+    proof: [
+      'Public source includes the content-sufficiency gate, grounded extraction and adversarial QA harness.',
+      'The repository documents earlier fabricated UI/API numbers and the provenance checks added to prevent recurrence.',
+    ],
+    limitations: [
+      'No public interactive deployment is linked yet.',
+      'A stable hosted version needs a fresh resource and model-cost review before launch.',
+    ],
+    links: [{ label: 'View source', href: 'https://github.com/HXRIkumar/talentgraph-ai' }],
   },
   {
     slug: 'aura-agentic-preprocessor',
@@ -189,6 +210,11 @@ export const projects: Project[] = [
     role: 'Agentic AI Engineer',
     category: 'ai',
     featured: true,
+    status: 'Open source',
+    primaryAction: {
+      label: 'View source',
+      href: 'https://github.com/HXRIkumar/AURA-A-Privacy-Preserving-Agentic-Framework-for-LLM-Guided-Autonomous-Data-Preprocessing',
+    },
     summary:
       'An autonomous LangGraph agent that prepares raw datasets for ML — reasoning over metadata only, so the LLM never sees a single raw data row.',
     description:
@@ -214,7 +240,7 @@ export const projects: Project[] = [
     outcomes: [
       { label: 'Zero-trust', value: 'The LLM sees only sanitized metadata — never raw rows' },
       { label: 'Autonomous', value: 'Observe → reason → act loop with tool-calling, no manual config' },
-      { label: '88.3% mean accuracy', value: 'Across 7 benchmark datasets, zero manual configuration' },
+      { label: 'Benchmark scope', value: '7 datasets; current metric awaiting re-verification' },
       { label: 'Full-stack', value: 'FastAPI backend + React dashboard' },
     ],
     stack: ['Python', 'LangGraph', 'FastAPI', 'Groq', 'scikit-learn', 'Pandas', 'React', 'TypeScript'],
@@ -250,6 +276,14 @@ export const projects: Project[] = [
         height: 859,
       },
     ],
+    proof: [
+      'Public source and product screenshots show the metadata-only planning and preprocessing flow.',
+      'One canonical public repository is linked here; duplicate variants are intentionally not presented as separate work.',
+    ],
+    limitations: [
+      'The published benchmark metric is withheld until it is rerun against this exact version.',
+      'The privacy boundary is an architectural claim to verify in code and tests, not a security certification.',
+    ],
     links: [
       {
         label: 'GitHub',
@@ -266,6 +300,8 @@ export const projects: Project[] = [
     role: 'Full-stack / AI Engineer',
     category: 'ai',
     featured: true,
+    status: 'Live',
+    primaryAction: { label: 'Try the live dashboard', href: 'https://retailiq-psi.vercel.app/dashboard' },
     summary:
       'A customer-intelligence console that turns transactions into retention insights — RFM segmentation, AI-generated campaigns grounded in live segment data, and loyalty analytics.',
     description:
@@ -289,7 +325,7 @@ export const projects: Project[] = [
       },
     ],
     outcomes: [
-      { label: 'Lighthouse 95–100', value: 'Across all four pages — Perf / A11y / Best-Practices / SEO' },
+      { label: 'Demo dataset', value: '200 seeded customers, visibly disclosed' },
       { label: 'Grounded campaigns', value: 'Generated from live segment stats, provenance on every figure' },
       { label: 'Hardened', value: 'Rate limiting, Zod validation, prompt-injection mitigation, output screening' },
       { label: 'Graceful fallback', value: '25 vetted templates when the model is unavailable' },
@@ -321,12 +357,38 @@ export const projects: Project[] = [
         height: 923,
       },
     ],
+    proof: [
+      'Dashboard, segment analysis, campaign workspace and loyalty routes were opened on 20 September 2026.',
+      'Every public surface keeps the 200-customer seeded-data disclosure visible.',
+      'The campaign route was inspected without triggering a paid model request.',
+    ],
+    limitations: [
+      'The numbers are generated from seeded demo data, not a connected merchant or paid-client deployment.',
+      'The AI campaign action was not executed during this verification because provider usage may incur cost.',
+    ],
     links: [
       { label: 'Live demo', href: 'https://retailiq-psi.vercel.app/dashboard' },
       { label: 'GitHub', href: 'https://github.com/HXRIkumar/retailiq' },
     ],
   },
 ]
+
+// Broken hosted demos stay below working proof until their access path is repaired.
+const projectOrder = [
+  'pulsepoll',
+  'retailiq',
+  'talentgraph-ai',
+  'leadscout',
+  'contentops-n8n',
+  'aura-agentic-preprocessor',
+  'loop-ai-marketing-copilot',
+] as const
+
+export const projects: Project[] = projectOrder.map((slug) => {
+  const project = projectCatalog.find((candidate) => candidate.slug === slug)
+  if (!project) throw new Error(`Missing project content for ${slug}`)
+  return project
+})
 
 export function getProject(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug)

@@ -1,6 +1,5 @@
 import localFont from 'next/font/local'
 import { GeistSans } from 'geist/font/sans'
-import { GeistMono } from 'geist/font/mono'
 
 /**
  * Display face — Satoshi (Fontshare), self-hosted.
@@ -17,6 +16,7 @@ export const satoshi = localFont({
   ],
   variable: '--font-satoshi',
   display: 'swap',
+  preload: false,
   fallback: ['ui-sans-serif', 'system-ui', 'sans-serif'],
 })
 
@@ -24,7 +24,13 @@ export const satoshi = localFont({
 export const geistSans = GeistSans
 
 /** System / mono voice — Geist Mono. */
-export const geistMono = GeistMono
+export const geistMono = localFont({
+  src: '../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2',
+  variable: '--font-geist-mono',
+  weight: '100 900',
+  display: 'swap',
+  preload: false,
+})
 
 /** Combined className for <html>; exposes --font-display, --font-sans, --font-mono. */
 export const fontVariables = `${satoshi.variable} ${geistSans.variable} ${geistMono.variable}`

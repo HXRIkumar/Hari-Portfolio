@@ -1,49 +1,65 @@
 # Architecture
 
-System overview for **Hari K — Portfolio OS**. Read `3d-model-analysis.md` first; it
-constrains several decisions here.
+**22 October 2026, v6:** current additions/asset pipeline are in `STUDIO-V6.md`.
+`DeskGuide` supplies accessible DOM discovery panels and projected DOM markers;
+OfficeScene owns finite focus moves through refs. Field notes replaces Arcade.
+The source is `hari-studio-v6.blend`; room, ground shadow and posters are v6.
+The open architectural corner has exposed archive shelving and a meaningful
+Process board discovery. The animated MacBook, DOM handoff and intent-only
+graphics gate are unchanged. Enter works from the body, main content and room
+focus, without overriding editable fields or interactive controls.
+September measurement claims below are historical, not current QA evidence.
+
+System overview for **Hari K — Studio / Hari OS**, updated 26 September 2026 from
+the implementation. Read `3d-model-analysis.md` before changing the MacBook hinge,
+and `STUDIO-SOURCES.md` before replacing or re-exporting the room assets.
+
+This supersedes the September client-homepage / optional-cinematic architecture.
+The latest Mac desktop / v2 office refinement and assets are implemented and
+locally production-verified. `STUDIO-REFINEMENT.md` describes that pass.
+`STATUS.md` and `performance-strategy.md` distinguish its 125/27 browser-suite,
+14 native-check and current performance evidence from retained earlier builds.
+Local checks do not establish every device or a public deployment.
 
 ---
 
-## 1. The core idea, stated precisely
+## 1. The public experience
 
-The site is a single narrative scroll that boots a 3D MacBook into a **real, DOM-based
-"portfolio OS."** Two distinct experiences share one content layer:
+The homepage is a quiet, photo-free office: an ash desk, petrol chair, plant,
+notebooks, curved lamp and MacBook. A rendered poster paints before WebGL. Pressing
+Enter, clicking the entry button, or clicking the laptop starts a camera move and
+lid opening. A brief terminal-style status overlay introduces the workspace. The
+camera settles perpendicular to the screen and a real DOM desktop takes over.
+The desktop begins with **Start here**, a work-first introduction with PulsePoll
+and RetailIQ evidence. Explicit discovery entry can instead open Notes or
+Projects. Finder supports search/filter, gallery/list, sorting and native-modal
+Quick Look. Settings and Field notes are dynamically loaded apps.
 
-1. **The cinematic** — a scroll-driven WebGL sequence: a closed laptop rises, opens,
-   powers on, and boots. This is *enhancement*. It ships only where it can hold 60fps.
-2. **The workspace** — the actual portfolio (About / Projects / Research / Resume /
-   Experience / Contact). This is **real, routable, crawlable DOM**. It is the *product*.
+The studio footer opens `StudioContactDialog` in place, with native modal focus
+containment, background inertness and focus return. `ContactExperience` is shared
+by that lazy-loaded sheet, the desktop Contact app and the SSR `/contact` route.
+Draft text is component-memory-only; its mailto link delegates review/sending to
+the visitor's mail app. There is no submission backend or contact persistence.
 
-> **Hard rule (from the spec, and we agree):** UI is never rendered into a Three.js
-> texture. The laptop is a shell; the app is real DOM.
+| Route | Purpose |
+|---|---|
+| `/` | Main studio entrance and interactive desktop |
+| `/workspace` | Alternate entry into the same studio, `noindex` |
+| `/os` | Direct, expanded DOM desktop, `noindex`; bypasses the scene |
+| `/work`, `/work/[slug]` | Crawlable project index and full case studies |
+| `/contact` | Public contact route |
+| `/demo/contentops` | Existing interactive ContentOps demonstration |
 
-### Where we push back on the spec — and what we do instead
+The project content remains available through ordinary routes without the
+cinematic. The studio's “Open desktop” control bypasses camera travel. Phones,
+reduced-motion, Save-Data, low-resource and no-WebGL clients use the same DOM
+desktop after entry, without loading the 3D scene.
 
-The spec says the workspace is "a real React interface projected via Drei `<Html transform>`
-onto the screen mesh," and calls it mandatory. **We honor the *intent* (real DOM, not a
-texture) but reject `<Html transform>` as the host for the full interactive app.** Reasons:
-
-- `<Html transform>` (CSS3D) does **not clip to the canvas**, has z-fighting/occlusion
-  bugs against WebGL, renders text blurrily at scale, and behaves poorly with nested
-  scroll, focus traps, and complex pointer interaction.
-- It is a measurable performance and accessibility liability for a multi-section app.
-
-**Our model — "transform for the show, real layer for the work":**
-
-| Phase | Screen host | Why |
-|---|---|---|
-| Boot sequence (≤1s) | `<Html transform>` glued to the glass | Sells the illusion: boot text literally on the tilted screen. Small, static, short-lived. |
-| Interactive workspace | **Full-DOM overlay** pinned to the screen rectangle, camera locked head-on | Real DOM: crawlable, accessible, fast, deep-linkable. The 3D laptop frames it as a bezel on desktop. |
-
-The handoff: when boot completes, the camera animates to a head-on framing of the screen,
-the WebGL canvas dims/parks behind, and a `position: fixed` DOM workspace cross-fades in,
-sized and positioned to the on-screen rectangle (via a measured screen-rect store). On
-mobile there is no WebGL at all — the workspace is simply the page (see `performance-strategy.md`).
-
-This is the senior call: it preserves the "projected on the screen" feeling during the
-cinematic, but the thing users actually operate is robust real DOM. Documented so a future
-maintainer doesn't "fix" it back into `transform`.
+**The interface is never a Three.js texture.** The screen overlay is ordinary
+React DOM, positioned with the projected screen rectangle and optionally expanded
+to fill the viewport. The new studio does not use Drei `<Html transform>` for its
+desktop or boot overlay. The old scroll cinematic remains isolated from public
+entry routes and is retained for development/calibration only.
 
 ---
 
@@ -54,35 +70,45 @@ that need interactivity, WebGL, or browser APIs.
 
 | Layer | Strategy | Rationale |
 |---|---|---|
-| Landing hero (name, roles, tagline, CTAs) | **SSG / Server Component**, pure DOM | Fast LCP; no JS needed to paint the most important text. Role-switcher is a tiny client island. |
-| All workspace section **content** (About/Projects/Research/Resume/Experience/Contact) | **SSG from the typed content layer**, server-rendered into real routes | SEO + a11y + instant first paint. The "OS" is progressive enhancement over these pages. |
-| MacBook canvas + scroll cinematic | **Client-only, dynamically imported, lazy on viewport/idle** | WebGL needs the browser; must not block LCP or ship to phones. |
-| AI assistant ("Ask Hari AI") | **Client island**, persistent, global state | Needs to survive route changes; talks to a server route handler for inference. |
-| Inference / RAG / GitHub data | **Route Handlers (`app/api/*`) — server** | Keeps keys server-side; swappable providers (§6). |
+| Studio route page | **SSG / Server Component wrapper** around `StudioExperience` | Metadata and route identity stay server-side; poster and introduction render without a canvas. |
+| Project and contact content | **SSG from the typed content layer** | SEO + a11y + instant first paint. |
+| Office canvas | **Client-only, `dynamic(..., { ssr: false })`** | Loaded after the capability gate on first studio pointer movement or entry intent; no automatic startup timer. |
+| Mac desktop | **Client component**, real DOM | Window lifecycle, menus, search and app state remain independent of WebGL. |
+| Settings / Field notes | **Conditional dynamic imports** | App-specific code is requested when the app is opened; no new third-party dependency. |
+| Global document chrome | **Server-rendered children of a small client `RouteChrome` wrapper** | Hidden on `/`, `/workspace`, `/os`; retained on document routes. |
 
-**Routes vs in-canvas state.** Every workspace section is a real route
-(`/`, `/work/[slug]`, `/research`, `/resume`, `/experience`, `/contact`, plus `/about`
-content on `/`). The "OS" feeling — instant section switching with no reload — is achieved
-with App-Router **soft navigation** + a client `workspaceStore` that mirrors the active
-section for the in-canvas chrome. URLs stay canonical and shareable; the 3D never owns
-navigation truth. If JS/WebGL fails, the routes still resolve to full content.
+`RootLayout` keeps the skip link, a focusable `<main id="main">`, metadata,
+structured data, font setup and existing analytics. Each studio route has a single
+screen-reader heading. Desktop apps use the same `profile` and `projects` data as
+canonical routes; a window's local state does not change the canonical URL.
+The direct `/os` route does not request the room poster or run the WebGL
+capability probe. The home poster is the initial visual until entry intent warms
+the actual scene; merely reading the page does not mount the canvas.
+Legacy `/research` and `/experience` URLs redirect home, and `/resume` redirects to
+contact. AI and dynamic GitHub services below remain future designs, not live
+features.
 
 ---
 
-## 3. State management boundaries (Zustand)
+## 3. State boundaries
 
-Four small, single-responsibility stores. **Nothing global re-renders on scroll.**
+| Owner | State |
+|---|---|
+| `StudioExperience` | Discrete `office → entering → desktop` phase; loading/ready/error; expanded/fitted display; automatic/manual and pause controls |
+| `OfficeScene` refs | Transition progress, orbital/drag/hover values, scratch vectors and camera/lid transforms |
+| `desktopReducer` in `desktop-model.ts` | Ordered window instances, active stacking, close/minimize/restore/show-desktop |
+| `MacDesktop` local state | Open menus, Spotlight, validated preferences, clock and announcements; no initial window |
+| `WindowFrame` refs/local state | Bounded drag position; maximized/sidebar flags; entrance animation lifecycle |
+| Individual apps | Project search/filter, contact copy status, terminal command/output |
+| `desktop-preferences.ts` | Versioned localStorage schema for wallpaper, appearance, dock size, transparency and brightness; safe fallback on storage errors |
+| `FieldNotesApp` | Searchable engineering notes, selected article and mobile index/reader navigation; no game |
+| `usePrefsStore` | Existing reduced-motion preference bridge; no per-frame data |
 
-| Store | Owns | Notably does NOT own |
-|---|---|---|
-| `useSceneStore` | WebGL lifecycle: `canvasMounted`, `quality` ('high'\|'low'\|'off'), `isVisible`, `bootPhase` ('idle'\|'rising'\|'opening'\|'powering'\|'booting'\|'ready'), measured `screenRect` | per-frame transforms (those live in refs) |
-| `useWorkspaceStore` | Active section, last-focused element per section, "OS chrome" state (which window/tab), deep-link sync | DOM content (that's SSG/routes) |
-| `useAssistantStore` | Chat: `isOpen`, `messages`, `status` ('idle'\|'thinking'\|'streaming'), pending tool calls, queued navigation actions | the laptop (it dispatches *intents*, not transforms) |
-| `usePrefsStore` | `prefersReducedMotion`, `theme`, `soundEnabled`, persisted to `localStorage` | anything server-derived |
-
-**The scroll value is not in any store.** ScrollTrigger writes the cinematic progress to a
-plain ref / object that `useFrame` reads. Putting scroll progress in Zustand would re-render
-React 60×/s — explicitly forbidden (see §5).
+Opening an existing window restores and raises the same instance; minimizing
+preserves its local content state. Closing removes it. The studio does not use a
+global window store. `useSceneStore` and the old cinematic progress objects belong
+to retained legacy components; neither drives the new studio. There is no
+`useWorkspaceStore` or `useAssistantStore` implementation in this repository.
 
 ---
 
@@ -90,48 +116,52 @@ React 60×/s — explicitly forbidden (see §5).
 
 This is the highest-risk seam. Rules:
 
-1. **Imperative, not reactive, for motion.** The `<Macbook>` component exposes a
-   `MacbookHandle` (`setLid`, `setScreenPower`, `group`) via `useImperativeHandle`. The
-   scroll timeline calls these every frame. React state is never touched per-frame.
-2. **`useFrame` reads refs, never store selectors that change each frame.** Camera lerps
-   toward target vectors stored in refs; ScrollTrigger updates those targets.
-3. **State crosses the boundary only at discrete events**: `bootPhase` changes, section
-   changes, "ready" handoff, quality downgrade. These are infrequent and may re-render.
-4. **DOM → 3D**: the workspace measures its on-screen rectangle (ResizeObserver) and writes
-   `screenRect` to `useSceneStore` so the camera can frame it precisely. Infrequent.
-5. **3D → DOM**: when `bootPhase === 'ready'`, the cinematic emits one event; the DOM
-   workspace mounts/fades. One-way, one-time per session.
+1. `MacbookHandle` exposes `setLid`, `setScreenPower`, `root`, `screenAnchor`
+   and `screenSize` plus independent `glassSize`. `OfficeScene` uses those
+   imperative controls in `useFrame`.
+2. R3F owns camera/lid progress. Scratch vectors and quaternions are reused;
+   transforms never pass through React state each frame.
+3. Near the end of camera travel, the four screen corners are projected to viewport
+   coordinates. CSS properties `--screen-x/y/w/h` position the DOM display.
+   Independent glass-corner data attributes let runtime QA compare the overlay
+   against the actual full glass. Current per-side insets are 0.008 / 0.014,
+   so the intended display coverage is 98.4% width / 97.2% height.
+4. Completion emits `onEntered` once, moving React to the `desktop` phase. The
+   camera is perpendicular to the screen before the desktop becomes interactive.
+5. Expand changes DOM layout. Return to room reverses the scene transition and
+   restores focus to the entry button. On `/os`, return navigates home.
+6. A canvas error/context loss switches to the direct desktop. A 14-second entry
+   timeout also provides an escape if loading cannot complete.
 
+```text
+Enter button / Enter key / laptop click
+  → StudioExperience: phase = entering
+  → OfficeScene refs + useFrame: camera + hinge + screen power
+  → project screen corners to CSS variables
+  → onEntered: phase = desktop
+  → MacDesktop: interactive DOM, optionally expanded
 ```
- Lenis (smooth scroll)
-   └─> GSAP ScrollTrigger (the cinematic timeline; owns scroll→progress)
-         └─> writes target refs (camera pos/target, lidT, powerT)   [no React render]
-               └─> useFrame: lerp current→target, call macbook.setLid/setScreenPower
-         └─> at thresholds: setBootPhase(...) in useSceneStore        [rare React render]
-                                   └─> DOM workspace reacts (mount/fade/route)
-```
-
-Framer Motion is confined to **discrete DOM transitions** (section enter/exit, hover,
-modal, assistant panel). It must never animate scroll-linked 3D — that's GSAP+useFrame.
 
 ---
 
 ## 5. Animation ownership (preventing the multi-library brawl)
 
-We run Lenis + GSAP/ScrollTrigger + Framer Motion + R3F's render loop. Overlapping RAF
-loops are the classic source of jank. Strict division:
+The studio transition is event-driven, not scroll-scrubbed. It has one R3F motion
+clock; Anime.js animates only discrete desktop window entrances using the browser's
+Web Animations API. Global providers do not start Lenis or GSAP.
 
 | Concern | Owner | Notes |
 |---|---|---|
-| Smooth scroll | **Lenis** | One source of scroll truth |
-| Scroll → cinematic timeline | **GSAP ScrollTrigger** | `ScrollTrigger.scrollerProxy` wired to Lenis; `gsap.ticker` drives Lenis RAF so there's **one** clock |
-| Per-frame 3D interpolation | **R3F `useFrame`** | reads refs set by ScrollTrigger; does the lerps |
-| Discrete DOM micro-interactions | **Framer Motion** | mount/unmount, hover, section crossfade |
-| Boot text reveal | **GSAP timeline** (or FM) inside the `<Html>` boot | short, self-contained |
+| Public page scroll | **Browser native scroll** | No global animation download or custom scroll ownership |
+| Room → screen and reverse | **R3F `useFrame`** | Demand rendering, ref progress and imperative MacBook controls |
+| Awake office orbit, manual camera, hover and steam | **The same R3F clock** | Active automatic motion deliberately invalidates frames; Pause stops ambient work; settled desktop is static |
+| Window entrance | **Anime.js `waapi.animate`** | Short opacity/translation/scale transition, cancelled on unmount, omitted under reduced motion |
+| Dragging | **Pointer capture + refs** | CSS position variables; arrow-key alternative on title buttons |
+| Menus, dock and display layout | **CSS / discrete React state** | No custom scroll ownership |
+| Old cinematic harness | **Legacy components only** | Its scroll clock is not mounted by `/`, `/workspace` or `/os` |
 
-Single ticker rule: `lenis.on('scroll', ScrollTrigger.update)` and drive Lenis from
-`gsap.ticker` so Lenis, GSAP, and R3F don't each spin their own loop out of phase.
-Full timeline in `animation-plan.md`.
+Timing details live in `animation-plan.md`. The appearance and motion of a desktop
+window must not drive the camera or restart its render loop.
 
 ---
 
@@ -233,28 +263,39 @@ UI, and a decision about caching/rate limits. Build the consumer first, then the
 
 ```
 typed content (src/content/*.ts)
-   ├─> SSG pages (real routes, crawlable)          ← source of truth for SEO/a11y
-   ├─> workspace UI (client, hydrated from same data)
-   ├─> RAG retriever (mock embeddings/index)        ← assistant grounding
-   └─> JSON-LD structured data (seo-strategy.md)
+   ├─> SSG project/contact/demo routes
+   ├─> DesktopApps and Spotlight project search
+   └─> JSON-LD structured data
 
-scroll (Lenis) → ScrollTrigger → refs → useFrame → <Macbook> imperative API
-assistant → tool calls → workspaceStore → soft nav + camera nudge
+Blender v2 source → hari-office-v2.glb + final shadow/poster outputs
+pointer/entry intent → StudioExperience → OfficeScene refs/useFrame → Macbook
+desktop actions → desktopReducer → windows and app content
+Settings → validated browser preferences → desktop CSS attributes/variables
+Arcade actions → pure move model → local board/score + best-score storage
 ```
 
-One content layer feeds pages, the OS UI, the AI, and structured data. No duplicated truth.
+One content layer feeds the site and OS project records. Proposed AI consumers
+above are not part of this implemented data flow. Project limits, public-safe
+employer descriptions and source links remain attached to the existing content.
 
 ---
 
 ## 9. Cross-cutting
 
-- **Error boundaries** around the Canvas (WebGL context loss → poster fallback), the
-  assistant (inference failure → graceful message), and each lazy workspace section.
-- **Suspense** boundaries: Canvas + GLB, each route segment, assistant.
-- **Strict TS, no `any`.** Content, AI events, tool calls, and the GLTF result are all typed.
+- **Error boundary** around the office canvas; failure opens the DOM desktop.
+- **Suspense** around GLB loading, with the rendered poster underneath.
+- **Strict TS, no `any`.** Typed window actions and content; the future AI contracts
+  above are designs rather than shipped API types.
 - **Env-driven config** (*planned*: `AI_PROVIDER`, `GITHUB_TOKEN`, model ids) — never
   hardcoded. Today the only vars any code reads are `NEXT_PUBLIC_SITE_URL`,
   `NEXT_PUBLIC_CLARITY_ID` and Vercel's own `VERCEL_*`; `.env.example` lists exactly those.
-- **Feature flags** (*`NEXT_PUBLIC_ENABLE_3D` was never read by any code and has been
-  removed*; the live gate is the `useCanRender3D` capability check) so the cinematic can be
-  killed instantly without code changes if a regression ships.
+- **Capability gating:** `useCanRender3D` decides before mounting the scene. There is
+  no live `NEXT_PUBLIC_ENABLE_3D` feature flag. `/os` is the explicit no-scene route.
+- **Accessibility:** inactive intro/desktop layers are `inert`; window actions have
+  labels and focus restoration; Spotlight uses a focus trap; the global skip link
+  remains available. Current automated/manual verification must establish the
+  complete behavior before release.
+- **Provenance:** the current editable scene is `assets/studio/hari-studio-v2.blend`
+  with the original `hari-studio.blend` preserved;
+  source records and retained notices are in `STUDIO-SOURCES.md` and `docs/licenses/`.
+  The public “This Mac” app presents Hari's workspace identity.

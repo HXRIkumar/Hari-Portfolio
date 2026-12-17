@@ -15,7 +15,7 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
 
   return (
     <div className="page-container pb-24 pt-6">
-      {/* summary + outcomes */}
+      {/* summary + inspectable project state */}
       <div className="grid gap-10 lg:grid-cols-[1.4fr_0.6fr]">
         <Reveal>
           <p className="text-balance text-xl leading-relaxed text-fg-muted">{project.summary}</p>
@@ -25,7 +25,12 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
         </Reveal>
         <Reveal delay={80}>
           <Card>
-            <p className="label-mono mb-4">Outcomes</p>
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <p className="label-mono">Project state</p>
+              <Badge tone={project.status === 'Live' ? 'accent' : 'neutral'}>
+                {project.status}
+              </Badge>
+            </div>
             <dl className="space-y-3">
               {project.outcomes.map((o) => (
                 <div key={o.label} className="flex items-baseline justify-between gap-4">
@@ -37,6 +42,22 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
           </Card>
         </Reveal>
       </div>
+
+      {project.proof && project.proof.length > 0 && (
+        <Reveal className="mt-12">
+          <div className="rounded-[var(--radius-lg)] border border-success/25 bg-success/[0.055] p-6">
+            <p className="label-mono mb-4 text-success">What you can inspect</p>
+            <ul className="grid gap-3 md:grid-cols-2">
+              {project.proof.map((item) => (
+                <li key={item} className="flex gap-3 text-sm leading-relaxed text-fg-muted">
+                  <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-success" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+      )}
 
       {/* stack */}
       <Reveal className="mt-12">
@@ -62,17 +83,13 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
         </Reveal>
       </div>
 
-      {/* architecture diagram — real asset if one is enabled, else the placeholder */}
-      <Reveal className="mt-16">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-fg">Architecture</h2>
-          {diagram ? (
-            diagram.draft && <Badge tone="warning">Draft · unverified</Badge>
-          ) : (
-            <PlaceholderBadge />
-          )}
-        </div>
-        {diagram ? (
+      {/* Only verified/enabled diagrams render. No client-facing placeholders. */}
+      {diagram && (
+        <Reveal className="mt-16">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-semibold text-fg">Architecture</h2>
+            {diagram.draft && <Badge tone="warning">Draft · unverified</Badge>}
+          </div>
           <figure className="mt-4">
             {/* Plain img, not next/image: the asset is an SVG, and next/image needs
                 dangerouslyAllowSVG to pass one through. */}
@@ -93,12 +110,8 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
               </figcaption>
             )}
           </figure>
-        ) : (
-          <div className="panel mt-4 grid aspect-[16/7] place-items-center rounded-[var(--radius-lg)] bg-[radial-gradient(120%_120%_at_30%_20%,oklch(0.24_0.006_60),oklch(0.17_0.004_60))]">
-            <p className="font-mono text-sm text-fg-subtle">Architecture diagram — placeholder</p>
-          </div>
-        )}
-      </Reveal>
+        </Reveal>
+      )}
 
       {/* challenges */}
       <div className="mt-16">
@@ -125,6 +138,21 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
           ))}
         </ul>
       </div>
+
+      {project.limitations && project.limitations.length > 0 && (
+        <Reveal className="mt-16">
+          <div className="border-l-2 border-warning/55 pl-6">
+            <h2 className="text-xl font-semibold text-fg">Limits, stated plainly</h2>
+            <ul className="mt-4 space-y-3">
+              {project.limitations.map((item) => (
+                <li key={item} className="text-sm leading-relaxed text-fg-muted">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+      )}
 
       {/* gallery — real product screenshots (placeholder fallback per shot) */}
       {project.gallery.length > 0 && (

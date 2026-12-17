@@ -1,0 +1,594 @@
+.settings-app {
+  padding: 25px 28px 18px;
+  color: var(--mac-text);
+}
+.settings-introduction {
+  margin-bottom: 26px;
+}
+.settings-introduction h3 {
+  font:
+    650 21px/1.25 -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  letter-spacing: -0.6px;
+}
+.settings-introduction p {
+  margin-top: 7px !important;
+  color: var(--mac-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.settings-section + .settings-section {
+  margin-top: 24px;
+}
+.settings-section h4 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.settings-wallpapers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.settings-wallpaper-choice {
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+  color: var(--mac-text);
+  background: transparent;
+}
+.settings-wallpaper-preview {
+  position: relative;
+  display: block;
+  height: 76px;
+  border-radius: 8px;
+  border: 1px solid var(--mac-line);
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  background-size: cover;
+  background-position: center;
+}
+.settings-wallpaper-choice[aria-pressed='true'] .settings-wallpaper-preview {
+  outline-color: var(--mac-blue);
+}
+.settings-wallpaper-graphite {
+  background-image: url('/wallpapers/graphite.jpg');
+  background-color: #141518;
+}
+.settings-wallpaper-aurora {
+  background-image:
+    radial-gradient(ellipse at 85% 25%, #f4c69d 0, transparent 58%),
+    linear-gradient(145deg, #94acd9, #d4c6e9 40%, #e9e0e5 55%, #a4c3ce);
+}
+.settings-wallpaper-midnight {
+  background-image:
+    radial-gradient(ellipse at 90% 12%, #647ea2 0, transparent 55%),
+    linear-gradient(140deg, #111f38, #253751 65%, #53728a);
+}
+.settings-selected {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #0869d8;
+  color: #fff;
+  box-shadow: 0 1px 3px #0003;
+}
+.settings-wallpaper-choice strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.settings-wallpaper-choice small {
+  display: block;
+  margin-top: 3px;
+  color: var(--mac-muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.settings-appearance {
+  display: flex;
+  gap: 10px;
+}
+.settings-appearance button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-height: 43px;
+  padding: 0 12px;
+  color: var(--mac-text);
+  background: var(--mac-soft);
+  border: 1px solid var(--mac-line);
+  border-radius: 8px;
+  font-size: 12px;
+}
+.settings-appearance button[aria-pressed='true'] {
+  box-shadow: 0 0 0 1px var(--mac-blue);
+}
+.settings-appearance button > span {
+  flex: 1;
+  text-align: left;
+}
+.settings-controls {
+  padding: 15px;
+  border: 1px solid var(--mac-line);
+  border-radius: 10px;
+  background: var(--mac-soft);
+}
+.settings-control-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 0;
+}
+.settings-control-row + .settings-control-row {
+  border-top: 1px solid var(--mac-line);
+}
+.settings-control-row strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 550;
+}
+.settings-control-row label > span,
+.settings-control-row > span > span {
+  display: block;
+  margin-top: 4px;
+  color: var(--mac-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.settings-slider {
+  width: 110px;
+  flex-shrink: 0;
+}
+.settings-slider input {
+  width: 100%;
+  accent-color: var(--mac-blue);
+}
+.settings-slider output {
+  display: block;
+  color: var(--mac-muted);
+  text-align: right;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.settings-toggle {
+  cursor: pointer;
+}
+.settings-toggle input {
+  position: absolute;
+  right: 0;
+  width: 34px;
+  height: 22px;
+  opacity: 0;
+  cursor: pointer;
+}
+.settings-switch {
+  position: relative;
+  display: block;
+  width: 34px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #90949d;
+  pointer-events: none;
+  transition: background 0.15s;
+}
+.settings-switch::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  top: 2px;
+  left: 2px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px #0003;
+  transition: transform 0.15s;
+}
+.settings-toggle input:checked + .settings-switch {
+  background: var(--mac-blue);
+}
+.settings-toggle input:checked + .settings-switch::after {
+  transform: translateX(14px);
+}
+.settings-toggle input:focus-visible + .settings-switch {
+  outline: 3px solid var(--studio-blue);
+  outline-offset: 3px;
+}
+.settings-storage-note {
+  margin-top: 18px !important;
+  color: var(--mac-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+@container desktop (max-width: 540px) {
+  .settings-app {
+    padding: 20px 16px 15px;
+  }
+  .settings-wallpapers {
+    gap: 9px;
+  }
+  .settings-wallpaper-preview {
+    height: 60px;
+  }
+  .settings-wallpaper-choice small {
+    display: none;
+  }
+  .settings-control-row {
+    gap: 12px;
+  }
+  .settings-slider {
+    width: 82px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-switch,
+  .settings-switch::after {
+    transition: none;
+  }
+}
+
+/* Field notes is a document first: the index is quiet, the paper readable,
+   and the only accent belongs to the notebook's yellow cover. */
+.field-notes-app {
+  --notes-paper: #fffefa;
+  --notes-index: #f5f5f4;
+  --notes-rule: #e6e3da;
+  --notes-accent: #e7b53c;
+  --notes-selection: #f5e7b8;
+  display: grid;
+  grid-template-columns: 215px minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  color: var(--mac-text);
+  background: var(--notes-paper);
+  font-family: var(--mac-font);
+}
+.field-notes-index {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--notes-index);
+  border-right: 1px solid var(--notes-rule);
+}
+.field-notes-index-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 16px 17px;
+}
+.field-notes-index-heading > svg {
+  color: #946b0c;
+  flex-shrink: 0;
+}
+.field-notes-index-heading h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.2px;
+}
+.field-notes-index-heading p {
+  margin-top: 3px;
+  color: var(--mac-muted);
+  font-size: 10px;
+}
+.field-notes-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin: 0 12px;
+  padding: 0 9px;
+  color: var(--mac-muted);
+  background: var(--notes-paper);
+  border: 1px solid var(--notes-rule);
+  border-radius: 6px;
+}
+.field-notes-search > svg {
+  flex-shrink: 0;
+}
+.field-notes-search input {
+  min-width: 0;
+  width: 100%;
+  padding: 5px 0;
+  background: transparent;
+  border: 0;
+  color: var(--mac-text);
+  font-size: 11px;
+}
+.field-notes-search input::placeholder {
+  color: var(--mac-muted);
+}
+.field-notes-search:focus-within {
+  outline: 2px solid var(--mac-blue);
+  outline-offset: 2px;
+}
+.field-notes-search input:focus-visible {
+  outline: none;
+}
+.field-notes-search button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--mac-muted);
+}
+.field-notes-count {
+  padding: 13px 16px 8px;
+  color: var(--mac-muted);
+  font-size: 10px;
+}
+.field-notes-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 7px 8px;
+}
+.field-notes-list > button {
+  display: block;
+  width: 100%;
+  padding: 13px 11px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mac-text);
+  text-align: left;
+}
+.field-notes-list > button + button {
+  margin-top: 3px;
+}
+.field-notes-list > button:hover {
+  background: var(--mac-selection);
+}
+.field-notes-list > button[aria-current='true'] {
+  background: var(--notes-selection);
+}
+.field-notes-list > button > span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--mac-muted);
+  font-size: 10px;
+}
+.field-notes-list > button > strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: -0.1px;
+  line-height: 1.45;
+}
+.field-notes-list > button > small {
+  display: block;
+  margin-top: 5px;
+  color: var(--mac-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.field-notes-index-footer {
+  padding: 11px 16px;
+  border-top: 1px solid var(--notes-rule);
+  color: var(--mac-muted);
+  font-size: 9px;
+}
+.field-notes-document {
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 33px clamp(24px, 4cqw, 46px) 30px;
+}
+.field-notes-document-heading {
+  margin-bottom: 24px;
+}
+.field-notes-document .field-notes-topic {
+  margin-bottom: 12px;
+  color: var(--mac-muted);
+  font:
+    10px/1.5 var(--font-mono),
+    monospace;
+}
+.field-notes-document-heading h3 {
+  max-width: 24ch;
+  margin: 0 0 11px;
+  font-size: clamp(24px, 3.3cqw, 32px);
+  font-weight: 650;
+  letter-spacing: -0.9px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.field-notes-document-heading h3:focus-visible {
+  outline: 2px solid var(--mac-blue);
+  outline-offset: 5px;
+  border-radius: 2px;
+}
+.field-notes-document-heading > p:last-child {
+  color: var(--mac-muted);
+  font-size: 11px;
+}
+.field-notes-document-heading > p:last-child > span {
+  padding: 0 5px;
+}
+.field-notes-document .field-notes-principle {
+  margin: 0 0 27px;
+  padding: 4px 0 4px 15px;
+  border-left: 3px solid var(--notes-accent);
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: -0.15px;
+  line-height: 1.6;
+}
+.field-notes-section + .field-notes-section {
+  margin-top: 23px;
+}
+.field-notes-section h4,
+.field-notes-boundary h4 {
+  margin: 0 0 7px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: -0.1px;
+}
+.field-notes-section p {
+  color: var(--mac-text);
+  font-size: 13px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.field-notes-boundary {
+  margin-top: 29px;
+  padding-top: 18px;
+  border-top: 1px solid var(--notes-rule);
+}
+.field-notes-boundary p {
+  color: var(--mac-muted);
+  font-size: 11px;
+  line-height: 1.75;
+}
+.field-notes-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 18px;
+  margin-top: 23px;
+}
+.field-notes-links > button,
+.field-notes-links > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0;
+  background: transparent;
+  color: var(--mac-blue);
+  font-size: 11px;
+  font-weight: 550;
+  text-decoration: none;
+}
+.field-notes-links > button:hover,
+.field-notes-links > a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.field-notes-back {
+  display: none;
+}
+.field-notes-empty {
+  padding: 25px 10px;
+  color: var(--mac-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.field-notes-empty button {
+  min-height: 36px;
+  padding: 0;
+  margin-top: 10px;
+  background: transparent;
+  color: var(--mac-blue);
+  font-size: 12px;
+}
+.field-notes-no-document {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  color: var(--mac-muted);
+  text-align: center;
+  font-size: 12px;
+}
+.mac-night .field-notes-app {
+  --notes-paper: #282a2e;
+  --notes-index: #25262b;
+  --notes-rule: #ffffff16;
+  --notes-selection: #463c27;
+}
+.mac-night .field-notes-index-heading > svg {
+  color: #edc763;
+}
+@container app-content (max-width: 620px) {
+  .field-notes-app {
+    display: block;
+  }
+  .field-notes-index {
+    height: 100%;
+    border-right: 0;
+  }
+  .field-notes-index-heading {
+    padding: 22px 22px 17px;
+  }
+  .field-notes-search {
+    margin-inline: 18px;
+    min-height: 38px;
+  }
+  .field-notes-search input {
+    font-size: 16px;
+  }
+  .field-notes-count {
+    padding-inline: 22px;
+  }
+  .field-notes-list {
+    padding-inline: 11px;
+  }
+  .field-notes-list > button {
+    padding: 14px 11px;
+  }
+  .field-notes-list > button > strong {
+    font-size: 14px;
+  }
+  .field-notes-list > button > small,
+  .field-notes-list > button > span {
+    font-size: 11px;
+  }
+  .field-notes-app:not([data-reading='true']) .field-notes-document,
+  .field-notes-app[data-reading='true'] .field-notes-index,
+  .field-notes-no-document {
+    display: none;
+  }
+  .field-notes-document {
+    height: 100%;
+    padding: 14px 23px 28px;
+  }
+  .field-notes-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    margin: 0 0 23px -2px;
+    padding: 0 2px;
+    background: transparent;
+    color: var(--mac-blue);
+    font-size: 12px;
+  }
+  .field-notes-document-heading h3 {
+    font-size: 28px;
+  }
+}
+@media (forced-colors: active) {
+  .field-notes-app {
+    --notes-paper: Canvas;
+    --notes-index: Canvas;
+    --notes-rule: CanvasText;
+    --notes-selection: Canvas;
+  }
+  .field-notes-list > button[aria-current='true'] {
+    border-color: Highlight;
+  }
+}

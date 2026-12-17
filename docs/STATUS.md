@@ -1,187 +1,278 @@
-# Hari K — Portfolio OS · Status
+# Hari K — Studio / Hari OS status
 
-_A shareable "what's built and how it works" overview. Written for a designer or
-engineer who hasn't seen the code. Last updated: 2026-06-21._
+## Current candidate — 22 October 2026
 
----
+The current editable source is **`assets/studio/hari-studio-v6.blend`**. See
+[STUDIO-V6.md](STUDIO-V6.md) for the new open oak console, purposeful process
+board, source/export measurements and current verification. Older sources are
+preserved. Normal laptop entry now opens **Start here** with actual project
+evidence; Finder has working views, ordering and Quick Look. The studio contact
+link opens a matching conversation sheet in place, sharing its composer with
+the desktop and standalone contact route. Enter and the intent-time Explore
+layout shift are fixed. No game or portrait has been added.
 
-## 1. The concept
+Production build **`rH4vcZ5AmRcGIBCbc2f3q`** generates 23 pages. Strict typecheck,
+lint, build, all 24 release tests and built preflight pass. The final browser
+suites pass **158/158 Chromium** and **61/61 WebKit**, with no skips or failures.
+Native refinement passes **15/15**, hover-entry **4/4**, final scene checks
+**7/7**, desktop/320 px checks **14/14**, Enter **3/3**, lazy CSS **6/6** and
+settled orbit **2/2**. Lighthouse medians across three runs per preset are
+performance **100 desktop / 96 mobile**, all other categories 100. Mobile
+median LCP **2.705 s** remains above the < 2 s target. Native M4 DPR 1/2 warm
+entry and zero paused/desktop draws are scoped in STUDIO-V6 and
+performance-strategy, not universal 60 fps claims. Historical v5 results below
+are not new v6 evidence.
 
-A personal portfolio that reads as a **product, not a template**. The metaphor: you
-*enter Hari's workspace*. The page opens on a cinematic **3D MacBook**; as you scroll, the
-laptop turns to face you, opens, powers on with an Apple logo, and **boots into a real,
-usable website rendered inside its screen** — a "portfolio OS." Restraint over flash:
-tasteful, calm, distinctly Apple-premium.
+Preview: **http://localhost:3001/**; direct desktop: **http://localhost:3001/os**.
+No public deployment or push occurred. Production dependency audit reports zero
+findings; the documented development-tool audit limitations remain. Publication
+still requires the owner-approved origin and release/source/privacy review in
+[DEPLOYMENT-READINESS.md](DEPLOYMENT-READINESS.md).
 
-The 3D is theatre. The actual content (About, Work, Contact) is real, routed, crawlable
-HTML — it works with WebGL off, on phones, and for screen readers.
+## Historical v5 candidate — earlier 22 October 2026
 
----
+The current source is **`assets/studio/hari-studio-v5.blend`**. See
+[STUDIO-V5.md](STUDIO-V5.md) for the completed architecture, chair, storage,
+audio/desk props, four discoveries, exact export sizes and fresh verification.
+The room is now an open-front systems studio; the large floor planter is gone.
+Arcade stays removed. All earlier Blender sources remain preserved.
 
-## 2. The user flow (top to bottom)
+The production candidate is **`rXQGU9v8d9arH7J3p19C0`**, with 23 generated pages.
+Strict typecheck/lint/build, all 24 release tests and built preflight pass.
+Chromium passes 140/140, WebKit 43/43, native refinement 15/15 and hover-entry
+4/4 after the bounded manual-camera fix. The controlled slow-frame Home-reset
+regression passes without continued draws. Lighthouse medians over three runs
+per preset are performance 100 desktop / 96 mobile; mobile LCP remains 2.705 s,
+above the < 2 s target. Native M4 DPR 1/2 warm-entry and idle-draw evidence is
+scoped in STUDIO-V5 and performance-strategy, not a universal frame-rate claim.
 
-1. **Hero.** A closed MacBook sits to the right, in a faint **dark-studio atmosphere**
-   (barely-there graphite/navy depth + a soft vignette + film grain — depth you sense, not
-   effects you see). An identity block on the left — portrait, "HARI K", a rotating one-line
-   identity, a sharp tagline, and two buttons (Explore Projects / Download Résumé). A soft
-   light tracks your cursor across the dark lid so it feels alive. A quiet "Scroll to
-   explore" cue sits at the bottom.
-2. **Scroll → boot.** As you scroll, the laptop flies to center, the lid opens at a steady
-   pace, and the screen wakes — the **Apple logo is already loading on the screen as it
-   opens**, holds through the fully-open moment, **dissolves to a brief time-aware greeting**
-   (e.g. "Good evening"), then crossfades to the site. It's one continuous boot — a clean
-   logo → greeting → content dissolve, never discrete stages.
-3. **In-screen browser.** A real browser window fills the laptop's screen — traffic-light
-   chrome, **About / Work** tabs, an address pill (`harik.dev/…`). Content starts at the
-   top of **About** and holds; as you keep scrolling it **scrubs About → Work** as one
-   continuous motion (the tab + address update with it). Clicking a project opens its
-   **case study** inside the browser (the page scroll locks while you read it).
-4. **Recede.** Scroll past and the **whole laptop fades and recedes** as one object.
-5. **Journey.** A 2023 → 2026 timeline (foundations → ML projects → products → production
-   AI) with a scroll-drawn progress line.
-6. **Contact.** The closing beat: a **faux terminal** that "prints" the ways to reach Hari
-   — `$ contact --list` revealing email, GitHub, LinkedIn, and résumé as real links.
+Preview: **http://localhost:3001/**; direct desktop: **http://localhost:3001/os**.
+No public deployment or push has occurred. `DEPLOYMENT-READINESS.md` covers the
+public-origin decision, privacy/source review and large editable-source storage.
+The current production dependency audit reports zero findings; the full audit
+still reports 12 high development-tool entries, documented in DEPENDENCY-AUDIT.
 
-On phones / reduced-motion / no-WebGL, the same content is shown as a clean **flat,
-stacked layout** (no 3D) — hero, About, Work — with Journey and Contact below.
+## Historical v4 candidate — earlier 22 October 2026
 
----
+See [STUDIO-V4.md](STUDIO-V4.md). The current source is `hari-studio-v4.blend`:
+textured foliage, tactile furniture, open field journal, new bake/shadows and
+runtime-matched posters. Accessible desk discoveries lead to real work and the
+new Field notes app. Arcade has been removed. The desktop starts empty on the
+owner's wallpaper unless a desk discovery explicitly opens an app.
 
-## 3. Sections that exist now
+Build `hr09lnRB88kGIHBjqwxnh` passes strict typecheck, lint, build, release gates,
+138/138 Chromium, 41/41 WebKit, 15/15 native refinement and 4/4 hover-entry checks.
+Local Lighthouse medians across three runs each: desktop 100/100/100/100;
+mobile 96/100/100/100 (performance range 96–97). Mobile median LCP is
+2.704 s, still above the < 2 s target. Native M4 DPR 1/2 warm-entry timing is
+steady in the recorded samples; paused room and desktop draw counts are zero.
+See `performance-strategy.md` for exact report paths and measurement limits.
+The local production preview is running at `http://localhost:3001/`.
 
-| Section | Where | Notes |
-|---|---|---|
-| **About** | In-screen browser tab + flat fallback | **Editorial**: a narrative lead, a compact "Current Focus" list, and a "Selected Technologies" row (not a big-card grid) |
-| **Work** | In-screen browser tab, `/work`, `/work/[slug]` | **4 projects**, each with a full case study (problem / approach / outcomes / stack) |
-| **Journey** | Home, below the laptop | 2023 → 2026 timeline with a **progression that peaks at 2026** (the present is largest/brightest + a "Now" marker); absorbed the old "Experience" section |
-| **Contact** | Home closing section + `/contact` | A short **human closing statement** ("…building tools people choose to use") then a terminal-style block; includes the résumé download |
+Deployment preparation is in `DEPLOYMENT-READINESS.md`. Production dependencies
+have zero audit findings; two upstream development-tool advisories remain (12
+reported entries), documented in `DEPENDENCY-AUDIT.md`. The owner still needs to
+approve the public origin and release. No public deployment or push occurred.
 
-The in-screen browser is tuned for **pro-app density** (Linear/Vercel/GitHub feel): thin
-chrome that recedes, small type, compact spacing, clean hierarchy — a real site running on
-a laptop, not a screenshot.
+## Historical v2 snapshot — 26 September 2026
 
-Removed/merged: a separate **Experience** page (career/education/skills) was folded into
-**Journey**. Old links `/experience` → home and `/resume` → contact now redirect.
+Updated 26 September 2026 for the premium Mac desktop / v2 office refinement.
+Desktop features, v2 assets and local production verification are complete.
+Build `HF8-QQlgfJ7dQNoeI34G5` (23 pages), typecheck, lint and diff checks pass;
+125 Chromium tests, 27 focused WebKit tests and 14 native refinement checks pass.
+The current performance score is 100 desktop / 96 mobile, with the remaining
+LCP limit below. Earlier studio results remain dated history. The production
+preview runs at `http://localhost:3001`; nothing has been publicly deployed.
 
-The 4 projects: **Talbotiq PMS**, **Apollo Tyres CAD Tool**, **Smart Resume AI**,
-**Machine Learning Projects**.
+## Current refinement
 
----
+See `STUDIO-REFINEMENT.md` for the requested outcomes, exact assets and checked
+behavior. The desktop now starts empty with the supplied graphite wallpaper, a
+six-app 40 px dock and smaller file icons. Settings persists wallpaper,
+appearance, dock size and reduced transparency. Arcade adds a dependency-free
+2048 game with keyboard/touch controls, reset and locally stored best score.
 
-## 4. Tech stack
+The room has a smaller reference-matched composition, name/role/IST identity,
+automatic or manual camera controls, a motion pause, steam, MacBook hover framing
+and a tighter screen inset. Pointer movement or entry intent wakes 3D; an
+untouched page retains the poster. The v2 room and editable scene exist, and the
+denoised ground-shadow catcher and runtime-matched v2 posters are integrated.
+The final native check confirms the tighter screen fit against actual glass,
+not only configured constants.
 
-- **Framework:** Next.js 15 (App Router), React 19, TypeScript (strict).
-- **Styling:** Tailwind CSS v4 (CSS-first tokens), self-hosted fonts (Satoshi display,
-  Geist sans/mono).
-- **3D:** React Three Fiber + drei + three.js; a compressed MacBook GLB.
-- **Motion/scroll:** Lenis (smooth scroll) + GSAP ScrollTrigger, wired to a single
-  animation loop; Framer Motion for small DOM interactions.
-- **State:** Zustand for discrete UI state; **per-frame motion never goes through React.**
-- **Hosting:** Vercel.
+## Current refinement verification
 
----
+- Chromium: **125/125**, 2.5 minutes. Focused WebKit: **27/27**, 47.1 seconds.
+  No skips/failures; the final repaired keyboard-focus behavior is included.
+- Native Chrome: **14/14**, zero page errors. Display/glass coverage is
+  98.399% / 97.198%; center error is 0.016 / 0.015 px at 1440 × 1000.
+  Report: `assets/studio/qa/refinement-final/20260926T040653392787Z/report.json`.
+- Lighthouse: desktop **100/100/96/100**, mobile **96/100/96/100**
+  (performance/accessibility/best-practices/SEO). LCP is 0.566 / 2.705 s;
+  mobile remains above the strict < 2 s target. Local analytics 404s account
+  for the best-practices deduction.
+- Real-scene audits on Apple M4 Metal: actual buffers 1440 × 1000 (DPR 1)
+  and 2880 × 2000 (DPR 2), three fitted entries each around 2.63–2.65 s.
+  Each run has 473 rAF intervals, mean 16.666 ms/max 16.8 ms, none above 25 ms.
+  Active office draws as intended; paused room and desktop each show zero
+  draws over about 1.5 s. Both runs have zero page errors.
 
-## 5. Key technical approach (how the trick works)
+Reports: `assets/studio/qa/performance/20260926T040747Z/performance.json`
+(DPR 1 + Lighthouse) and `20260926T040854Z/performance.json` (DPR 2).
+Uninteracted pages request no GLBs. These are local warm callback-cadence and
+single-run lab measurements, not GPU presentation timing, universal 60 fps,
+manual screen-reader certification, field CWV or public deployment evidence.
+See `performance-strategy.md` for the exact method and mobile LCP breakdown.
 
-**The core idea — real DOM over a projected screen rectangle.** We do *not* render the
-website as a texture inside Three.js. Instead, every frame we take the four corners of the
-laptop's 3D screen, project them to 2D screen pixels, and position a **real HTML browser
-element** exactly over that rectangle. So the "website in the laptop" is genuine,
-selectable, accessible DOM — it just happens to sit on top of the 3D screen. When settled,
-the camera is placed **perpendicular** to the open screen and pulled back so the whole
-laptop is framed like an Apple product shot; the projected rectangle is therefore a clean
-match for the screen's true **1.54 aspect ratio** (a real MacBook's).
+## Current direction
 
-**The 3D laptop.** One GLB model. The lid's meshes are grouped onto a hinge pivot and
-rotated about the measured hinge axis to open/close. Lighting is deliberately dim, large,
-and soft (a "workstation in a dark room") so the aluminium reads as a gradient, not a
-blown-out hotspot. The screen is a black panel whose backlight ramps up during boot.
+The main portfolio is a photo-free personal 3D office leading into Hari's MacBook
+and a real, macOS-inspired desktop. It covers Hari as a builder, with projects,
+experience, skills and contact, rather than only presenting freelance services.
 
-**The scroll system.** A single requestAnimationFrame loop reads the scroll position once
-per frame and writes plain values to shared objects (open progress, content scrub, screen
-rectangle). The 3D scene and the browser read those values in their own loops. **Nothing
-about per-frame motion is React state**, so scrolling never triggers re-renders. A tall
-"track" section (370vh — `TRACK_VH` in `HomeExperience.tsx`; measured at 3330px on a
-900px-tall viewport) drives the whole sequence; the laptop stays pinned (sticky) while
-its progress is scrubbed, then releases into Journey.
+This supersedes both earlier public-homepage designs: the original scroll-only
+MacBook cinematic and the later portrait-led client homepage with an optional
+`/workspace` link.
 
-**The boot choreography.** Lid-open, screen wake, Apple-logo fade, and browser handoff are
-overlapping curves on the same scroll timeline — tuned so there's no dead-black gap and no
-perceptible lag between stages.
+## Routes and visitor flow
 
-**Performance.** Three.js is **not** in the landing's first-load JavaScript — it's loaded
-lazily. A capability gate routes phones, low-end GPUs, reduced-motion, and no-WebGL users
-to the flat fallback (zero Three.js).
-
-Measured 2026-08-28 (Lighthouse 13.4.1, `next start` on localhost, Apple M4): desktop
-**97–98** performance on `/` and **100** on `/work`, `/contact` and the case studies;
-accessibility **100** and SEO **100** everywhere; best-practices **96** everywhere (the
-two `/_vercel/*` beacon 404s, which resolve on Vercel). Desktop LCP 0.7–1.2s, TBT 0ms,
-CLS 0. **Mobile `/` is 84 with LCP 4.5s** — the hero photo, served through `/_next/image`
-without `fetchpriority=high` on its preload, is the LCP element. Full table and how to
-reproduce: `docs/DEPLOYMENT.md` §3.2. The older "100 across the board / mobile 99" figures
-did not reproduce.
-
-**Accessibility.** Every section is a real SSG route, crawlable and keyboard/screen-reader
-usable with WebGL off. The rotating identity line, decorative motion, and the boot are all
-hidden from assistive tech or given a static path; reduced-motion is respected throughout.
-
----
-
-## 6. Real vs. placeholder (honest)
-
-| Item | Status |
+| Route | Current role |
 |---|---|
-| Portrait photo | **Real** (`/images/hari.webp`) |
-| Email | **Real** (`hari.k@talbotiq.com`) |
-| Apple-logo boot mark | **Real asset present** (trademark use is Hari's call) |
-| Overall structure, flow, copy tone | **Real / final-ish** |
-| Project case-study details (metrics, write-ups) | **Owner-supplied prose in `src/content/projects.ts`** — treat every figure in it as the owner's claim, not something this repo verified |
-| Project screenshots | **Real** — real captures under `public/images/projects/<slug>/`; no `placeholder: true` remains on any project cover |
-| Per-project architecture diagrams | **Placeholder** — badged section on each case study, awaiting owner-verified diagrams |
-| Résumé PDF | **Placeholder** — a stub file |
-| GitHub / LinkedIn handles | **Placeholder** — `hari-k` |
-| Journey entries, focus areas, interests | **Realistic placeholder** — to be confirmed |
+| `/` | Studio entrance: poster, room, Enter action, camera/lid transition, desktop |
+| `/workspace` | Same studio experience; noindex |
+| `/os` | Immediate expanded DOM desktop; no scene; noindex |
+| `/work` | Canonical project index |
+| `/work/[slug]` | Canonical case studies with project evidence and limits |
+| `/contact` | Ordinary contact route |
+| `/demo/contentops` | Existing ContentOps workflow demonstration |
+| `/dev/*` | Retained scene inspection/calibration harnesses; noindex |
 
-Anything not yet real shows a visible **"Placeholder"** badge so nothing fake reads as
-final. A full content-swap checklist exists (paths + formats for each field).
+The document header/footer are hidden only for the three studio routes. The skip
+link and focusable main remain in the root layout. Ordinary work/contact links
+allow visitors to bypass the studio.
 
----
+On capable desktops, the first studio pointer movement or hovering/focusing an
+entry target warms the room; activation requests it too. An uninteracted page
+retains the poster without an automatic scene-start timer. Entry moves the camera
+toward the MacBook while its lid opens and screen powers on. A terminal-style
+status appears during travel. The real DOM desktop then occupies the projected
+screen rectangle, with an option to expand it. Back to room reverses travel.
+The old scroll track does not drive these routes.
 
-## 7. Known open issues / honest caveats
+Phone, reduced-motion, Save-Data, low-resource and unsupported-WebGL decisions
+avoid loading the scene and open the same desktop directly after entry. A canvas
+error or long entry timeout also takes the direct path.
+The direct `/os` route skips both the poster and the WebGL capability probe.
 
-- **Logo-hold is scroll-speed dependent.** The ~1s Apple-logo hold is driven by scroll
-  position, not a timer, so a very fast flick shortens it. Acceptable; could be made
-  time-based if desired.
-- **In-screen experience is desktop-only.** Phones/reduced-motion get the flat fallback by
-  design — the laptop boot and in-screen browser aren't shown there.
-- **Closed hero laptop is intentionally dark.** The cursor edge-light lifts it, but it's
-  restrained by design (matte, calm). Could be brightened if it reads too dark.
-- **In-screen layout responds to the viewport, not the browser's own width** (so it uses
-  the desktop 2-column layout inside the screen). Looks right at typical sizes; a true
-  container-responsive pass is a possible upgrade.
-- **Project imagery is placeholder.** The Work grid and case studies need real screenshots
-  to feel fully credible.
+## Implemented source
 
----
+- `src/components/studio/StudioExperience.tsx`: entry lifecycle, poster, capability
+  gate, boot status, screen overlay, expansion and return.
+- `OfficeScene.tsx`: the remodeled room, lighting and demand-rendered camera/lid
+  transition; screen-corner projection for the DOM overlay.
+- `MacDesktop.tsx`: menubar, working menus, dock, window instances, minimize/
+  restore/close/maximize, bounded drag and keyboard movement, Spotlight, clock,
+  validated/persisted desktop preferences, appearance and brightness.
+- `DesktopApps.tsx`: About Hari, Projects, per-project detail, Experience, public
+  profile/Résumé request, Contact, Terminal and This Mac.
+- `desktop-model.ts`: typed app/window IDs and reducer-based stacking/lifecycle.
+- `SettingsApp.tsx` / `desktop-preferences.ts`: dynamic preferences app and
+  versioned, storage-failure-safe schema.
+- `ArcadeApp.tsx` / `arcade-model.ts`: dynamic 2048 game and pure merge/move rules.
+- `AppIcon.tsx`: workspace app icon set.
+- `RouteChrome.tsx`: route-aware document chrome; public header/footer remain on
+  canonical reading routes.
 
-## 8. Planned but NOT built yet
+Anime.js WAAPI provides brief desktop window entrances. R3F owns camera motion;
+global providers do not start Lenis or GSAP. The desktop is real DOM, not a texture
+or a site iframe.
 
-- **Per-tech brand logos.** Skills/stack chips (TypeScript, Python, React, etc.) should
-  eventually show their brand icons — would appear on the About focus areas, the case-study
-  **Stack** chip rows, and anywhere tech is listed. _Recorded for later._
-- **Hero redesign.** A premium-portfolio hero redesign is planned; Hari will provide
-  inspiration/reference images. _Recorded for later._
-- **Heavier micro-interactions** (recorded as possible later polish, deliberately NOT built
-  now to keep restraint): keyboard/cursor glow on the closed lid, shifting screen
-  reflections, and similar. Atmosphere + hierarchy + storytelling first.
-- **Held feature ideas** (deliberately deferred until real content lands): an "Ask Hari" AI
-  assistant docked in the workspace; live mini-demos embedded in case studies; per-project
-  accent theming of the browser chrome; in-browser ⌘K / keyboard tab navigation.
-- **Real content swap.** Replacing all placeholders with Hari's real bio, project details,
-  screenshots, résumé, and links (checklist already prepared).
+## Assets and visual identity
 
----
+The current editable Blender source is `assets/studio/hari-studio-v2.blend` and
+the room is `public/models/studio/hari-office-v2.glb`; the v1 files remain
+preserved. The animated MacBook stays in `public/models/macbook-opt.glb`.
+Versioned `office-v2.webp` / `office-small-v2.webp` posters are captured from the
+final runtime scene after the denoised shadow pass; the retained v1 posters do
+not represent the new scene's final composition. The supplied 736 × 478 wallpaper
+is copied unchanged to `public/wallpapers/graphite.jpg`.
 
-_Build status: `dev`, `build`, `lint`, and `typecheck` all pass. The site is fully
-navigable today with placeholders clearly marked._
+The room adapts source furniture topology with new PBR finishes and composition:
+ash tabletop, chalk frame, petrol chair turned outward, moved plant, notebooks,
+mist felt desk mat and a curved lamp. The reference's retro computer is replaced
+by the MacBook. The remodeled daylight is baked onto a duplicate furniture mesh;
+its embedded atlas is compressed to WebP for the public GLB. Original furniture
+stays editable in the `.blend`, and imported reference assets are kept outside
+`public/`. Source provenance is retained in `STUDIO-SOURCES.md` and
+`docs/licenses/`; the public app label is This Mac.
+
+The portfolio no longer renders Hari's portrait. The original image file remains
+preserved. Identity is carried through the wordmark, personal copy and real
+project screenshots.
+
+## Content and existing constraints
+
+The typed `profile.ts` and `projects.ts` remain the public-safe source of truth.
+Existing project evidence, links, status labels and limitations are preserved.
+Employer/client details stay anonymized unless the exact public wording is
+approved. A live link is evidence of availability when checked, not proof of
+scale, security, paying clients or guaranteed uptime.
+
+The Résumé app presents the typed public profile and an email request for a
+current résumé; it does not promote the existing placeholder PDF as an approved
+final document. Draft architecture diagrams remain subject to the existing
+verification/feature-flag policy.
+
+The terminal is a bounded portfolio navigator, with no server command execution.
+No AI assistant, RAG endpoint or live GitHub activity feed has been implemented.
+
+## Pre-refinement verification — earlier 26 September 2026 build
+
+The following results apply to build `s1bbd_o8HOhDDa_AptQvc`, before the camera,
+v2 assets, Settings/Arcade and wallpaper refinement. The current results above
+supersede them for the latest source without erasing this history.
+
+The final production build has passed 109/109 Chromium end-to-end tests in
+1.1 minutes and 18/18 focused WebKit desktop tests in 26.4 seconds, with no
+skips or failures. The suite includes the intent-loading boundary
+and direct-desktop bypass resource checks. Fresh mobile captures at 390 × 844
+and 320 × 568 show no intro overflow or overlapping controls. These results
+replace historical test totals for this revision, not every future change.
+
+The Next.js dependency line has been updated to 15.5.26 during this rebuild;
+the final production build generated 23 pages, with 147 kB first-load JS for the
+home route. Strict typecheck, lint, diff checks and the development smoke test
+passed. `npm audit --omit=dev` reports zero known production dependency
+vulnerabilities at the time checked; it is not a full security audit.
+An initial build attempt conflicted
+with a concurrently running development process sharing `.next`. The development
+process was stopped so the final build/start checks can run sequentially; that
+interrupted attempt is not a successful build result.
+
+The isolated intent-gated production audit is recorded at
+`assets/studio/qa/performance/20260925T202547Z/performance.json`. One Lighthouse
+run per preset reports desktop **100/100/96/100** and mobile **95/100/96/100**
+(performance/accessibility/best-practices/SEO). Desktop LCP is 0.613 s; mobile
+simulated LCP is 2.863 s and still exceeds the < 2 s project target.
+Local analytics script 404s account for the
+best-practices deduction. Three warm camera transitions on the measured Apple M4
+Metal renderer have 473 rAF intervals, mean 16.666 ms, maximum 16.8 ms, and no
+intervals above 25 ms; this measures local callback cadence, not a universal
+60 fps or GPU-presentation guarantee. See `performance-strategy.md` for full
+scope, initial baseline and resource evidence.
+
+There is no new production deployment claim. Run locally with
+`PORT=3001 npm run dev` after confirming that port is available. Production
+verification uses the build and start commands documented in `DEPLOYMENT.md`.
+
+## Retained history
+
+The legacy `HomeExperience`, scroll cinematic and older landing components remain
+in source for continuity and isolated development inspection; public routes now
+use StudioExperience. Their portrait blocks have been removed. Historical
+deployment measurements and implementation discussions remain in their existing
+documents but describe their dated versions.
+
+See `architecture.md`, `component-tree.md`, `design-system.md`,
+`animation-plan.md` and `performance-strategy.md` for current implementation
+boundaries and targets.

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
 
 /**
@@ -56,46 +57,80 @@ export const ROUTES = [
   '/',
   '/work',
   '/contact',
+  '/demo/contentops',
+  '/work/pulsepoll',
+  '/work/leadscout',
+  '/work/contentops-n8n',
   '/work/loop-ai-marketing-copilot',
   '/work/talentgraph-ai',
   '/work/aura-agentic-preprocessor',
   '/work/retailiq',
 ] as const
 
-/**
- * The home cinematic's scroll track, as measured at the pinned 1440x900 viewport:
- * a 370vh section starting at document top. `scrollable` is the distance over
- * which track progress (`tp`) runs 0 -> 1.
- */
-export const TRACK = {
-  height: 3330,
-  viewport: 900,
-  get scrollable() {
-    return this.height - this.viewport
-  },
-  /** Absolute page scroll (px) for a given track progress. */
-  scrollFor(tp: number) {
-    return Math.round(tp * this.scrollable)
-  },
+/** Duplicate experience entries remain directly usable but intentionally noindex. */
+export const EXPERIENCE_ROUTES = ['/workspace', '/os'] as const
+
+/** Resolve actual lazy scene URLs; production hashes do not contain "three". */
+export function officeSceneChunks(): string[] {
+  const manifest = JSON.parse(readFileSync('.next/react-loadable-manifest.json', 'utf8')) as Record<string, { files: string[] }>
+  return [...new Set(Object.entries(manifest)
+    .filter(([name]) => name.includes('StudioExperience') && name.includes('OfficeScene'))
+    .flatMap(([, entry]) => entry.files)
+    .filter(file => file.endsWith('.js')))]
 }
 
-/**
- * Jump the page to an absolute scroll offset. Goes through Lenis when present —
- * `window.scrollTo` alone fights the smooth-scroll loop, which then eases the
- * page back and makes assertions flaky.
- */
-export async function scrollTo(page: Page, y: number) {
-  await page.evaluate((target) => {
-    const lenis = (
-      window as unknown as {
-        __lenis?: { scrollTo: (y: number, opts?: { immediate?: boolean }) => void }
+/** Lazy app chunks must not inflate an unopened desktop. A stale Arcade entry
+ * is also a shipped-bundle regression even if no launcher points to it. */
+export function studioAppChunks(component: string): string[] {
+  const manifest = JSON.parse(readFileSync('.next/react-loadable-manifest.json', 'utf8')) as Record<string, { files: string[] }>
+  return [...new Set(Object.entries(manifest)
+    .filter(([name]) => name.includes(component))
+    .flatMap(([, entry]) => entry.files)
+    .filter(file => file.endsWith('.js')))]
+}
+
+/** Next lists shared utility dependencies alongside a lazy component. Select
+ * the actual desktop implementation, not those already-needed common chunks.
+ * The stable accessible landmark identifies the shipped UI independently of
+ * hashes, module IDs, minification and development/production chunk layouts. */
+export function desktopCodeChunks(): string[] {
+  return studioAppChunks('MacDesktop').filter(file =>
+    readFileSync(`.next/${file}`, 'utf8').includes('Application dock'),
+  )
+}
+
+/** Isolate the capability check without creating a GPU context. Successful
+ * tests must hold scene chunks so this small stub never reaches the renderer. */
+export async function instrumentWebGLProbe(page: Page, supported = false) {
+  await page.addInitScript((canCreateContext) => {
+    const metrics = { probes: 0, releases: 0 }
+    Object.defineProperty(window, '__studioWebGLProbe', { value: metrics })
+    for (const property of ['hardwareConcurrency', 'deviceMemory']) {
+      Object.defineProperty(navigator, property, { configurable: true, get: () => 8 })
+    }
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function patched(
+      this: HTMLCanvasElement,
+      id: string,
+      ...rest: unknown[]
+    ) {
+      if (id === 'webgl2' || id === 'webgl' || id === 'experimental-webgl') {
+        metrics.probes += 1
+        return canCreateContext ? {
+          getExtension: (name: string) => name === 'WEBGL_lose_context'
+            ? { loseContext: () => { metrics.releases += 1 } }
+            : null,
+        } : null
       }
-    ).__lenis
-    if (lenis) lenis.scrollTo(target, { immediate: true })
-    else window.scrollTo(0, target)
-  }, y)
-  // one rAF tick for the cinematic loop to read the new scroll, plus settle time
-  await page.waitForTimeout(600)
+      return (original as unknown as (...a: unknown[]) => unknown).call(this, id, ...rest)
+    } as typeof HTMLCanvasElement.prototype.getContext
+  }, supported)
+}
+
+export async function webGLProbeMetrics(page: Page) {
+  return page.evaluate(() => (window as unknown as Window & {
+    __studioWebGLProbe: { probes: number; releases: number }
+  }).__studioWebGLProbe)
 }
 
 /** Makes `canvas.getContext('webgl2')` return null, so useCanRender3D sees no WebGL2. */

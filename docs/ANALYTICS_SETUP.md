@@ -5,17 +5,21 @@ Privacy-friendly analytics for the production deployment: **Vercel Analytics**
 and **Microsoft Clarity** (session recordings, heatmaps, scroll/click maps,
 rage-click detection).
 
-Everything loads lazily / `afterInteractive`, none of it is in the LCP path, and
-nothing collects data locally by default. No IDs or secrets live in the repo.
+Vercel components render only in a Vercel **Production** build
+(`VERCEL=1`, `VERCEL_ENV=production`); they are absent from local and Preview
+builds. Clarity remains separately opt-in through its environment variable.
+No tracking services or billing options are enabled by this code change.
 
 | Tool | Needs env var? | Collects when |
 |---|---|---|
-| Vercel Analytics | No | Only on the Vercel deployment |
-| Vercel Speed Insights | No | Only on the Vercel deployment |
+| Vercel Analytics | Platform system vars | Vercel Production only, after dashboard enablement |
+| Vercel Speed Insights | Platform system vars | Vercel Production only, after dashboard enablement |
 | Microsoft Clarity | `NEXT_PUBLIC_CLARITY_ID` | Only when the var is set |
 
-Implementation: `app/layout.tsx` renders `<Analytics />`, `<SpeedInsights />`, and
-`<Clarity />`; the Clarity snippet lives in `src/components/analytics/Clarity.tsx`.
+Implementation: `app/layout.tsx` conditionally renders `<Analytics />` and
+`<SpeedInsights />`; the independently optional Clarity snippet lives in
+`src/components/analytics/Clarity.tsx`. See `DEPLOYMENT-READINESS.md` before
+enabling any integration; check plan limits and obtain owner approval first.
 
 ---
 
@@ -27,8 +31,9 @@ is in the root layout. There is no code or key to add. To turn it on:
 1. Deploy the project to Vercel.
 2. Vercel dashboard → your Project → **Analytics** tab → **Enable**.
 
-Off Vercel (local dev, other hosts) the beacon is a no-op, so it "only begins
-collecting after deployment to Vercel," as required.
+Off Vercel and in Preview, these components are not mounted. Earlier revisions
+mounted them locally and received missing-endpoint errors; that is no longer
+treated as expected behavior.
 
 ## 2. Enable Vercel Speed Insights
 
@@ -100,12 +105,12 @@ ad/tracker blocker is dropping `clarity.ms` (expected for some visitors).
 
 ## 8. Privacy considerations
 
-- **Cookieless & anonymous by design.** Vercel Analytics/Speed Insights do not
-  use cookies and don't collect personally identifiable information. We never call
-  Clarity's `identify()`, so visitors aren't tied to a personal identity.
-- **Masking.** Clarity masks the contents of input fields by default. This
-  portfolio has no forms or text inputs, so there's little sensitive input to
-  begin with. For belt-and-suspenders, set the project's text-masking level in the
+- **Review before enabling.** Verify each provider's current collection,
+  retention, consent and plan settings for the intended audience. Not calling
+  `identify()` is not a guarantee that a recording contains no personal data.
+- **Masking.** The desktop has search and terminal inputs. Review masking before
+  recording real visitors; do not assume a portfolio contains no sensitive input.
+  Set the project's text-masking level in the
   Clarity dashboard → **Settings → Masking → "Mask all text"** (or keep the default
   "Balanced," which already masks sensitive content). Masking level is a dashboard
   setting, not a code flag. To force masking on a specific element if you ever add
@@ -114,10 +119,11 @@ ad/tracker blocker is dropping `clarity.ms` (expected for some visitors).
 - **No extra PII.** We don't pass custom user data, emails, or identifiers to any
   analytics tool. The contact email/phone shown on the page are intentionally
   public content, not analytics data.
-- **Transparency.** The footer carries a visible note: *"This site uses
-  privacy-friendly analytics to understand how visitors use it."*
-- **Loading.** All analytics load after the page is interactive, so tracking can't
-  block rendering or capture anything before the user actually sees the page.
+- **Transparency.** Verify an appropriate visible disclosure and any required
+  consent flow on every public experience before enabling recording. Do not rely
+  on a historical footer description: the immersive desktop uses different chrome.
+- **Loading.** Clarity is scheduled after interaction readiness, not before user
+  consent. A loading strategy alone does not satisfy a privacy requirement.
 
 ## 9. No IDs or secrets committed
 

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+<title id="title">ContentOps — a draft is only the beginning</title>
+<desc id="desc">An implementation-derived diagram. n8n validates a brief, claims its ID, generates and checks a draft, pauses for a human when required, and checks authorization before marking ready. Node.js and SQLite persist decisions and handle provider adapters. In the tested demonstration, external providers are simulated.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#8599a6"/></marker></defs>
+<rect width="1600" height="1000" fill="#f2f6f7"/>
+<g font-family="Arial, sans-serif" fill="#172d3b">
+<rect x="64" y="54" width="46" height="46" rx="10" fill="#3659b9"/><text x="78" y="88" font-family="Georgia, serif" font-size="34" fill="white">C</text><text x="126" y="86" font-size="27" font-weight="700">ContentOps</text><text x="1442" y="82" font-size="17" text-anchor="end">by Hari K</text>
+<text x="64" y="174" font-family="monospace" font-size="16" letter-spacing="3" fill="#526975">N8N + AI / APPROVAL WORKFLOW DEMONSTRATION</text>
+<text x="64" y="248" font-family="Georgia, serif" font-size="62">A draft is only the beginning.</text>
+<text x="64" y="294" font-size="23" fill="#526975">Reviewable decisions. Visible failures. A clear delivery boundary.</text>
+<g fill="none" stroke="#8599a6" stroke-width="3" marker-end="url(#arrow)"><path d="M294 420H342"/><path d="M574 420H622"/><path d="M854 420H902"/><path d="M1134 420H1182"/><path d="M1020 478V560H739V598"/><path d="M740 724V788H1296V478"/><path d="M858 663H918"/></g>
+<g fill="white" stroke="#d8e2e6" stroke-width="2"><rect x="64" y="364" width="230" height="114" rx="12"/><rect x="344" y="364" width="230" height="114" rx="12"/><rect x="624" y="364" width="230" height="114" rx="12"/><rect x="904" y="364" width="230" height="114" rx="12"/><rect x="1184" y="364" width="280" height="114" rx="12"/><rect x="624" y="600" width="234" height="124" rx="12"/></g>
+<g font-size="24" font-weight="600"><text x="90" y="411">Validate brief</text><text x="369" y="411">Claim ID</text><text x="649" y="411">Generate</text><text x="929" y="411">Quality policy</text><text x="1209" y="411">Final gate → ready</text><text x="649" y="646">Human review</text></g>
+<g font-size="17" fill="#526975"><text x="90" y="445">Schema + authentication</text><text x="369" y="445">Suppress duplicates</text><text x="649" y="445">Validate + retry</text><text x="929" y="445">Model + fixed rules</text><text x="1209" y="445">Mark card + notify</text><text x="649" y="681">Edit, approve or reject</text><text x="763" y="549">If required: notify + n8n Wait</text><text x="920" y="773">Recorded approval</text></g>
+<rect x="920" y="622" width="212" height="82" rx="10" fill="#f8e9ed"/><text x="944" y="659" font-size="21" fill="#91374b">Reject / expire</text><text x="944" y="686" font-size="16" fill="#91374b">Close without delivery</text>
+<rect x="64" y="542" width="488" height="219" rx="12" fill="#edf1fc" stroke="#ccd5f0"/><text x="88" y="584" font-size="21" font-weight="600">Local Node.js + SQLite service</text><text x="88" y="624" font-size="19">Atomic claims · persisted decisions</text><text x="88" y="660" font-size="19">Review UI · authenticated resume outbox</text><text x="88" y="696" font-size="19">Provider adapters · receipts · event log</text><text x="88" y="733" font-size="16" fill="#526975">Called by n8n HTTP nodes; required to run the export.</text>
+<path d="M64 844H1464" stroke="#d8e2e6" stroke-width="2"/>
+<text x="64" y="887" font-size="23" font-weight="600">31 operational nodes</text><text x="507" y="887" font-size="23" font-weight="600">Persistent human decision</text><text x="1061" y="887" font-size="23" font-weight="600">Separate error workflow</text>
+<text x="64" y="939" font-size="18" fill="#526975">Real n8n execution · Simulated AI, Notion and Telegram · No automatic social publishing or client results claimed</text>
+</g></svg>

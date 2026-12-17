@@ -3,8 +3,7 @@
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
-import { ArrowRight, Download, ChevronDown } from 'lucide-react'
+import { ArrowRight, ChevronDown } from 'lucide-react'
 import { profile } from '@/content/profile'
 import { projects } from '@/content/projects'
 import { Cta } from '@/components/ui/Cta'
@@ -62,19 +61,12 @@ function HeroIdentity() {
   return (
     <div className="page-container flex min-h-screen items-center">
       <div className="flex max-w-xl flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
-        <div className="shrink-0 overflow-hidden rounded-[var(--radius-lg)] border border-border-strong shadow-[0_18px_50px_-20px_oklch(0_0_0/0.7)]">
-          <Image
-            src="/images/hari.webp"
-            alt="Hari K"
-            width={300}
-            height={394}
-            priority
-            className="h-[210px] w-[160px] object-cover grayscale-[0.1] [object-position:50%_18%] sm:h-[260px] sm:w-[200px]"
-          />
+        <div aria-hidden className="grid size-24 shrink-0 place-items-center rounded-[var(--radius-lg)] border border-border-strong bg-surface-2 font-display text-3xl font-bold text-fg shadow-[0_18px_50px_-20px_oklch(0_0_0/0.7)]">
+          {profile.initials}
         </div>
         <div>
           <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-fg-muted">
-            <span className="text-success">●</span> Available for work
+            <span className="text-success">●</span> Available for scoped freelance projects
           </p>
           <h1
             className="mt-3 font-display font-bold tracking-tight text-fg"
@@ -92,8 +84,8 @@ function HeroIdentity() {
             <Cta href="/work" variant="primary">
               Explore Projects <ArrowRight size={16} aria-hidden />
             </Cta>
-            <Cta href={profile.social.resumeUrl} variant="secondary" download>
-              Download Resume <Download size={16} aria-hidden />
+            <Cta href="/demo/contentops" variant="secondary">
+              See automation demo <ArrowRight size={16} aria-hidden />
             </Cta>
           </div>
         </div>
@@ -213,7 +205,7 @@ function Workspace3D({ onSceneError }: { onSceneError: () => void }) {
         <Atmosphere />
 
         {/* 3D laptop (no pointer events) */}
-        <div className="pointer-events-none absolute inset-0">
+        <div className="pointer-events-none absolute inset-0 z-0">
           {/* fallback={null} keeps the stage empty for the one frame between the
               throw and HomeExperience swapping in <FlatWorkspace />. */}
           <ErrorBoundary onError={onSceneError} fallback={null}>
@@ -222,7 +214,7 @@ function Workspace3D({ onSceneError }: { onSceneError: () => void }) {
         </div>
 
         {/* hero identity + a quiet scroll cue near the Mac */}
-        <div ref={heroRef} className="absolute inset-0">
+        <div ref={heroRef} className="absolute inset-0 z-10">
           <HeroIdentity />
           <div className="pointer-events-none absolute bottom-10 left-0 right-0 flex flex-col items-center gap-1.5 text-fg-subtle">
             <span className="font-mono text-[0.62rem] uppercase tracking-[0.24em]">
@@ -239,7 +231,7 @@ function Workspace3D({ onSceneError }: { onSceneError: () => void }) {
         {/* Apple-logo power-on — centered on the black screen rect */}
         <div
           ref={appleRef}
-          className="pointer-events-none absolute grid place-items-center opacity-0"
+          className="pointer-events-none absolute z-10 grid place-items-center opacity-0"
           aria-hidden
         >
           <AppleLogo />
@@ -248,7 +240,7 @@ function Workspace3D({ onSceneError }: { onSceneError: () => void }) {
         {/* one quiet greeting whisper, centered on the screen between logo and content */}
         <div
           ref={greetRef}
-          className="pointer-events-none absolute grid place-items-center opacity-0"
+          className="pointer-events-none absolute z-10 grid place-items-center opacity-0"
           aria-hidden
         >
           <span className="font-display text-[1.15rem] font-light tracking-wide text-fg/85">
@@ -260,7 +252,7 @@ function Workspace3D({ onSceneError }: { onSceneError: () => void }) {
         <div
           ref={browserRef}
           inert
-          className="absolute overflow-hidden rounded-[8px] opacity-0"
+          className="absolute z-20 overflow-hidden rounded-[8px] opacity-0"
         >
           <WorkspaceBrowser
             onReady={(h) => (browserApi.current = h)}

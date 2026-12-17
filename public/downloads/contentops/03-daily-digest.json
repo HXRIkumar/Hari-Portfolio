@@ -1,0 +1,125 @@
+{
+  "id": "contentopsDigest",
+  "name": "ContentOps · Daily operations digest",
+  "active": false,
+  "nodes": [
+    {
+      "id": "1996f764-6afd-4a59-8531-ecfa15d56851",
+      "name": "Daily at 9am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "67f3c0c4-4e23-4901-8b70-d1a77d417f60",
+      "name": "Preview digest",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "81d94a8d-fb15-4b7a-b945-9d9363649d22",
+      "name": "Read operational counts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        250,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5680/v1/digest",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {} }}",
+        "options": {
+          "timeout": 35000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "contentopsLocalAuth",
+          "name": "ContentOps local service"
+        }
+      },
+      "retryOnFail": false,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "a0c74c9d-256c-4bdf-9fea-63da883b593e",
+      "name": "Operator summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{...$json,summary:'Review failed and awaiting_review items in the dashboard.',generatedAt:new Date().toISOString()}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Daily at 9am": {
+      "main": [
+        [
+          {
+            "node": "Read operational counts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read operational counts": {
+      "main": [
+        [
+          {
+            "node": "Operator summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preview digest": {
+      "main": [
+        [
+          {
+            "node": "Read operational counts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "executionTimeout": 3600
+  },
+  "versionId": "45153ac2-be42-401e-a055-ed2831929f00"
+}

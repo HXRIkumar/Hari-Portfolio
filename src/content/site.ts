@@ -22,19 +22,19 @@ function resolveSiteUrl(): string {
 
 export const siteConfig = {
   name: 'Hari K',
-  title: 'Hari K — Agentic AI Developer',
+  title: 'Hari K — Software Developer & AI Engineer',
   description:
-    'Hari K builds agentic AI systems that reason, stay grounded, and ship — LLM orchestration with LangGraph, grounded generation, and human-in-the-loop safety.',
+    'Hari K takes products from requirements to deployment: full-stack applications, AI systems, integrations and reliable backends.',
   url: resolveSiteUrl(),
   locale: 'en_US',
-  ogImageAlt: 'Hari K — Agentic AI Developer',
+  ogImageAlt: 'Hari K — Software Developer & AI Engineer',
 } as const
 
-/** Site navigation — the "OS menubar". About + Work live inside the laptop
- *  browser (and Work as a crawlable route); Contact is the terminal closing beat. */
+/** Document-route navigation. The immersive studio has its own menu and dock. */
 export const navSections = [
-  { id: 'about', label: 'About', href: '/' },
+  { id: 'home', label: 'Home', href: '/' },
   { id: 'work', label: 'Work', href: '/work' },
+  { id: 'desktop', label: 'Desktop', href: '/os' },
   { id: 'contact', label: 'Contact', href: '/contact' },
 ] as const
 

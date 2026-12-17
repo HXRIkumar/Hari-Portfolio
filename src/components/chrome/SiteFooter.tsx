@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Mail, FileText } from 'lucide-react'
+import { Mail } from 'lucide-react'
 import { Github, Linkedin } from '@/components/ui/icons/BrandIcons'
 import { profile } from '@/content/profile'
 import { navSections } from '@/content/site'
@@ -8,7 +8,6 @@ const socials = [
   { label: 'Email', href: `mailto:${profile.social.email}`, icon: Mail },
   { label: 'GitHub', href: profile.social.github, icon: Github },
   { label: 'LinkedIn', href: profile.social.linkedin, icon: Linkedin },
-  { label: 'Resume', href: profile.social.resumeUrl, icon: FileText },
 ]
 
 export function SiteFooter() {

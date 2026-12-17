@@ -1,5 +1,4 @@
-import Image from 'next/image'
-import { ArrowRight, Download, ChevronDown } from 'lucide-react'
+import { ArrowRight, ChevronDown } from 'lucide-react'
 import { profile } from '@/content/profile'
 import { Cta } from '@/components/ui/Cta'
 import { RoleSwitcher } from './RoleSwitcher'
@@ -33,15 +32,8 @@ export function LandingHero() {
           {/* account tile — you're about to log into Hari's workspace */}
           <div className="flex items-center gap-3.5">
             <span className="relative inline-flex">
-              <span className="overflow-hidden rounded-full border border-border-strong">
-                <Image
-                  src="/images/hari.webp"
-                  alt="Hari K"
-                  width={120}
-                  height={120}
-                  priority
-                  className="size-[58px] object-cover grayscale-[0.25] [object-position:50%_20%]"
-                />
+              <span aria-hidden className="grid size-[58px] place-items-center rounded-2xl border border-border-strong bg-surface-2 font-display text-lg font-bold text-fg">
+                {profile.initials}
               </span>
               <span
                 aria-hidden
@@ -78,9 +70,9 @@ export function LandingHero() {
               Explore Projects
               <ArrowRight size={16} aria-hidden />
             </Cta>
-            <Cta href={profile.social.resumeUrl} variant="secondary" download>
-              Download Resume
-              <Download size={16} aria-hidden />
+            <Cta href="/contact" variant="secondary">
+              Discuss a project
+              <ArrowRight size={16} aria-hidden />
             </Cta>
           </div>
         </div>

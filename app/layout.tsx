@@ -8,6 +8,7 @@ import { personJsonLd, websiteJsonLd } from '@/lib/seo/jsonld'
 import { SkipLinks } from '@/components/chrome/SkipLinks'
 import { SiteHeader } from '@/components/chrome/SiteHeader'
 import { SiteFooter } from '@/components/chrome/SiteFooter'
+import { RouteChrome } from '@/components/chrome/RouteChrome'
 import { Providers } from '@/components/providers/Providers'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
@@ -33,6 +34,11 @@ export const viewport: Viewport = {
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  // Platform endpoints are not available to `next start` or another host. Keep
+  // previews untracked too; enabling collection is a production-only choice.
+  const enableVercelTelemetry =
+    process.env.VERCEL === '1' && process.env.VERCEL_ENV === 'production'
+
   return (
     <html lang="en" className={fontVariables} suppressHydrationWarning>
       <body className="min-h-dvh antialiased">
@@ -40,14 +46,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <JsonLd data={websiteJsonLd()} />
         <Providers>
           <SkipLinks />
-          <SiteHeader />
-          <main id="main">{children}</main>
-          <SiteFooter />
+          <RouteChrome><SiteHeader /></RouteChrome>
+          <main id="main" tabIndex={-1}>{children}</main>
+          <RouteChrome><SiteFooter /></RouteChrome>
         </Providers>
-        {/* Analytics — Vercel beacons are no-ops off Vercel; Clarity loads only
-            when NEXT_PUBLIC_CLARITY_ID is set. All load after interactive. */}
-        <Analytics />
-        <SpeedInsights />
+        {/* Clarity remains independently opt-in through NEXT_PUBLIC_CLARITY_ID. */}
+        {enableVercelTelemetry ? <><Analytics /><SpeedInsights /></> : null}
         <Clarity />
       </body>
     </html>

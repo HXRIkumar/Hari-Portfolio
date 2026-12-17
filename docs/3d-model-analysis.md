@@ -1,5 +1,30 @@
 # 3D Model Analysis — the source MacBook GLB
 
+**22 October 2026:** the current separate room is the v6 authored studio in
+`STUDIO-V6.md`. This pass leaves the optimized MacBook geometry, hinge and
+screen calibration unchanged. Dated screen-fit measurements below are historical;
+fresh native verification belongs to the current candidate's record.
+
+## Current display-fit refinement — 26 September 2026
+
+The historical measurements and proposed skeleton below describe the original
+MacBook study. The public studio now uses the optimized laptop plus the separate
+v2 room documented in `STUDIO-REFINEMENT.md`; it does not use the old scroll
+choreography or literal skeleton code below.
+
+The current `macbookConfig.ts` screen inset is **0.008 horizontally and 0.014
+vertically per edge**, relative to the loaded glass bounds. That gives a display
+98.4% of the measured glass width and 97.2% of its height. The earlier 0.045 / 0.05
+values left 91% / 90%, creating an unnecessarily wide black surround.
+`MacbookHandle` now exposes both `screenSize` and `glassSize`; `OfficeScene`
+projects the glass corners independently of the display rectangle. QA can compare
+the fitted DOM screen with the actual loaded geometry through `data-glass-*`
+values, rather than checking an inset constant against itself. The native-Chrome
+production check for build `HF8-QQlgfJ7dQNoeI34G5` measures 98.399% / 97.198%
+coverage and center offsets of 0.016 / 0.015 px at 1440 × 1000. Evidence:
+`assets/studio/qa/refinement-final/20260926T040653392787Z/report.json`.
+This confirms this inspected projection, not every possible device or viewport.
+
 > **The file this document analyses is no longer in the repo.** Every measurement below
 > was taken from `public/models/macbook.glb` (the 8.3 MB Sketchfab original) before it was
 > deleted — it had zero references and was publicly fetchable on every deploy. The shipped

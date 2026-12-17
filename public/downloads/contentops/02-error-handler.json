@@ -1,0 +1,95 @@
+{
+  "id": "contentopsErrors",
+  "name": "ContentOps · Record failed executions",
+  "active": false,
+  "nodes": [
+    {
+      "id": "81b73a1e-b634-47e0-88d8-d04058a4038a",
+      "name": "Execution failed",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "e160b358-7cb0-4944-b6a4-31906c21a21d",
+      "name": "Record failure for operator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5680/v1/failure",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 35000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "contentopsLocalAuth",
+          "name": "ContentOps local service"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "notes": "At most three attempts; one second between attempts. Inspect execution history for retries."
+    },
+    {
+      "id": "285a7cbb-fdc2-4933-831c-15ff1dd8ef03",
+      "name": "Failure receipt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{...$json,nextAction:'Inspect the failed execution in n8n. Use a new request ID after fixing the cause.'}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Execution failed": {
+      "main": [
+        [
+          {
+            "node": "Record failure for operator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record failure for operator": {
+      "main": [
+        [
+          {
+            "node": "Failure receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "executionTimeout": 3600
+  },
+  "versionId": "0abecbcb-0b7b-47b8-9d0d-26edd96b6386"
+}

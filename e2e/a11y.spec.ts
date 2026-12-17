@@ -21,8 +21,8 @@ import { ROUTES } from './helpers'
  * still at opacity 0.4 as low-contrast. They are — for 360ms, by design, and WCAG does
  * not govern in-transition states. Reduced motion makes every reveal resolve
  * immediately, which is both the deterministic choice and a real user configuration.
- * (It also means `/` is scanned as `FlatWorkspace`; the 3D path's DOM is `inert` and
- * covered by the cinematic specs.)
+ * (It also means `/` is scanned as the static studio entry; the interactive
+ * desktop and Spotlight are scanned separately in studio.spec.ts.)
  *
  * Set per test with `page.emulateMedia`, never `test.use({ reducedMotion })`: in
  * Playwright 1.62 `reducedMotion` is not a top-level test option — it only exists under
@@ -86,6 +86,7 @@ test.describe('the checks axe cannot make', () => {
   test('every image has alt text that is either meaningful or explicitly empty', async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     const offenders: string[] = []
     for (const route of ROUTES) {
       await page.goto(route, { waitUntil: 'networkidle' })
@@ -122,6 +123,7 @@ test.describe('the checks axe cannot make', () => {
   })
 
   test('heading order never skips a level, and there is exactly one h1', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     const offenders: string[] = []
     for (const route of ROUTES) {
       await page.goto(route, { waitUntil: 'networkidle' })

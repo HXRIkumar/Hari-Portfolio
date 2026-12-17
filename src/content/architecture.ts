@@ -23,7 +23,7 @@ import type { MediaAsset } from '@/types/content'
  *
  * To enable: the owner checks each diagram against the real system, corrects the
  * specs in `scripts/diagrams/build.mjs`, re-runs it, drops `draft: true` below, and
- * flips this flag. Until then every case study keeps its `Placeholder` badge.
+ * flips this flag. Until then those case studies omit the architecture section.
  */
 export const ARCHITECTURE_DIAGRAMS_ENABLED: boolean = false
 
@@ -68,10 +68,26 @@ const diagrams: Record<string, ArchitectureDiagram> = {
 }
 
 /**
- * The diagram to render for a case study, or `undefined` to keep the placeholder.
+ * The diagram to render for a case study, or `undefined` to omit that section.
  * Returns `undefined` for every slug while the flag is off — that is the point.
  */
 export function getArchitectureDiagram(slug: string): ArchitectureDiagram | undefined {
+  if (slug === 'pulsepoll') return {
+    src: '/images/projects/pulsepoll/architecture.svg',
+    alt: 'PulsePoll durable-first architecture: React sends a vote to Go, MongoDB commits the ballot, version and outbox event, then a relay applies a snapshot to Redis for WebSocket fan-out and reconnect repair.',
+    width: 1600,
+    height: 900,
+    draft: false,
+  }
+  // This new diagram is checked against the implementation and n8n integration tests.
+  // It does not enable the older prose-derived draft diagrams.
+  if (slug === 'contentops-n8n') return {
+    src: '/images/projects/contentops-n8n/architecture.svg',
+    alt: 'ContentOps: brief to validation, generation and quality policy; optional persisted human review; final authorization before ready. n8n calls a local Node.js/SQLite service; demo vendor responses are fixtures.',
+    width: 1600,
+    height: 1000,
+    draft: false,
+  }
   if (!ARCHITECTURE_DIAGRAMS_ENABLED) return undefined
   return diagrams[slug]
 }

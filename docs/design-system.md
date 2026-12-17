@@ -1,160 +1,169 @@
 # Design System
 
-The spec asked for a real design system with a typographic point of view. Taste is part of
-the deliverable, so this is opinionated, not a kit of options.
+**22 October 2026, v6:** current editable source is `hari-studio-v6.blend`.
+The architectural corner, original desk tools, curved chair and spatial/material
+decisions began in `STUDIO-V5.md`; `STUDIO-V6.md` records the current refinement.
+Open oak shelving replaces the closed cabinet; a clipped-paper process board
+replaces arbitrary diagram art. Start here shows real selected work on arrival.
+Contact uses the room's cloud/ink palette and a tactile Mail-style sheet across
+all three hosts. Native modal semantics and reduced-motion are required, not
+optional visual details. The large terracotta floor planter is replaced
+by a small chalk shelf vessel. Camera FOV is 31°; wall height, rug and shelving
+establish the larger composition without moving the MacBook or its screen.
+The field journal uses warm paper; Notes uses quiet amber accents and readable
+light/dark surfaces. Glass remains around navigation, not over article text.
+Arcade is removed. The v2 material table below records the earlier base palette.
 
----
+Current Mac desktop / v2 office refinement, 26 September 2026. Local production
+checks and their limits are recorded in `STUDIO-REFINEMENT.md`; earlier
+screenshots/scores remain historical. Existing dark document routes remain a
+secondary reading surface for case studies; contact now shares the studio palette.
 
-## 1. Point of view: "Workstation in a dark room"
+## Point of view
 
-The visitor is looking at a real machine in a calm, dark studio. The **only color is
-emitted light** — the screen powering on is a warm-white bloom; everything else is warm
-graphite and off-white. This is deliberately near-monochrome.
+A quiet personal studio in daylight. Visitors first see the room, then take a
+seat at Hari's MacBook and explore a usable desktop. The office and interface
+should feel cared for: warm furniture, restrained typography, soft glass, crisp
+content and a small amount of playful detail. Hari's projects, experiments and
+interests define the portfolio; it is broader than a freelance service page.
 
-Why monochrome:
-- It is the single most reliable way to read as *premium and senior*. Every slop portfolio
-  reaches for a purple→blue gradient; we don't.
-- It lets the **screen content** and **motion** carry all the life (Apple-keynote logic).
-- Project case studies can introduce their own brand imagery as the rare splash of color —
-  controlled, intentional, earned.
+The public experience is photo-free. Use the `h.` wordmark, initials, personal
+copy and project imagery for identity. The preserved portrait asset is not
+rendered by portfolio components.
 
-Avoid (named in spec, enforced here): cyberpunk, gaming neon, particle spam, generic SaaS
-gradients, AI-slop purple-blue blobs.
+## Room materials
 
----
+The editable Blender scene is `assets/studio/hari-studio-v2.blend`; the browser
+loads the adapted furniture from `public/models/studio/hari-office-v2.glb`.
+The original v1 scene is preserved. The office now occupies a smaller part of the
+page (approximately 27–30% at the reference viewport), with more breathing room.
+These finishes are assigned by `scripts/studio/restyle-blender.py`:
 
-## 2. Color tokens
-
-Defined as CSS variables (OKLCH for perceptual consistency) in `globals.css`, mapped into
-Tailwind. Dark is the default and primary theme; a light theme is optional/secondary.
-
-```css
-:root {
-  /* surfaces — warm graphite, layered, never pure black */
-  --bg:            oklch(0.16 0.004 60);   /* #0B0B0C-ish base canvas */
-  --surface-1:     oklch(0.19 0.004 60);   /* raised panels */
-  --surface-2:     oklch(0.23 0.005 60);   /* cards, menubar */
-  --surface-3:     oklch(0.28 0.006 60);   /* hover/active fills */
-  --border:        oklch(0.32 0.006 60 / 0.6);
-  --border-strong: oklch(0.42 0.008 60);
-
-  /* text — warm off-whites + greys */
-  --fg:            oklch(0.96 0.004 80);   /* primary text */
-  --fg-muted:      oklch(0.78 0.005 80);   /* secondary */
-  --fg-subtle:     oklch(0.62 0.006 80);   /* tertiary, captions */
-
-  /* emitted light — the ONLY warm accent; the "screen on" glow */
-  --glow:          oklch(0.97 0.03 95);    /* warm-white screen bloom */
-  --glow-soft:     oklch(0.97 0.03 95 / 0.12);
-
-  /* functional accent — used ONLY for focus/active/AI-live states, low saturation */
-  --accent:        oklch(0.80 0.07 230);   /* calm steel-blue, never decorative */
-  --accent-quiet:  oklch(0.80 0.07 230 / 0.18);
-
-  /* status (sparse) */
-  --success:       oklch(0.80 0.10 155);
-  --warning:       oklch(0.83 0.10 80);
-  --danger:        oklch(0.68 0.16 25);
-}
-```
-
-Rules:
-- `--accent` is **functional only** (focus rings, active nav item, AI typing indicator). It
-  is never a background gradient or a decorative flourish.
-- Contrast: body text `--fg` on `--bg` and `--fg-muted` on surfaces must meet **WCAG 2.2 AA**
-  (≥4.5:1 body, ≥3:1 large/UI). Verified in `accessibility-strategy.md` §contrast.
-- The warm hue (`~60–95`) across greys keeps the screen feeling like aluminum + warm light,
-  not cold gunmetal.
-
----
-
-## 3. Typography
-
-Three faces, max. Self-hosted via `next/font` (no layout shift, no third-party request).
-
-| Role | Face | Why |
+| Material | Color | Character |
 |---|---|---|
-| Display (hero "HARI K", section titles) | **Satoshi** (variable) — or fallback **General Sans** | distinctive, geometric-humanist; original without being loud |
-| UI / body | **Geist Sans** (variable) | precise, modern, superb at small sizes; neutral so it doesn't fight the display |
-| Mono (boot sequence, kbd, labels, code, metrics) | **Geist Mono** | the "OS/terminal" voice; used for system chrome and technical detail |
+| Ash veneer | `#cbb99b` | Warm, matte desk surface |
+| Chalk aluminium | `#d8dedf` | Pale structural frame |
+| Petrol upholstery | `#385363` | Quiet chair accent |
+| Graphite steel | `#343e48` | Chair/lamp metal |
+| Porcelain | `#e1e7e0` | Cup, planter and diffuser |
+| Foliage | `#456b50` | Natural muted green |
+| Stationery | `#f0ede5` | Warm paper |
+| Navy notebook | `#3d5264` | Book and lamp shade |
+| Mist felt | `#8b9da2` | MacBook desk mat |
+| Cloud floor | `#e7ecee` | Continuous studio backdrop |
 
-> If licensing for Satoshi is a concern at ship time, fall back to a variable grotesk
-> already on hand; the *pairing logic* (expressive display + neutral body + mono system
-> voice) is what matters. Decide before Phase 5.
+The chair is turned out from the desk; the plant is repositioned; the scene uses
+a horizontal notebook stack and a curved desk lamp. The MacBook replaces the
+reference's retro computer. The redesigned PBR finishes and daylight are baked
+onto a duplicate room mesh in Blender. The browser renders that new atlas, not
+the reference's original baked texture. This retains soft lighting while avoiding
+a real-time furniture shadow pass. The MacBook remains separately lit and animated.
+The refined bake uses a 4096 px atlas and improved plant separation. The floor
+shadow comes from a separate 1536 px, 256-sample, denoised area-light
+shadow-catcher render; it replaces the runtime ContactShadows approximation.
 
-### Type scale (rem, 16px base; modular ~1.2 for UI, larger jumps for display)
+The first-paint poster is captured from the final runtime scene and compressed
+to the versioned `office-v2.webp` / `office-small-v2.webp` sources. Matching the
+live renderer avoids a color/lighting flash when the canvas replaces the still.
+The mobile poster uses a 52% centered crop with width `min(235%, 150svh)`;
+the image source hint accounts for its 235vw maximum width.
 
-| Token | size / line-height | use |
-|---|---|---|
-| `display-xl` | clamp(3.5rem, 9vw, 8rem) / 0.95 | hero "HARI K" |
-| `display-l` | clamp(2.5rem, 5vw, 4rem) / 1.0 | section titles |
-| `h1` | 2.0rem / 1.1 | case-study titles |
-| `h2` | 1.5rem / 1.2 | |
-| `h3` | 1.25rem / 1.3 | |
-| `body-l` | 1.125rem / 1.6 | lede paragraphs |
-| `body` | 1.0rem / 1.6 | default |
-| `small` | 0.875rem / 1.5 | captions |
-| `mono-sm` | 0.8125rem / 1.4 | boot lines, labels, metrics |
+## Interface palette
 
-Tracking: display gets slight negative tracking (`-0.02em`); mono labels get positive
-tracking + uppercase for the "system" feel (`0.08em`, `text-transform: uppercase`).
+Studio CSS is scoped under the studio/desktop classes. It does not replace the
+existing document-route tokens in `app/globals.css`.
 
----
+| Role | Direction |
+|---|---|
+| Studio canvas | Cloud `#edf1f5`, with the floor continuing into the scene |
+| Primary type | Graphite `#1d2735` |
+| Secondary type | Slate `#596576` |
+| Glass/window surfaces | Near-white `#f7f9fc`, translucent chrome and fine borders |
+| Focus/selected actions | Blue `#096ee8` |
+| Warm accent | Paper `#f7e5cc`, warm neutral room finishes |
+| Desktop wallpaper | Owner-supplied Graphite image by default; Aurora ribbons and Midnight blue remain choices |
+| Dark appearance | A desktop option; preserve legibility and window hierarchy |
 
-## 4. Spacing & layout
+`public/wallpapers/graphite.jpg` is the supplied 736 × 478 JPEG copied unchanged,
+not an independently generated substitute. Its dark material establishes the
+desktop's character. The menubar/dock remain legible against it in either window
+appearance. Default entry shows the wallpaper and file icons, with no open app.
 
-- **4px base unit.** Scale: `4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192`.
-- Content max-width: `--measure: 72ch` for prose; `--container: 1200px` for layout; full-bleed
-  allowed for the cinematic and hero.
-- Generous whitespace is part of the premium read. Sections breathe (`96–128px` vertical
-  rhythm on desktop, scaled down responsively).
-- Radius scale: `--r-sm 6px`, `--r-md 10px`, `--r-lg 16px`, `--r-xl 24px`. Cards `--r-lg`;
-  the workspace "window" `--r-xl` to echo macOS.
+These are design references, not a claim of measured contrast. Validate text,
+focus rings, active controls and both appearances against WCAG AA before release.
+The brightness control is a visual desktop setting, not a real device setting.
 
----
+## Typography and hierarchy
 
-## 5. Elevation & materials
+| Role | Face and treatment |
+|---|---|
+| Studio wordmark / identity | Restrained display mark plus Hari's name and role; no oversized hero slogan |
+| IST clock / camera help | Small native/system utility text |
+| Window content / menus | Native `-apple-system`, BlinkMacSystemFont, Helvetica Neue, sans-serif stack; familiar OS density with readable body copy |
+| Boot status / terminal / shortcuts | Geist Mono; short technical accents |
 
-Dark UI: elevation via **surface lightness + subtle border + soft shadow + faint inner
-highlight**, not heavy drop shadows.
+Fonts remain wired by `src/lib/fonts.ts`. Do not add a remote font request.
+Satoshi's existing Fontshare license note remains applicable to broader commercial
+deployment; Geist is installed through the package and self-hosted.
 
-```
-panel:  bg var(--surface-1); border 1px var(--border);
-        box-shadow 0 1px 0 oklch(1 0 0 / 0.04) inset, 0 12px 40px -12px oklch(0 0 0 / 0.6)
-```
+The studio has one screen-reader `h1`, using system UI so hidden text does not
+fetch an additional display weight. The name/role/IST cluster carries the visible
+identity instead of the old large invitation heading.
+Window titles are headings; app content continues the hierarchy. The main entry
+copy is intentionally short so the room remains the focal point.
 
-A restrained, slow background ambiance is allowed ("alive but calm"): a single faint
-radial of `--glow-soft` that drifts very slowly, or a barely-there grain. No particles.
-Frozen under reduced motion.
+## Desktop vocabulary
 
----
+- **Menubar:** compact translucent strip, active app name, working File/View/Go/
+  Help menus, search, clock and Control Center.
+- **Windows:** pale content surfaces with soft depth, functional traffic lights,
+  a draggable title button, optional sidebar and a slim status bar.
+- **Dock:** tactile application icons, running indicators and restrained hover
+  feedback. Six launchers, 40 px default icons, adjustable in Settings. Desktop
+  file icons are also 40 px; both are much quieter than the first studio pass.
+  Mobile dock hit targets stay at least 36 × 36 px even where icons shrink.
+- **Spotlight:** centered search surface with clear query focus, arrow-key
+  selection, Return to open and Escape to dismiss.
+- **Terminal:** a small useful navigator with local commands. Boot text should
+  convey progress without manufacturing build logs or pretending to run commands.
+- **This Mac:** personal workspace identity. Keep implementation/provenance records
+  in source documentation rather than adding them to the visitor's app flow.
+- **Settings:** wallpaper, light/dark windows, dock size and reduced transparency.
+  Preferences stay in the browser and failure to save does not disable controls.
+- **Arcade:** a small 2048 game, not an external embed. A square board and touch
+  controls stay together even in a 320 × 568 viewport. Use fixed, accessible blue
+  for white-label action buttons rather than the light dark-mode accent token.
 
-## 6. Motion tokens
+The familiar macOS layout is a web experience. Do not imply access to the visitor's
+real files, Wi-Fi, battery or system settings.
 
-Defined once in `src/lib/motion/tokens.ts`, mirrored as CSS vars. Full table in
-`animation-plan.md` §1. Summary: `ease-cinematic` (big 3D moves), `ease-out-expo`
-(entrances), `ease-standard` (UI), `ease-out-soft` (reveals); durations `micro 120` →
-`long 560`. Restraint over flourish.
+## Spacing, imagery and responsive behavior
 
----
+Use clear title/body/action grouping, generous room around the office, and denser
+but legible spacing inside windows. The DOM desktop must respond to its fitted
+MacBook size as well as the full viewport. On phones, the expanded desktop and
+its content must remain operable without tiny desktop-only targets.
 
-## 7. Iconography & imagery
+Project screenshots carry real product color. Reuse the shared gallery/lightbox,
+keep source alt text, and retain visible placeholder badges where content declares
+one. No stock headshot or personal portrait appears in the new route.
 
-- Icons: a single consistent set (Lucide), `1.5px` stroke, sized on the 4px grid.
-- Imagery: project screenshots framed in the "window" treatment; consistent corner radius
-  and border. Every placeholder asset carries a visible `Placeholder` badge.
-- No stock-photo gloss, no 3D-render clichés outside the actual MacBook.
+The existing global tokens still style public case-study pages: warm dark
+surfaces, off-white text, subtle borders, Geist body and Satoshi display. Their
+spacing and contrast should be checked when navigated to from the studio.
 
----
+## Motion character
 
-## 8. Component style primitives (the "OS" vocabulary)
+Room entry feels like taking a seat: one controlled camera move, weighted hinge,
+screen power and a settled handoff. The awake room offers a slow automatic orbit
+or bounded manual exploration; Pause stops ambient motion and coffee steam.
+Hovering the MacBook gives a closer, screen-anchored preview. The interactive
+desktop stays still inside its screen.
 
-- **Window frame**: rounded `--r-xl`, `--surface-1`, hairline border, traffic-light dots
-  (visual only, not functional close buttons — they don't dismiss content).
-- **Menubar / dock**: `--surface-2`, mono labels, active item marked with `--accent` (the
-  one place color appears in chrome).
-- **Chips/tags**: `--surface-3` fill, `--fg-muted`, mono, for tech stacks.
-- **Boot lines**: mono, `--fg-subtle` → `--fg` as each resolves, left-aligned, cursor block.
+Window entrances use Anime.js WAAPI for a brief fade, small rise and scale.
+Menus, dock feedback and expansion stay restrained. Reduced motion avoids the
+scene and suppresses window entrance motion. See `animation-plan.md` for the
+actual timing and ownership.
 
-The "OS" metaphor should be felt through **type voice (mono), window framing, and the
-menubar**, not through skeuomorphic clutter. Restraint, again, is the brief.
+No decorative effect should compete with reading, move a target away from the
+pointer, or leave keyboard focus on a hidden layer.

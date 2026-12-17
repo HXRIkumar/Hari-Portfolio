@@ -6,7 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteConfig.url
   const now = new Date()
 
-  const staticRoutes = ['', '/work', '/contact'].map(
+  const staticRoutes = ['', '/work', '/contact', '/demo/contentops'].map(
     (route) => ({
       url: `${base}${route}`,
       lastModified: now,

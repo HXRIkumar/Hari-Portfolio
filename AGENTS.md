@@ -1,4 +1,4 @@
-# CLAUDE.md — How to work in this repo
+# AGENTS.md — How to work in this repo
 
 Working agreement + conventions for **Hari K — Portfolio OS**. Read this first; it keeps
 future sessions consistent. Deep detail lives in `/docs`.
@@ -92,6 +92,105 @@ motion path · the perf budget the change could regress re-checked · self-conta
 with risks flagged.
 
 ## Current status
+
+### Current candidate — purposeful studio v6, 22 October 2026
+
+Read `docs/STUDIO-V6.md` before extending the public experience. Editable source
+is `assets/studio/hari-studio-v6.blend`; v1–v5 remain preserved. Open oak archive
+shelves replace the closed cabinet. The wall Process board illustrates Discover,
+Build and Refine; it is not a project architecture claim. Room: 4,031,424 bytes,
+70,960 triangles, one primitive/4096² atlas. No game has been reintroduced.
+
+Normal desktop entry opens Start here with real selected-work evidence; explicit
+discovery entry can still open Notes/Projects. Finder has gallery/list/sort and
+native-modal Quick Look. Contact uses one shared composer in the in-room dialog,
+desktop window and SSR route. It sends/persists nothing; mailto delegates to the
+visitor's mail app. Enter works on body/main/room surfaces and excludes controls,
+editable fields, modifiers and open contact. Preserve these regression tests.
+Build `rH4vcZ5AmRcGIBCbc2f3q` passes 158/158 Chromium, 61/61 WebKit,
+15/15 native refinement and 4/4 hover-entry checks. Three-run Lighthouse medians
+are performance 100 desktop / 96 mobile; mobile LCP 2.705 s remains above the
+< 2 s target. Native M4 DPR 1/2 evidence and zero paused/desktop draws are scoped
+in STUDIO-V6 and performance-strategy, not universal 60 fps. The Explore controls
+retain layout during a failed intent-time WebGL probe, preventing a lost click.
+See STUDIO-V6 for fresh verification; older numbers below remain historical.
+No public deployment or push is authorized by local QA.
+
+### Historical candidate — systems studio v5, 22 October 2026
+
+Read `docs/STUDIO-V5.md` before extending the public experience. Editable source
+is `assets/studio/hari-studio-v5.blend`; v1–v4 remain preserved. The open-front
+studio adds warm plaster/oak architecture, shelves, storage, a woven rug, a
+curved upholstered chair with support hardware, generic speakers/headphones,
+small desk tools and a subordinate shelf planter. The 3,939,812-byte room has
+72,280 triangles, one primitive and one 4096² baked atlas. Four accessible
+discoveries include System studies; the framed graphic is decorative, not a
+verified architecture diagram. Field notes remains; do not reintroduce games.
+
+Manual camera/reset motion now uses a bounded elapsed-time segment, not clamped
+delta damping. Keep the slow-frame regression in
+`scripts/studio/check-orbit-settle.py` and the hover-to-entry regression. Desktop
+CSS is deferred with `MacDesktop`; `/os` remains styled and server-rendered.
+Fresh build/results and limitations are recorded in STUDIO-V5 and
+performance-strategy. Do not carry the v4 numbers below forward as v5 evidence.
+No public deployment or push was performed.
+
+### Historical candidate — tactile studio v4, 22 October 2026
+
+Read `docs/STUDIO-V4.md` before extending the public experience. Editable source
+is now `assets/studio/hari-studio-v4.blend`; old sources are preserved. The v4 room
+has textured foliage, oak/wool/felt surfaces, an open field journal and a fresh
+daylight bake/ground shadow. The room export is 2,897,764 bytes, one primitive.
+Desk discoveries open real Notes/projects through accessible DOM, with finite
+R3F camera framing. Field notes replaces the removed Arcade/2048 everywhere.
+No game should be reintroduced without asking the owner. The landing defers both
+the desktop implementation and its disposable WebGL capability probe until intent;
+`/os` remains SSR and never probes. Build `hr09lnRB88kGIHBjqwxnh` passes 138/138
+Chromium, 41/41 WebKit, 15 native refinement and four hover-entry checks. Lighthouse
+has median performance 100 desktop / 96 mobile across three runs per preset;
+mobile median LCP 2.704 s remains above the < 2 s target.
+Native M4 DPR 1/2 warm-entry and zero-paused-draw evidence is scoped in
+STUDIO-V4.md and performance-strategy.md, not universal 60 fps. September numbers
+below are historical. See DEPLOYMENT-READINESS.md; no public deployment was done.
+
+### Historical entry contract — premium refinement, 26 September 2026
+
+Read `docs/STUDIO-REFINEMENT.md` before extending the current public experience.
+It is a compact, photo-free office with automatic/manual camera exploration,
+motion pause and a closer MacBook hover; pointer movement or entry intent wakes
+3D, then an elapsed-time camera/lid move enters the real DOM desktop. No scroll
+track or global Lenis/GSAP loop drives these routes. `/os` skips the scene.
+The desktop begins empty on the owner's graphite wallpaper, with a compact
+six-app dock, persisted Settings and a keyboard/touch 2048 Arcade app.
+
+The current editable source is `assets/studio/hari-studio-v2.blend`; v1 is
+preserved. The versioned room has a 4096 px bake, a separate denoised ground
+shadow and runtime-matched v2 posters. Build `HF8-QQlgfJ7dQNoeI34G5`, typecheck,
+lint and diff checks pass. Current local verification: 125/125 Chromium,
+27/27 focused WebKit and 14/14 native refinement checks; Lighthouse performance
+100 desktop / 96 mobile. Mobile simulated LCP is 2.705 s, still above the < 2 s
+target. Native Apple M4 Metal DPR 1/2 warm cadence and zero paused/desktop draws
+are documented in `docs/performance-strategy.md`, not universal 60 fps claims.
+The production preview runs on localhost:3001; no public deployment was done.
+Earlier counts below remain historical.
+
+### Studio revision — 26 September 2026
+
+The public experience now uses `src/components/studio/StudioExperience.tsx` on
+`/` and `/workspace`, with a direct DOM desktop at `/os`. It is a photo-free
+Blender office → MacBook → macOS-inspired portfolio. The room loads on entry
+intent, not a scroll track or an initial timer. R3F owns the demand-rendered,
+elapsed-time camera motion; Anime.js WAAPI handles discrete window entrances.
+No global Lenis/GSAP loop runs on these routes. Source and notices are retained
+in `docs/STUDIO-SOURCES.md`; its first editable scene was `assets/studio/hari-studio.blend`.
+
+Use `docs/STATUS.md`, `docs/STUDIO-HANDOFF.md`, `docs/architecture.md`, and
+`docs/performance-strategy.md` for the current implementation and fresh evidence.
+The dated v1 notes below describe the previous cinematic and are historical, not
+current test counts or performance claims. Do not infer a public deployment from
+local verification. Preserve all pre-existing modified and untracked work.
+
+### Historical v1 record
 
 **Phases 0–4 shipped; v1 is deployment-ready** (see `docs/DEPLOYMENT.md`). Spine + the
 **MacBook cinematic** (rise → open → power-on → boot) + the **in-screen workspace** (About/Work

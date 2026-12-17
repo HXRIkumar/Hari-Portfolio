@@ -45,6 +45,12 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Release gates and asset integrity
+        run: |
+          npm run test:release
+          npm run check:studio
+          npm audit --omit=dev
+
       # Cached on the exact Playwright version: browser builds are pinned per
       # release, so the version is the only thing that can invalidate them.
       - name: Resolve Playwright version
@@ -70,6 +76,9 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Inspect built release metadata
+        run: npm run check:release -- --built
 
       # Build is a separate step above, so this runs the tests only — the suite's
       # webServer starts `next start` against the build that just happened.

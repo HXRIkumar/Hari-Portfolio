@@ -21,20 +21,20 @@ test.describe('architecture diagrams', () => {
     test(`${route} ships no draft diagram`, async ({ page }) => {
       await page.goto(route, { waitUntil: 'networkidle' })
 
-      const section = page.locator('section, div').filter({
-        has: page.getByRole('heading', { name: 'Architecture', exact: true }),
-      })
-      await expect(section.first()).toBeVisible()
-
       await expect(
         page.locator('img[src*="architecture-draft"]'),
         'a draft diagram is publicly rendered — the flag in src/content/architecture.ts must stay off until the owner verifies each one',
       ).toHaveCount(0)
 
-      // With no diagram enabled, the honest placeholder must still be there —
-      // badge included, so a visitor is never misled about what they are seeing.
-      await expect(page.getByText('Architecture diagram — placeholder')).toBeVisible()
-      await expect(page.getByText('Placeholder').first()).toBeVisible()
+      // Only diagrams checked against implementation are client-visible. Other
+      // projects omit the architecture section instead of shipping placeholders.
+      if (route === '/work/contentops-n8n') {
+        await expect(page.locator('img[src="/images/projects/contentops-n8n/architecture.svg"]').first()).toBeVisible()
+      } else if (route === '/work/pulsepoll') {
+        await expect(page.locator('img[src="/images/projects/pulsepoll/architecture.svg"]').first()).toBeVisible()
+      } else {
+        await expect(page.getByRole('heading', { name: 'Architecture', exact: true })).toHaveCount(0)
+      }
     })
   }
 })

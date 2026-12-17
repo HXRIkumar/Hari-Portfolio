@@ -1,155 +1,156 @@
 # Animation Plan
 
-The scroll choreography as a timeline. All values derive from the measured model
-(`3d-model-analysis.md`) and the ownership rules in `architecture.md` §5. **Every motion is
-scroll-linked** (Lenis → ScrollTrigger → refs → `useFrame`), except discrete DOM
-micro-interactions (Framer Motion) and the boot text reveal.
+**22 October 2026 v6 context:** the room uses a 31° camera and four optional
+discoveries: The MacBook, Field journal, Selected work and Process board.
+Each discovery uses a 1.25-second finite cubic-out focus move owned by the
+existing R3F clock. It suppresses automatic orbit and settles;
+closing it restores the room. Entry captures the actual current camera pose,
+including hover/discovery, before the 2.6-second screen transition. Guide DOM
+entrances disable animation for reduced motion. See `STUDIO-V6.md` for the
+current candidate and its verification; earlier version records retain prior QA.
+Contact's in-room sheet has a 340 ms eased entrance and 180 ms exit, both disabled
+for reduced motion. It pauses scene motion while open without changing the
+visitor's saved-in-session pause choice. Its close timer is cleared on unmount.
 
-Design intent: **Apple-keynote calm.** Restraint reads as senior. No overshoot unless
-named. No bounce. Nothing "demo reel."
+Current event-driven studio choreography, updated 22 October 2026. This
+supersedes the old scroll timeline for public routes. The old cinematic utilities
+and development harness remain isolated reference/calibration code.
+Earlier automatic/manual/hover production checks and DPR 1/2 warm
+callback-cadence measurements are in `performance-strategy.md`. Those results
+remain scoped to their tested implementations, not universal guarantees.
 
----
+## Ownership
 
-## 1. Easing & timing tokens (standardize on these)
+| Concern | Owner |
+|---|---|
+| Room → MacBook screen and return | R3F `useFrame` in `OfficeScene.tsx` |
+| Automatic orbit, manual offsets, hover framing and coffee steam | The same R3F clock; explicit pause stops ambient work |
+| Transition phase and handoff | Discrete React state in `StudioExperience.tsx` |
+| Window entrance | Anime.js `waapi.animate` in `MacDesktop.tsx` |
+| Window drag | Pointer capture, refs and CSS custom properties |
+| Menus, dock, appearance, fitted/expanded layout | CSS and discrete React state |
+| Public document scrolling | Browser native scroll |
 
-CSS custom properties + GSAP equivalents live in one place (`src/lib/motion/tokens.ts`).
+The root provider does not run Lenis or GSAP. Once awakened, ambient office
+motion deliberately schedules frames through R3F's demand loop. Anime.js does
+not control the camera. Nothing per-frame enters React state or Zustand.
 
-| Token | cubic-bezier | GSAP | Use |
-|---|---|---|---|
-| `ease-cinematic` | `0.83, 0, 0.17, 1` (in-out quint) | `power4.inOut` | the big lid/camera moves |
-| `ease-out-expo` | `0.16, 1, 0.3, 1` | `expo.out` | entrances, screen power-on |
-| `ease-standard` | `0.4, 0, 0.2, 1` | `power2.inOut` | UI state changes |
-| `ease-out-soft` | `0.22, 1, 0.36, 1` | `power3.out` | reveals, hovers |
+## Entrance sequence
 
-| Duration token | ms | Use |
-|---|---|---|
-| `dur-micro` | 120 | hover, press |
-| `dur-short` | 200 | toggles, chips |
-| `dur-medium` | 320 | section crossfade, panel open |
-| `dur-long` | 560 | emphasis reveals |
-| cinematic | *scroll-bound* | the MacBook sequence has no fixed ms — it's mapped to scroll distance (~2.4× viewport height of pinned scroll) |
+`StudioPhase` is `office | entering | desktop`.
 
-**Lerp factors** (for `useFrame` smoothing toward scroll targets): camera `0.08`, lid `0.1`,
-power `0.12`. Frame-rate-independent: `lerp(cur, target, 1 - Math.pow(1 - k, dt * 60))`.
+1. **Office:** responsive runtime-matched room poster and real introduction paint first.
+   The first studio pointer movement or hovering/focusing an entry target
+   requests the capability probe; activation requests it too. A positive
+   capability decision then permits the scene to load.
+   There is no automatic scene-start timer. The poster remains under the canvas
+   while assets load.
+2. **Enter:** the entry button, eligible Enter key, or a laptop click moves the
+   phase to `entering`. The intro becomes inert and a compact terminal-style
+   status overlay appears with a direct-desktop skip button.
+3. **Travel/open:** R3F advances a progress ref from 0 to 1 over nominally 2.6 s.
+   The camera uses a symmetric quartic ease. The lid moves from 60% open to fully
+   open over the first 55% of progress; screen power ramps over progress 0.30–0.65.
+4. **Align:** the target camera pose is computed from the measured screen anchor,
+   world normal/up vectors, screen dimensions and viewport aspect. The screen
+   fits both viewport width and height; the camera becomes perpendicular to it.
+5. **Handoff:** after progress 0.96, projected screen corners set
+   `--screen-x/y/w/h` on the DOM display. At progress 1, `onEntered` changes
+   the phase once to `desktop`, enabling the real interface.
+   The refined screen uses 98.4% of measured glass width and 97.2% height; runtime
+   glass projection is separately exposed for fit checks, not inferred from a
+   screenshot alone.
 
----
+These values describe the current code, not measured elapsed timing under every
+device/load condition. Progress uses elapsed time from the first active R3F frame;
+return duration is proportional to the remaining travel. A slow frame therefore
+does not stretch the full entrance by accumulating a capped delta. This controls
+duration, not delivered frame rate. A 14-second entering timeout opens the direct desktop if the
+scene cannot complete, and the user can skip sooner.
 
-## 2. The setup (one clock, no brawl)
+## Camera and room motion
+
+The initial camera position is `(-17.2, 14.4, 23.6)`, looking toward
+`(-0.6, -0.8, 0.2)`, with a 31° perspective field of view. The MacBook is
+placed and scaled independently of the room export.
+
+Automatic mode uses slow sine-based yaw/pitch offsets. Manual / Explore mode uses
+pointer position plus bounded drag offsets; arrow keys work while the office
+preview or camera controls are focused, and Home resets manual offsets. Dragging
+must not also activate the laptop. Visibility changes suspend ambient work while
+the page is hidden. Pause stops the ambient time and steam, but does not disable
+explicit input or entry.
+
+Hovering the actual MacBook damps toward a 40% shorter orbital radius and shifts
+the look target toward its measured screen anchor. Moving away reverses that
+preview. Hover uses a finite 1250 ms elapsed-time cubic-out tween in both
+directions, rather than an asymptotic damp with a capped delta. This bounds its
+settling time on slow/software renderers. Camera offsets/hover framing give way to the screen-normal target during
+entry; the final interactive desktop must not drift with the pointer.
+
+The Canvas uses `frameloop="demand"`. Progress changes and room pointer movement
+invalidate frames, and the awake/unpaused office schedules further frames for
+its orbit and steam. The paused room can settle and the final desktop does not
+require a perpetual animation loop. Scratch `Vector3` and `Quaternion` objects
+are reused in the hot path. Performance audits must distinguish active motion
+from paused-room idle rather than treating all office frames as a leak.
+
+## Return and expansion
+
+“Back to the room” changes phase to `office`, hides/disables the DOM display
+and reverses progress toward zero. Focus returns to the entry button. On the
+direct `/os` route, that action navigates to the home entrance.
+
+“Expand desktop” changes only the DOM layout; the desktop can fit back into its
+MacBook screen. The direct no-scene path does not offer a fit-to-MacBook action.
+Returning to the room remounts desktop app state on the next entry; it is not a
+persistent operating-system session. Desktop preferences are saved independently;
+open windows are not.
+
+## Desktop motion and interaction
+
+Window entrance, currently in `WindowFrame`:
 
 ```ts
-// Lenis owns scroll; GSAP owns the timeline; one ticker drives both.
-const lenis = new Lenis({ lerp: 0.1, smoothWheel: true })
-gsap.ticker.add((t) => lenis.raf(t * 1000))
-gsap.ticker.lagSmoothing(0)
-lenis.on('scroll', ScrollTrigger.update)
-ScrollTrigger.scrollerProxy(/* … wire to Lenis … */)
+waapi.animate(frame, {
+  opacity: [0, 1],
+  scale: [0.97, 1],
+  y: [14, 0],
+  duration: 330,
+  ease: 'outCubic',
+})
 ```
 
-The cinematic is **one pinned ScrollTrigger** over a tall spacer section (`~240vh`). Its
-`onUpdate(self)` writes `self.progress` (0→1) into a plain ref object. `useFrame` reads that
-ref and lerps the camera/lid/power toward stage targets. **Scroll progress never enters React
-state.**
+The returned animation is cancelled when its component unmounts. The animation
+runs on a separate inner frame so it does not overwrite the outer window's
+drag transform.
 
-```ts
-// shared, mutable, NOT React state:
-export const cinematic = { progress: 0 }            // written by ScrollTrigger
-// in useFrame: read cinematic.progress → derive stage targets → lerp → macbook.setLid(...)
-```
+Windows stay mounted when minimized; dock restoration preserves their content
+state. Closing unmounts them. Drag bounds keep window controls reachable; focused
+title buttons have a 20 px arrow-key movement alternative and double-click
+maximization. Window open/close/minimize actions update a polite announcement.
 
----
+Spotlight opens via the menubar or Cmd/Ctrl+K, traps focus, supports arrow
+selection and Return, and dismisses with Escape. Window motion must not interfere
+with Spotlight's focus contract or a project's full-screen gallery.
 
-## 3. The MacBook sequence (8 stages over progress 0→1)
+## Reduced motion and fallback
 
-Progress `p` is the pinned section's scroll progress. Stages overlap slightly so motion
-never "stops and starts." Camera positions are in meters (model is ~0.31 m wide; see
-`3d-model-analysis.md` §3).
+At initial capability evaluation, reduced motion, phone-sized coarse-pointer
+devices, low resource indicators, Save-Data and missing WebGL2 select the poster
+path. Entry then shows the expanded DOM desktop directly, without a camera move
+or a Three.js download. `/os` bypasses the scene regardless of capability.
 
-| Stage | `p` range | What moves | From → To | Easing |
-|---|---|---|---|---|
-| **1. Rise** | 0.00–0.18 | laptop group Y; camera dolly | group Y `-0.35 → 0.0`; cam `z 1.4 → 1.1`, looking down slightly | `ease-out-expo` |
-| **2. Settle to center** | 0.15–0.30 | group Y micro-settle; camera target → laptop center | overshoot-free ease into frame | `ease-cinematic` |
-| **3. Push in** | 0.28–0.46 | camera dolly + slight tilt | cam `z 1.1 → 0.62`, `y 0.22 → 0.16` | `ease-cinematic` |
-| **4. Lid opens** | 0.40–0.66 | `macbook.setLid(t)` 0→1 (hinge rotation, §3d-model §6) | lid `closed → 111°` open | `ease-cinematic` |
-| **5. Lid fully open / hold** | 0.64–0.70 | tiny hold; camera frames screen | settle; no motion spike | `ease-standard` |
-| **6. Screen powers on** | 0.68–0.80 | `setScreenPower(t)` 0→1; "glow" light up; subtle bloom ramp | emissive `0→1`; rim light `+`; bezel catches glow | `ease-out-expo` |
-| **7. Boot sequence** | 0.78–0.92 | `<Html transform>` boot lines stream in | "Initializing Workspace… / Loading Projects… / Loading Research… / Loading AI Assistant…" | per-line `ease-out-soft`, 90–140ms stagger |
-| **8. Handoff → workspace** | 0.90–1.00 | camera locks head-on to screen; boot dissolves; DOM workspace cross-fades in over the screen rect | `setBootPhase('ready')` fires once | `ease-cinematic` (camera), `dur-medium` (DOM fade) |
+Window entrance effects check `prefers-reduced-motion` and are omitted when set.
+The short welcome overlay also clears immediately for that preference. CSS
+motion should obey the same setting. A reduced-motion change while a scene is
+already open is a separate browser behavior to validate; the capability hook
+currently makes its main decision on mount.
 
-Notes:
-- **Stage 4 is the hero moment.** Lid rotation is `lerp(-OPEN_ANGLE, 0, t)` on the
-  hinge-repivoted group. Keep it slow and weighted — this is the "wow" and it must feel like
-  a real hinge, not a flip.
-- **Stage 6** has no emissive screen mesh in the model, so the glow is *our* `ScreenSurface`
-  plane + a light whose intensity tracks `power`. Avoid HDR bloom that crushes the rest of
-  the scene — subtle.
-- **Stage 7 boot is 0.5–1.0s of *felt* time** but it's scroll-bound; if the user scrolls
-  fast it compresses gracefully (lines snap in). It must read as an OS, not a spinner.
-- **Stage 8 is the architectural handoff** (`architecture.md` §1): `transform` Html is
-  retired; the real DOM workspace takes over. One-time per session.
+## Validation required
 
-### Reverse scroll
-
-The timeline is fully scrubbable: scrolling up reverses every stage (lid closes, screen
-powers down). Because everything is `lerp`-toward-target, reverse is free and smooth. The
-DOM workspace, once `ready`, stays mounted (we don't tear it down on scroll-up); instead it
-fades opacity with the handoff range so scrubbing up/down feels continuous.
-
----
-
-## 4. After the laptop: Journey Timeline
-
-Below the pinned cinematic, the **Journey Timeline** (2023→2026) is a second, lighter
-ScrollTrigger:
-- Each `TimelineStage` pins briefly and reveals its content (`ease-out-soft`, opacity +
-  8px rise).
-- A vertical progress line draws as you scroll (`scaleY` 0→1 mapped to section progress).
-- No 3D here — pure DOM + Framer Motion reveals. Keeps the page light below the fold.
-
----
-
-## 5. Workspace micro-interactions (Framer Motion, discrete)
-
-| Interaction | Motion | Token |
-|---|---|---|
-| Section switch | crossfade + 12px slide, exit-before-enter | `dur-medium`, `ease-standard` |
-| Card hover | scale `1.0→1.015`, shadow lift | `dur-micro`, `ease-out-soft` |
-| Assistant open | panel scale `0.96→1` + fade from launcher origin | `dur-medium`, `ease-out-expo` |
-| Tool-call chip | "Opening Apollo Tyres…" slides in, then triggers nav | `dur-short` |
-| Focus ring | instant (no animation) | — |
-
-`AnimatePresence` with `mode="wait"` for section transitions so the SR/`aria-live` region
-announces cleanly without overlap.
-
----
-
-## 6. Reduced motion (`prefers-reduced-motion: reduce`)
-
-**The content is never locked behind the animation** (a11y hard rule). Reduced-motion path:
-
-| Element | Full-motion | Reduced-motion |
-|---|---|---|
-| MacBook cinematic | scroll-scrubbed 8-stage WebGL | **static rendered poster of the open, booted laptop**; no pin, no scrub. (Or, if WebGL already loaded, render one static open frame, no scroll linkage.) |
-| Boot sequence | streamed lines | shown instantly, complete |
-| Journey timeline | scroll reveals | static, fully visible |
-| Section transitions | crossfade/slide | instant opacity swap (≤1 frame) or none |
-| Assistant typing | streamed | rendered immediately |
-| Background "alive" ambiance | subtle drift | frozen |
-
-Implementation: a single `useReducedMotion()` (drives `usePrefsStore`) gates ScrollTrigger
-setup and feeds Framer Motion's `MotionConfig reducedMotion="user"`. We also respect the
-OS setting at the GSAP layer: if reduced, we **don't create** the pinned cinematic timeline
-at all — we jump the scene to the "ready" pose. Re-check on change (media query listener).
-
----
-
-## 7. Performance guardrails for animation
-
-- `useFrame` does math on **refs only**; zero per-frame allocations in the hot loop (reuse
-  `Vector3`/`Quaternion` scratch objects).
-- drei `<PerformanceMonitor>` downgrades `quality` (drops shadows/env resolution, caps DPR)
-  if fps sags; at the floor it pauses rendering and shows the poster.
-- Canvas `frameloop="demand"` when the cinematic is idle/off-screen; back to `always`
-  while the pinned section is active (visibility-driven).
-- All lerps are dt-corrected so behavior is identical at 60/90/120 Hz.
-
-See `performance-strategy.md` for budgets and the mobile no-WebGL path.
+Validate entry, direct skip, return, expansion and repeated use at different
+viewport sizes. Check the fitted screen boundaries after resize, window dragging
+and maximization, reduced-motion behavior, keyboard focus, slow/failed asset
+loading and WebGL loss. Timing in source and a visually smooth local run are not
+a measured 60 fps guarantee. See `performance-strategy.md`.

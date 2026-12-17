@@ -35,6 +35,8 @@ export interface MacbookHandle {
   screenAnchor: THREE.Object3D
   /** planar size of the display in world units (before wrapper scale). */
   screenSize: { width: number; height: number }
+  /** Full measured glass, before the small lit-panel safety inset. */
+  glassSize: { width: number; height: number }
   root: THREE.Group | null
 }
 
@@ -142,6 +144,7 @@ export const Macbook = forwardRef<MacbookHandle, ThreeElements['group']>(
         screenGeo,
         clonedMats,
         screenSize: { width: dispW, height: dispH },
+        glassSize: { width: gSize.x, height: faceLen },
       }
     }, [scene])
 
@@ -164,6 +167,7 @@ export const Macbook = forwardRef<MacbookHandle, ThreeElements['group']>(
         },
         screenAnchor: built.screenAnchor,
         screenSize: built.screenSize,
+        glassSize: built.glassSize,
         root: rootRef.current,
       }),
       [built],

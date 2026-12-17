@@ -57,7 +57,8 @@ export default async function ProjectPage({ params }: Params) {
           { label: project.title, href: `/work/${project.slug}` },
         ]}
       >
-        <div className="mt-5">
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Chip>{project.status}</Chip>
           <Chip>{project.category}</Chip>
         </div>
       </PageHero>

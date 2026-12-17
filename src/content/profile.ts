@@ -1,95 +1,89 @@
 import type { Profile } from '@/types/content'
 
-/**
- * Real content. Hari K — agentic AI developer: builds LLM-powered, agent-based,
- * production AI with a focus on grounding, human-in-the-loop safety, and shipping.
- * (Résumé PDF is a placeholder until provided; download stays wired.)
- */
+/** Public-safe portfolio identity. Employer/client names and private contact details
+ * stay out of this layer until Hari approves the exact wording and publication. */
 export const profile: Profile = {
   name: 'Hari K',
   initials: 'HK',
-  // Distinct identity statements — all agentic-AI framed.
   roles: [
-    'Agentic AI Developer',
-    'LLM Systems Builder',
-    'AI Engineer · Product-Minded',
-    'From Prompt to Production',
+    'Software Developer & AI Engineer',
+    'Full-stack Product Engineer',
+    'AI & Agent Systems Builder',
+    'Backend & Integration Engineer',
   ],
-  tagline: 'I build agentic AI systems that reason, stay grounded, and ship.',
+  tagline: 'I take products from requirements to deployment.',
   location: 'India',
   social: {
     github: 'https://github.com/HXRIkumar',
     linkedin: 'https://www.linkedin.com/in/hari-k-83569a31b/',
     email: 'hari.dharmaraj18@gmail.com',
-    phone: '+91 74186 92770',
-    resumeUrl: '/hari-k-resume.pdf', // placeholder PDF — download stays wired
   },
   shortBio:
-    'Agentic AI developer building LLM-powered, agent-based production systems — LangGraph orchestration, grounded generation, and human-in-the-loop safety.',
+    'Software developer and AI engineer building real-time applications, AI products, internal tools and integrations from requirements through deployment.',
   longBio: [
-    'I build agentic AI — systems where an LLM reasons over real data, decides what to do, and acts, with a human in the loop and guardrails that keep it honest. My work lives at the seam between AI and product: provider-agnostic LLM interfaces, LangGraph agent orchestration, grounded generation that refuses to hallucinate, and the unglamorous engineering — queues, idempotency, attribution — that makes AI actually ship. I care less about model demos and more about AI that holds up in production.',
-    'Alongside the projects, I publish open source — including retail-rfm, a zero-dependency, type-safe library for RFM scoring, segmentation, and loyalty analytics with 95%+ test coverage.',
+    'I turn business requirements into working software: real-time applications, AI products, internal tools and integrations. My experience spans end-to-end product delivery across three organisations, from stakeholder discovery and stack selection to implementation, testing and handover.',
+    'I work across modern frontend, backend, data and AI systems. The stack changes with the problem; the constant is a clear delivery path, inspectable evidence and an honest account of the limits.',
   ],
   // Editorial About — a focus list + a technologies row (not big cards).
   currentFocus: [
-    'Agentic AI & LLM orchestration (LangGraph)',
-    'Grounded / anti-hallucination systems',
-    'Human-in-the-loop product design',
-    'Production AI engineering',
+    'Full-stack product delivery',
+    'AI and agent systems',
+    'APIs and business integrations',
+    'Reliable data and backend systems',
   ],
   selectedTech: [
-    'LangGraph',
-    'LLM tool-calling',
-    'RAG',
-    'OpenAI',
-    'Groq',
-    'Gemini',
     'TypeScript',
     'Python',
+    'Go',
+    'Java',
     'Next.js',
+    'React',
     'FastAPI',
+    'Node.js',
     'PostgreSQL',
-    'Zod',
+    'MongoDB',
+    'Redis',
+    'Docker',
   ],
   openSource: {
     label: 'retail-rfm',
-    description: 'type-safe RFM scoring & loyalty analytics on npm — 95%+ coverage, zero deps',
+    description: 'type-safe RFM scoring and loyalty analytics with a zero-dependency core',
     href: 'https://github.com/HXRIkumar/retail-rfm',
   },
   focusAreas: [
     {
-      title: 'Agentic Orchestration',
+      title: 'Full-stack Product Delivery',
       description:
-        'Multi-agent systems with LangGraph: observe → reason → act loops, tool-calling, and bounded, auditable agent behaviour.',
+        'From requirements and UX through APIs, data models, testing, deployment and handover.',
       icon: 'Workflow',
     },
     {
-      title: 'Grounded & Honest AI',
+      title: 'AI & Agent Systems',
       description:
-        'Systems that refuse to fabricate: content gates, evidence-grounded extraction, and every number traceable to its source.',
+        'Grounded outputs, bounded tools, explainable scoring and human approval where mistakes matter.',
       icon: 'BrainCircuit',
     },
     {
-      title: 'AI Product Engineering',
+      title: 'APIs & Integrations',
       description:
-        'Provider-agnostic LLM interfaces, human-in-the-loop guardrails, and the delivery/attribution plumbing that turns a model into a product.',
+        'Clear contracts, provider adapters, authentication and workflow automation across business systems.',
       icon: 'Boxes',
     },
     {
-      title: 'Full-Stack Delivery',
+      title: 'Reliable Data & Backends',
       description:
-        'Next.js + FastAPI, real-time pipelines, queues and idempotency — shipped and deployed, not just prototyped.',
+        'Durable state, queues, duplicate protection, retry behavior and recovery paths that can be tested.',
       icon: 'FlaskConical',
     },
   ],
   interests: [
-    'Agentic AI',
-    'LLM tool-calling',
-    'Retrieval & grounding',
-    'Human-in-the-loop',
-    'Provider-agnostic design',
-    'AI safety by architecture',
+    'Product engineering',
+    'Realtime systems',
+    'Grounded AI',
+    'Data reliability',
+    'Developer tooling',
+    'Explainable systems',
   ],
   currentWork:
-    'Building agentic AI in production — LangGraph orchestration, grounded generation, and human-in-the-loop systems: Loop, TalentGraph AI, AURA, and RetailIQ.',
+    'Available for scoped freelance product, AI, integration and backend work.',
 }

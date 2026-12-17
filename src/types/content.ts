@@ -8,8 +8,6 @@ export interface SocialLinks {
   github: string
   linkedin: string
   email: string
-  phone: string
-  resumeUrl: string
 }
 
 export interface FocusArea {
@@ -67,6 +65,13 @@ export interface ProjectLink {
   href: string
 }
 
+export type ProjectStatus =
+  | 'Live'
+  | 'Interactive demo'
+  | 'Case study'
+  | 'Open source'
+  | 'In development'
+
 export interface Project {
   slug: string
   title: string
@@ -76,6 +81,10 @@ export interface Project {
   category: ProjectCategory
   /** featured projects surface on the index hero row */
   featured: boolean
+  /** Plain-language public state. Never infer production use from this label. */
+  status: ProjectStatus
+  /** Strongest action for a buyer; the case study remains available separately. */
+  primaryAction?: ProjectLink
   summary: string
   /** richer overview paragraph (optional) shown above problem/approach */
   description?: string
@@ -83,6 +92,10 @@ export interface Project {
   solution: string
   challenges: Challenge[]
   outcomes: Outcome[]
+  /** Evidence a visitor can inspect without taking the copy on trust. */
+  proof?: string[]
+  /** Honest boundaries that stop a demo or benchmark becoming a larger claim. */
+  limitations?: string[]
   stack: string[]
   cover: MediaAsset
   gallery: MediaAsset[]

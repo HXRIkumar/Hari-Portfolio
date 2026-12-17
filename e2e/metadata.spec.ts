@@ -1,5 +1,5 @@
 import { test, expect, type APIRequestContext } from '@playwright/test'
-import { EXPECTED_ORIGIN, ROUTES } from './helpers'
+import { EXPECTED_ORIGIN, EXPERIENCE_ROUTES, ROUTES } from './helpers'
 
 /**
  * Per-route metadata. This is the part of the site a recruiter sees before they ever
@@ -96,13 +96,25 @@ test.describe('metadata', () => {
     expect(seen.size, 'no og:image found on any route').toBeGreaterThan(0)
   })
 
-  test('the dev harnesses are excluded from the index', async ({ request }) => {
-    for (const route of ['/dev/cinematic', '/dev/inspect', '/dev/poster']) {
+  test('dev harnesses and duplicate experience entries are excluded from the index', async ({ request }) => {
+    for (const route of ['/dev/cinematic', '/dev/inspect', '/dev/poster', ...EXPERIENCE_ROUTES]) {
       const res = await request.get(route)
       expect(res.status()).toBe(200)
       expect(/<meta name="robots" content="([^"]*)"/.exec(await res.text())?.[1]).toContain(
         'noindex',
       )
+    }
+  })
+
+  test('direct experience entries have their own correct metadata', async ({ request }) => {
+    for (const route of EXPERIENCE_ROUTES) {
+      const m = await head(request, route)
+      expect(m.title).toContain('Hari')
+      expect(m.description?.length).toBeGreaterThan(50)
+      expect(m.canonical).toBe(`${EXPECTED_ORIGIN}${route}`)
+      expect(m.ogUrl).toBe(`${EXPECTED_ORIGIN}${route}`)
+      expect(m.robots).toContain('noindex')
+      expect(m.robots).toContain('follow')
     }
   })
 })

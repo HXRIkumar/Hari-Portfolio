@@ -1,10 +1,13 @@
 import { test, expect } from '@playwright/test'
-import { collectErrors, EXPECTED_ORIGIN, ROUTES } from './helpers'
+import { collectErrors, EXPECTED_ORIGIN, EXPERIENCE_ROUTES, ROUTES } from './helpers'
 
 test.describe('routes', () => {
-  for (const route of ROUTES) {
+  for (const route of [...ROUTES, ...EXPERIENCE_ROUTES]) {
     test(`${route} responds 200 and renders clean`, async ({ page }) => {
       const errors = collectErrors(page)
+      // The WebGL journey is exercised by cinematic.spec.ts; route checks verify
+      // server content and hydration without spending a GPU context per route.
+      await page.emulateMedia({ reducedMotion: 'reduce' })
 
       const response = await page.goto(route, { waitUntil: 'networkidle' })
       expect(response, `no response for ${route}`).not.toBeNull()
@@ -56,7 +59,11 @@ test.describe('routes', () => {
   test('static assets the pages depend on all resolve', async ({ request }) => {
     for (const asset of [
       '/models/macbook-opt.glb',
-      '/images/hari.webp',
+      '/models/studio/hari-office-v6.glb',
+      '/models/studio/ground-shadow-v6.webp',
+      '/posters/office-v6.webp',
+      '/posters/office-small-v6.webp',
+      '/wallpapers/graphite.jpg',
       '/icon.svg',
       '/opengraph-image',
     ]) {
