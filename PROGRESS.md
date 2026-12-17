@@ -4,6 +4,23 @@ Goal: turn the portfolio into one that gets Hari hired as an **AI / Forward
 Deployed Engineer**. Blender-built AI-systems scene, recruiter-first content,
 Lighthouse 90+.
 
+## Where it stands (read this first)
+
+- **Run it:** `npm ci && npm run build && npx next start -p 3001` → http://localhost:3001
+  (open it in a window ≥ 900 px wide with a mouse/trackpad to get the scroll story).
+- **Home = a scroll-driven 3D story** through a Blender-built AI system; each stop is
+  a chapter about you (Work → Skills → How I build → Open source → Production), then
+  the full case studies, "How I work", open source and contact.
+- **Verified (05:10 IST, local `next start`, Apple M4):**
+  - `npm run typecheck`, `npm run lint`, `npm run build`: clean.
+  - Playwright: **170/170** full suite + the new home/story specs (13/13).
+  - Lighthouse medians (3 runs): home desktop **100/100/100/100** (LCP 0.75 s),
+    home mobile **92/100/100/100**, /work mobile 93/100/100/100.
+  - Frame time at DPR 2, full-screen canvas, uncapped: p95 **4.7–5.3 ms** at every
+    chapter (runtime caps DPR at 1.5 for MacBook Air headroom).
+  - 3D payload: GLB ~340 KiB (~85 KB gzipped) + bake ~140 KiB + poster ~100 KiB.
+- Nothing deployed or pushed. All work is on branch `night-1218` in this folder.
+
 ## Setup report (03:30 IST) — all green
 
 | Check | Result |
@@ -64,10 +81,9 @@ Lighthouse 90+.
      points, per-station FOV.
 
 ## Next
-- Final 4096² bake → re-export → recapture poster (in progress).
-- OG/share image from the new scene; e2e tests updated for the new home.
-- Lighthouse desktop + mobile, axe, responsive pass, real frame-rate harness.
-- Designer + recruiter review, then iterate.
+- v3 bake (raised-floor tiles, pod detail) → re-export → poster → verify.
+- Further polish passes: designer + recruiter review of every chapter at 1440 and ~1000 px.
+- Your call: answers to the questions below (titles, NDA, Apollo figure, CHECKMATE).
 
 ## Decisions
 - **Worked in `~/Downloads/hari-portfolio`** (this session's folder) rather than
@@ -75,14 +91,20 @@ Lighthouse 90+.
   commit equals that working tree, so the night's work moves over as a patch:
   `git -C ~/Downloads/hari-portfolio diff main night-1218 --binary > night.patch`
   then `git -C ~/hari-portfolio apply night.patch`.
-- **Bake recipe:** COMBINED from the camera + unlit runtime instead of a lightmap
-  on PBR materials: exact Blender look, cheapest shader, seamless poster crossfade.
-  Trade-off: highlights are valid only near the hero camera, so parallax is small.
+- **Bake recipe:** COMBINED + unlit runtime (exact Blender look, cheapest shader).
+  It started camera-view (glossy highlights) and moved to view-independent
+  (`ABOVE_SURFACE`) once the camera started flying; sleds get a second bake pass
+  pulled out.
 - **No bloom pass.** Glow = baked light spill + bright emissive shaders + additive
   token halos. Saves a post-processing dependency and 2–4 ms/frame at DPR 2.
 - **meshopt, not Draco**: decoder is ~8 KB vs ~75 KB.
-- **/workspace now redirects to /** (temporary 307). `/os` (the DOM desktop) is
-  untouched and still reachable; it is no longer in the main nav.
+- **The v6 studio room still lives at `/workspace`** (noindex; its 150+ tests now
+  target it) and the DOM desktop at `/os`. Neither is in the main nav any more.
+- **Story only where it can be smooth:** ≥ 900 px, fine pointer, motion allowed.
+  Phones, tablets, reduced-motion and no-WebGL2 get the poster + normal layout
+  (all content is in the sections below the story either way).
+- **No permanent scene tags** (your feedback): part names show on hover, and a click
+  flies to that chapter. The flow caption under the scene was removed.
 - **Content honesty rules** (from a sourced research pass over your repos,
   handover docs, test reports and GitHub):
   - Named Xeno, TalbotIQ and Apollo Tyres because you listed them tonight;

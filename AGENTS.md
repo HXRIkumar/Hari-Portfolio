@@ -93,7 +93,22 @@ with risks flagged.
 
 ## Current status
 
-### Current candidate — purposeful studio v6, 22 October 2026
+### Current candidate — AI scroll story (night-1218), 18 December 2026
+
+The home page (`app/page.tsx` → `src/components/home/HomePage.tsx`) is now a
+recruiter-first page for an **AI & Forward Deployed Engineer**: a pinned,
+scroll-driven 3D story (`ScrollStory.tsx`, `scene/AIScene.tsx`, `scene/story.ts`)
+followed by five case studies (`src/content/case-studies.ts`), "How I work", open
+source (`src/content/open-source.ts`) and contact. The scene is built procedurally
+in Blender: read `scripts/blender/ai-scene/README.md` before touching 3D. Poster
+first (LCP + the whole experience on phones/reduced-motion/no-WebGL2); three.js
+loads on intent and never in first-load JS. The story runs at ≥900px with a fine
+pointer and motion allowed; everything else gets the flow layout. No permanent
+in-scene tags (owner feedback): part names appear on hover only. Content honesty
+rules and open questions for the owner are in `PROGRESS.md`. The v6 studio room
+still lives at `/workspace` (noindex) and the DOM desktop at `/os`.
+
+### Historical candidate — purposeful studio v6, 22 October 2026
 
 Read `docs/STUDIO-V6.md` before extending the public experience. Editable source
 is `assets/studio/hari-studio-v6.blend`; v1–v5 remain preserved. Open oak archive

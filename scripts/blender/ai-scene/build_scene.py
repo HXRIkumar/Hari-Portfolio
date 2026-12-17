@@ -341,6 +341,18 @@ def build():
     bm = bmesh.new()
     add_box(bm, (11.9, 6.0, 0.34), (0.25, 1.05, -0.17), bevel=0.14, segs=4)
     finish(bm, "Plinth", c_static, M["plinth"], "static")
+    # Raised-floor tiles: 600 mm panel seams across the plinth top (data-centre floor).
+    bm = bmesh.new()
+    x0, x1, y0, y1, tile = 0.25 - 5.55, 0.25 + 5.55, 1.05 - 2.6, 1.05 + 2.6, 0.6
+    x = x0 + tile
+    while x < x1 - 0.05:
+        add_box(bm, (0.014, y1 - y0, 0.004), (x, (y0 + y1) / 2, 0.002))
+        x += tile
+    y = y0 + tile
+    while y < y1 - 0.05:
+        add_box(bm, (x1 - x0, 0.014, 0.004), ((x0 + x1) / 2, y, 0.002))
+        y += tile
+    finish(bm, "Floor seams", c_static, M["grille"], "static")
     # inset edge light (thin, continuous)
     bm = bmesh.new()
     add_tube(bm, rounded_rect(11.5, 5.6, 0.4, 0.002), 0.008, sides=6, closed=True,
@@ -491,6 +503,17 @@ def build():
         add_box(bm, (0.48, 0.48, 0.7), (GX - 0.62 + k * 0.62, GY + 0.22, 0.12 + 0.35), bevel=0.05, segs=3)
     add_box(bm, (1.8, 0.16, 0.34), (GX, GY - 0.42, 0.12 + 0.17), bevel=0.04, segs=3)    # gateway front unit
     finish(bm, "Production gateway", c_static, M["body"], "static")
+    # Detail for the close-up: vent slats on each pod, top plates, ports on the gateway unit.
+    bv, bt = bmesh.new(), bmesh.new()
+    for k in range(3):
+        px = GX - 0.62 + k * 0.62
+        for v in range(7):
+            add_box(bv, (0.3, 0.012, 0.018), (px + 0.03, GY + 0.22 - 0.243, 0.26 + v * 0.06))
+        add_box(bt, (0.36, 0.36, 0.012), (px, GY + 0.22, 0.12 + 0.7 + 0.004), bevel=0.004)
+    for q in range(8):
+        add_box(bv, (0.07, 0.012, 0.05), (GX - 0.75 + q * 0.09, GY - 0.502, 0.36))
+    finish(bv, "Production vents", c_static, M["grille"], "static")
+    finish(bt, "Production plates", c_static, M["plate"], "static")
     glow = bmesh.new()
     for k in range(3):
         add_box(glow, (0.012, 0.012, 0.42), (GX - 0.62 + k * 0.62, GY + 0.22 - 0.243, 0.47),

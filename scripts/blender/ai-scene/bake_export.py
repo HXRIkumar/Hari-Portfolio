@@ -168,8 +168,10 @@ if sleds:
     slide = sled_info["slide"]
     for o in sleds:
         o.location.y -= slide
+    scene.cycles.samples = max(48, SAMPLES // 2)  # small objects: half the samples is plenty
     with selection(sleds):
         bpy.ops.object.bake(type="COMBINED", margin=16, use_clear=False)
+    scene.cycles.samples = SAMPLES
     for o in sleds:
         o.location.y += slide
 print(f"BAKE done in {time.time() - t0:.0f}s", flush=True)
