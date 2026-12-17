@@ -12,27 +12,94 @@ Lighthouse 90+.
 | Docs | Read `AGENTS.md` (here) plus `CLAUDE.md`, `HANDOFF.md`, `NIGHT_PROGRESS.md` (only present in `~/hari-portfolio`). |
 | Blender | **Blender 5.1.2** already installed at `/Applications/Blender.app` (not on PATH, no brew install needed). |
 | Headless | `Blender -b --factory-startup -P script.py` exported a **Draco-compressed GLB** in 1.4 s. |
-| Blender MCP | **Connected and working.** The Blender Lab MCP extension was installed but no Blender was running. Launched Blender with `--online-mode` + a startup script that runs `blmcp.server_start` (port 9876). Verified: read scene, created an emissive sphere via `execute_blender_code`, took a viewport screenshot. |
+| Blender MCP | **Connected and working.** Launched Blender with `--online-mode` + a startup script that runs `blmcp.server_start` (port 9876). The whole scene is built live through the MCP. |
 | MCP CLI mode | `execute_blender_code_for_cli` fails: it looks for `blender` on PATH. Not needed (GUI bridge works). |
-| Build | `npm ci` + `npm run build` pass: 23 static pages, 104 kB shared JS. |
-| Run | `next start -p 3001` serves `/`, `/os`, `/work`, `/contact`, `/work/retailiq` with HTTP 200. |
+| Build | `npm ci` + `npm run build` pass. |
 
 ## Done
-- Setup + verification (above).
+
+1. **Blender scene, fully procedural** — `scripts/blender/ai-scene/build_scene.py`
+   builds the "inference floor": GPU racks (compute) → transformer stack with
+   causal-attention cells (model) fed by a retrieval store (RAG) with agent tools
+   orbiting it → a mint **eval gate** on the output stream → production gateway
+   serving traffic, plus a prompt console where requests enter. Idempotent; ran
+   live in Blender via the MCP; source saved as `assets/ai-scene/ai-scene.blend`.
+2. **Bake + export** — `bake_export.py`: one joined static mesh, down-facing faces
+   culled, smart-UV + concave island packing, Cycles **COMBINED bake from the hero
+   camera** (keeps glossy highlights), AgX baked in. Animated parts export as
+   separate meshes carrying a `Tag` colour attribute that drives the shaders.
+3. **Web assets** — `optimize.mjs`: meshopt GLB + WebP bake. **~477 KiB on disk,
+   ~290 KB over the wire** (GLB 83 KB gzipped). Budget was 3 MB.
+4. **Runtime** — `src/components/home/scene/*`: unlit bake (`<Canvas flat>`) +
+   tiny shaders (GPU shimmer, causal attention + rising activation wave, stream
+   pulses, fresnel glass, orbiting tools, 14 tokens walking prompt → model →
+   evals → production). Pauses off-screen / hidden tab, ±2.6° parallax,
+   PerformanceMonitor DPR ladder → poster.
+5. **Poster first** — `HeroStage`: the poster (captured from the runtime itself,
+   `capture-poster.mjs`) is the LCP image and the full experience on phones,
+   reduced-motion, Save-Data, low-memory and no-WebGL2. Desktop upgrades on
+   first intent (pointer/key/wheel) or after 4.5 s idle; three.js is never in
+   first-load JS.
+6. **New homepage** — hero line exactly as requested, proof strip, five case
+   studies (Problem → What I built → Result → Stack), "How I work", open source,
+   contact. Navy design tokens site-wide.
 
 ## Next
-- Research: premium "AI systems" 3D on the web, Blender → glTF optimisation.
-- Blender script pipeline (`scripts/blender/`) that builds the AI scene from code.
-- Replace the room with the AI scene; posters + mobile fallback.
-- Content rewrite: hero, 5 case studies, open source, contact.
-- Lighthouse / a11y / SEO pass, then designer + recruiter review loop.
+- Final 4096² bake → re-export → recapture poster (in progress).
+- OG/share image from the new scene; e2e tests updated for the new home.
+- Lighthouse desktop + mobile, axe, responsive pass, real frame-rate harness.
+- Designer + recruiter review, then iterate.
 
 ## Decisions
 - **Worked in `~/Downloads/hari-portfolio`** (this session's folder) rather than
   `~/hari-portfolio`, which has 112 uncommitted changes on `main`. The baseline
-  commit equals that working tree, so the night's work can be moved over as a patch:
+  commit equals that working tree, so the night's work moves over as a patch:
   `git -C ~/Downloads/hari-portfolio diff main night-1218 --binary > night.patch`
   then `git -C ~/hari-portfolio apply night.patch`.
+- **Bake recipe:** COMBINED from the camera + unlit runtime instead of a lightmap
+  on PBR materials: exact Blender look, cheapest shader, seamless poster crossfade.
+  Trade-off: highlights are valid only near the hero camera, so parallax is small.
+- **No bloom pass.** Glow = baked light spill + bright emissive shaders + additive
+  token halos. Saves a post-processing dependency and 2–4 ms/frame at DPR 2.
+- **meshopt, not Draco**: decoder is ~8 KB vs ~75 KB.
+- **/workspace now redirects to /** (temporary 307). `/os` (the DOM desktop) is
+  untouched and still reachable; it is no longer in the main nav.
+- **Content honesty rules** (from a sourced research pass over your repos,
+  handover docs, test reports and GitHub):
+  - Named Xeno, TalbotIQ and Apollo Tyres because you listed them tonight;
+    **no** client names, account/row counts, internal codes or NDA identifiers.
+  - Xeno case study shows the documented work (integrations, production
+    debugging, rollback-safe DB changes). **No LLM work is documented at Xeno, so
+    none is claimed.**
+  - TalbotIQ: architecture-level only, no links (NDA).
+  - Apollo time saving shown as "team estimate, not a controlled study".
+  - CHECKMATE labelled "R&D · simulated results only".
+  - Promptfoo #12391 shown as **open, in review**; Instructor #3011 as **fix shipped
+    in v1.18 via maintainers' #3056** (it was closed, not merged). The Streamlit
+    typo PR is left out.
+  - Loop shown as a June 2026 solo build, **not** as a take-home; its live demo is
+    not linked (it was broken in Sept and has not been re-verified).
 
 ## Questions for Hari
-- (none yet)
+1. **Xeno title**: the offer letter says "FDE - Intern" / "Forward *Development*
+   Engineer"; resumes say "Forward Deployed Engineer Intern" or "Software
+   Engineering Intern". I used **Forward Deployed Engineer Intern**. OK?
+2. **Hero claim**: "I ship LLM features to production" is backed by Axiom (deployed
+   on Cloud Run) and Loop, not by Xeno work. Any LLM work at Xeno you can mention?
+3. **TalbotIQ NDA**: may TalbotIQ / Axiom be named publicly? Note
+   `Hari-builds-ideas/pms-talbotiq` and `talbotiq-web` are **public on GitHub** —
+   is that allowed under the NDA?
+4. **Apollo**: was "11–15 h → 15 min" measured or endorsed by Apollo? What was your
+   personal share of the three-person team? (Copy says "What I built".)
+5. **CHECKMATE**: your own notes say "don't publish yet". You asked for it tonight,
+   so it is in, clearly labelled as simulated. Keep it?
+6. **Loop**: "Loop" or "Loopwise"? Should the live demo be linked once re-verified?
+7. **CGPA** 9.07 vs 9.01 (not shown on the site; for the résumé).
+8. The Obsidian vault path in `~/.claude/CLAUDE.md` doesn't exist; the active vault is
+   `~/Track_of_everything_personal/Personal`.
+
+## Content sources
+Case-study facts come from: `~/pms-talbotiq/docs/{HANDOVER,FINAL_TEST_RESULT,AGENT_ARCHITECTURE}.md`,
+`~/Apollo-tyres/README.md` + the Apollo vault handoff, `~/Developer/xeno-loop/README.md`,
+`~/Downloads/CHECKMATE Workspace/CHECKMATE/{README,docs/RESULTS}.md`, your résumé PDFs
+(qualitative bullets only), and `gh pr view` for the open-source PRs.
