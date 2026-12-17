@@ -150,7 +150,8 @@
     padding-top: 4rem;
     pointer-events: none;
   }
-  .story__copy {
+  .story__copy > * {
+    /* only the text and buttons take the pointer; the rest of the row is the scene */
     pointer-events: auto;
   }
   .story__copy > * {
@@ -386,6 +387,44 @@
 }
 .story__rail li[data-current] button {
   color: var(--color-fg);
+}
+.scene-tip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid oklch(0.62 0.09 255 / 0.3);
+  border-radius: var(--radius-md);
+  background: oklch(0.14 0.03 262 / 0.82);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s var(--ease-standard);
+}
+.scene-tip[data-show='true'] {
+  opacity: 1;
+}
+.scene-tip strong {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-fg);
+}
+.scene-tip span {
+  font-size: 0.8rem;
+  color: var(--color-fg-muted);
+}
+.scene-tip em {
+  margin-top: 0.2rem;
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
 }
 .story__skip:hover {
   color: var(--color-fg);

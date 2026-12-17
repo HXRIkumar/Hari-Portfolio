@@ -27,7 +27,20 @@ export interface AISceneProps {
   story?: RefObject<StoryState>
   onReady?: () => void
   onDegrade?: () => void
+  /** Hero only: the system part under the pointer (or null), in client px. */
+  onHover?: (hit: { id: string; x: number; y: number } | null) => void
+  /** Hero only: a part was clicked. */
+  onPick?: (id: string) => void
 }
+
+/** Hover regions (three.js coords) for the hero: the parts of the system. */
+const REGIONS: [string, THREE.Box3][] = [
+  ['rack', new THREE.Box3(new THREE.Vector3(-5.7, 0, -2.6), new THREE.Vector3(-3.1, 2.95, -0.3))],
+  ['retrieval', new THREE.Box3(new THREE.Vector3(-2.2, 0, -3.4), new THREE.Vector3(-0.9, 2.75, -2.1))],
+  ['model', new THREE.Box3(new THREE.Vector3(-0.35, 0.3, -1.85), new THREE.Vector3(1.85, 3.15, 0.35))],
+  ['gate', new THREE.Box3(new THREE.Vector3(2.7, 2.45, -1.0), new THREE.Vector3(3.65, 3.4, -0.2))],
+  ['production', new THREE.Box3(new THREE.Vector3(3.0, 0, -1.4), new THREE.Vector3(5.4, 1.25, 0.3))],
+]
 
 const TOKEN_COUNT = 14
 const TOKEN_SPEED = 1.05 // metres per second along the request path
@@ -57,9 +70,9 @@ function rng(seed: number) {
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296)
 }
 
-interface Packet { curve: THREE.CatmullRomCurve3; length: number; phase: number; speed: number; scale: THREE.Vector3; spin: number }
+interface Packet { kind: string; curve: THREE.CatmullRomCurve3; length: number; u: number; speed: number; scale: THREE.Vector3; spin: number }
 
-function Scene({ active, still, story, onReady }: Omit<AISceneProps, 'onDegrade'>) {
+function Scene({ active, still, story, onReady, onHover, onPick }: Omit<AISceneProps, 'onDegrade'>) {
   const gltf = useGLTF(MODEL_URL)
   const bake = useLoader(THREE.TextureLoader, BAKE_URL)
   const { camera, gl, invalidate, size } = useThree()
@@ -185,7 +198,7 @@ function Scene({ active, still, story, onReady }: Omit<AISceneProps, 'onDegrade'
         const c = toCurve(path.points)
         const length = c.getLength()
         for (let i = 0; i < count; i++) {
-          packets.push({ curve: c, length, phase: i / count + random() * 0.05, speed, scale: new THREE.Vector3(...scale), spin })
+          packets.push({ kind: key, curve: c, length, u: (i / count + random() * 0.05) % 1, speed, scale: new THREE.Vector3(...scale), spin })
           colors.push(color)
         }
       }
@@ -241,15 +254,51 @@ function Scene({ active, still, story, onReady }: Omit<AISceneProps, 'onDegrade'
     built.unlit.dispose()
   }, [built])
 
+  const hovered = useRef<string | null>(null)
   useEffect(() => {
     if (still !== undefined) return
+    const raycaster = new THREE.Raycaster()
+    const ndc = new THREE.Vector2()
+    const hit = new THREE.Vector3()
+    const canvas = gl.domElement
     const move = (event: PointerEvent) => {
       pointer.current.x = (event.clientX / window.innerWidth) * 2 - 1
       pointer.current.y = (event.clientY / window.innerHeight) * 2 - 1
+      // Hover reveals the part's name — only on the hero shot, never as permanent tags.
+      const st = story?.current
+      const onHero = !st?.story || st.progress < 0.03
+      let id: string | null = null
+      const rect = canvas.getBoundingClientRect()
+      const inside = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom
+      const overCopy = event.target instanceof Element && !!event.target.closest('a, button, .story__copy > *, .beat')
+      if (onHero && inside && !overCopy) {
+        ndc.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
+        raycaster.setFromCamera(ndc, camera)
+        let best = Infinity
+        for (const [name, box] of REGIONS) {
+          if (raycaster.ray.intersectBox(box, hit)) {
+            const d = hit.distanceToSquared(raycaster.ray.origin)
+            if (d < best) { best = d; id = name }
+          }
+        }
+      }
+      hovered.current = id
+      document.documentElement.style.cursor = id ? 'pointer' : ''
+      onHover?.(id ? { id, x: event.clientX, y: event.clientY } : null)
+    }
+    const click = (event: MouseEvent) => {
+      if (!hovered.current) return
+      if (event.target instanceof Element && event.target.closest('a, button, input, textarea')) return
+      onPick?.(hovered.current)
     }
     window.addEventListener('pointermove', move, { passive: true })
-    return () => window.removeEventListener('pointermove', move)
-  }, [still])
+    window.addEventListener('click', click)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('click', click)
+      document.documentElement.style.cursor = ''
+    }
+  }, [still, gl, camera, story, onHover, onPick])
 
   const rig = useMemo(() => ({
     pos: new THREE.Vector3(...CAMERA.position),
@@ -390,11 +439,15 @@ function Scene({ active, still, story, onReady }: Omit<AISceneProps, 'onDegrade'
     }
 
     // ---- Packets: compute (blue), retrieved chunks (white), production traffic (mint) ----
+    // While a project sled is out, the GPU pushes more data down the cables.
+    const working = Math.max(...rig.sleds)
     built.packets.forEach((packet, i) => {
-      const pu = (packet.phase + (t * packet.speed) / packet.length) % 1
+      const boost = packet.kind === 'compute' ? 1 + 2.4 * working : 1
+      packet.u = (packet.u + (dt * packet.speed * boost) / packet.length) % 1
+      const pu = still === undefined ? packet.u : (packet.u + (t * packet.speed) / packet.length) % 1
       packet.curve.getPointAt(pu, rig.v)
       const fade = Math.min(1, pu * 12, (1 - pu) * 12)
-      rig.s.copy(packet.scale).multiplyScalar(fade)
+      rig.s.copy(packet.scale).multiplyScalar(fade * (packet.kind === 'compute' ? 1 + 0.5 * working : 1))
       rig.q.setFromEuler(rig.e.set(0, packet.spin * (t * 1.5 + i), 0))
       rig.m.compose(rig.v, rig.q, rig.s)
       built.packetMesh.setMatrixAt(i, rig.m)
@@ -426,7 +479,7 @@ function Scene({ active, still, story, onReady }: Omit<AISceneProps, 'onDegrade'
   </>
 }
 
-export default function AIScene({ active, still, story, onReady, onDegrade }: AISceneProps) {
+export default function AIScene({ active, still, story, onReady, onDegrade, onHover, onPick }: AISceneProps) {
   const [dpr, setDpr] = useState(() =>
     typeof window === 'undefined' ? 1 : Math.min(window.devicePixelRatio || 1, still !== undefined ? 2 : 1.5))
   const declines = useRef(0)
@@ -450,7 +503,7 @@ export default function AIScene({ active, still, story, onReady, onDegrade }: AI
         else onDegrade?.()
       }}
     />}
-    <Scene active={active} still={still} story={story} onReady={onReady} />
+    <Scene active={active} still={still} story={story} onReady={onReady} onHover={onHover} onPick={onPick} />
   </Canvas>
 }
 

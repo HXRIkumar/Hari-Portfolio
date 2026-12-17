@@ -155,6 +155,22 @@ test.describe('home: 3D is an enhancement', () => {
     expect(errors.console).toEqual([])
   })
 
+  test('hovering a part of the system names it; clicking flies into its chapter', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' })
+    await page.mouse.move(700, 400)
+    await expect(page.locator('.hero-stage')).toHaveAttribute('data-state', 'live', { timeout: 30_000 })
+    await page.waitForTimeout(1500)
+    const tip = page.locator('.scene-tip')
+    await expect(tip).toHaveAttribute('data-show', 'false')
+    // The GPU rack sits on the left of the hero frame at 1440x900.
+    await page.mouse.move(760, 470, { steps: 4 })
+    await expect(tip).toHaveAttribute('data-show', 'true')
+    await expect(tip.locator('strong')).toHaveText('The rack')
+    await page.mouse.click(760, 470)
+    await expect.poll(() => page.locator('[data-beat="card-0"]').evaluate((el) => Number(getComputedStyle(el).opacity)),
+      { timeout: 15_000 }).toBeGreaterThan(0.8)
+  })
+
   test('a failed model download leaves the poster in place', async ({ page }) => {
     await page.route('**/models/ai/**', (route) => route.abort())
     await page.goto('/')

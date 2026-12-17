@@ -17,6 +17,15 @@ const STORY_QUERY = '(min-width: 900px) and (pointer: fine) and (prefers-reduced
 const POSTER_ALT =
   'A dark 3D diorama of an AI system: GPU server racks feed a transformer model stack, helped by a retrieval store and agent tools; its output passes an evaluation gate before reaching production servers.'
 
+/** Hover copy for the parts of the system, and the chapter each one flies to. */
+const PARTS: Record<string, { title: string; line: string; at: number }> = {
+  rack: { title: 'The rack', line: 'Five projects inside', at: 0.2 },
+  retrieval: { title: 'Retrieval', line: 'The skills I bring', at: 0.56 },
+  model: { title: 'The model', line: 'How I build', at: 0.74 },
+  gate: { title: 'Eval gate', line: 'Open source', at: 0.855 },
+  production: { title: 'Production', line: 'Where I work now', at: 0.935 },
+}
+
 export interface StoryCard {
   id: string
   org: string
@@ -38,6 +47,7 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
   const hero = useRef<HTMLDivElement>(null)
   const beats = useRef<HTMLDivElement>(null)
   const rail = useRef<HTMLOListElement>(null)
+  const tip = useRef<HTMLDivElement>(null)
   const story = useRef(createStoryState())
   const liveRef = useRef(false)
 
@@ -158,6 +168,27 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
     window.scrollTo({ top: top + progress * (node.offsetHeight - window.innerHeight), behavior: 'smooth' })
   }, [])
 
+  const onHover = useCallback((hit: { id: string; x: number; y: number } | null) => {
+    const el = tip.current
+    if (!el) return
+    const part = hit ? PARTS[hit.id] : undefined
+    if (!hit || !part) {
+      el.dataset.show = 'false'
+      return
+    }
+    if (el.dataset.part !== hit.id) {
+      el.dataset.part = hit.id
+      el.querySelector('strong')!.textContent = part.title
+      el.querySelector('span')!.textContent = part.line
+    }
+    el.dataset.show = 'true'
+    el.style.transform = `translate3d(${hit.x + 16}px, ${hit.y + 18}px, 0)`
+  }, [])
+  const onPick = useCallback((id: string) => {
+    const part = PARTS[id]
+    if (part) jump(part.at)
+  }, [jump])
+
   const onReady = useCallback(() => {
     setReady(true)
     window.setTimeout(() => setSettled(true), 900)
@@ -188,7 +219,8 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
           {live && (
             <div className="hero-stage__canvas" style={{ opacity: ready ? 1 : 0 }}>
               <ErrorBoundary fallback={null} onError={onFail}>
-                <AIScene active={inView && pageVisible} story={story} onReady={onReady} onDegrade={onFail} />
+                <AIScene active={inView && pageVisible} story={story} onReady={onReady} onDegrade={onFail}
+                  onHover={onHover} onPick={onPick} />
               </ErrorBoundary>
             </div>
           )}
@@ -245,6 +277,13 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
             ))}
           </ol>
         </nav>
+
+        {/* Hover hint (pointer only; keyboard users have the chapter rail and the sections). */}
+        <div ref={tip} className="scene-tip" data-show="false" aria-hidden>
+          <strong />
+          <span />
+          <em>Click to fly in</em>
+        </div>
 
         <a href="#work" className="story__skip">
           Skip to the work <ArrowDown size={14} aria-hidden />
