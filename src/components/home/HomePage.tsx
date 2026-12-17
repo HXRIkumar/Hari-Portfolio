@@ -137,12 +137,14 @@ export function HomePage() {
             <a href={`mailto:${email}`} className="btn btn--ghost">
               <Mail size={16} aria-hidden /> Email me
             </a>
-            <a href={github} className="icon-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">
-              <Github size={18} aria-hidden />
-            </a>
-            <a href={linkedin} className="icon-link" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">
-              <Linkedin size={18} aria-hidden />
-            </a>
+            <span className="hero__icons">
+              <a href={github} className="icon-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">
+                <Github size={18} aria-hidden />
+              </a>
+              <a href={linkedin} className="icon-link" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">
+                <Linkedin size={18} aria-hidden />
+              </a>
+            </span>
           </div>
         </div>
       </ScrollStory>
@@ -163,10 +165,9 @@ export function HomePage() {
         <div className="page-container">
           <header className="section__head">
             <p className="label-mono">Selected work</p>
-            <h2 id="work-title" className="section__title">Five systems, from first problem to measured result.</h2>
+            <h2 id="work-title" className="section__title">Five projects, problem to result.</h2>
             <p className="section__lede">
-              Each one reads Problem → What I built → Result. Numbers are measured unless they say otherwise;
-              confidential details stay out.
+              Problem → what I built → result. Measured unless marked; confidential details stay out.
             </p>
           </header>
           {caseStudies.map((study, index) => <CaseStudyArticle key={study.id} study={study} index={index} />)}
