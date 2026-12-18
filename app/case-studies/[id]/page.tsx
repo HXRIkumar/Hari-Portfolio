@@ -16,6 +16,9 @@ interface Params {
 /** Loop has its own, richer project page; the others live here. */
 const studies = caseStudies.filter((study) => !study.links?.some((link) => link.href.startsWith('/')))
 
+// Unknown ids get a real 404 status; with streaming, notFound() alone sends 200.
+export const dynamicParams = false
+
 export function generateStaticParams() {
   return studies.map((study) => ({ id: study.id }))
 }

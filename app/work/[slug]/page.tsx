@@ -12,6 +12,9 @@ interface Params {
   params: Promise<{ slug: string }>
 }
 
+// Unknown slugs get a real 404 status; with streaming, notFound() alone sends 200.
+export const dynamicParams = false
+
 export function generateStaticParams() {
   return projectSlugs.map((slug) => ({ slug }))
 }

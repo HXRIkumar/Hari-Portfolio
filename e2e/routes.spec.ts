@@ -30,6 +30,11 @@ test.describe('routes', () => {
     await expect(page.getByRole('link', { name: 'Back home' })).toBeVisible()
   })
 
+  test('unknown project and case-study slugs return a real 404', async ({ request }) => {
+    expect((await request.get('/work/no-such-project')).status()).toBe(404)
+    expect((await request.get('/case-studies/no-such-study')).status()).toBe(404)
+  })
+
   test('crawlability endpoints serve', async ({ request }) => {
     const robots = await request.get('/robots.txt')
     expect(robots.status()).toBe(200)
