@@ -3,7 +3,7 @@
  * scripts/blender/ai-scene/build_scene.py (Blender Z-up -> three Y-up: x, z, -y);
  * the baked highlights are only correct near this viewpoint, so parallax stays small.
  */
-export const SCENE_VERSION = 'v3'
+export const SCENE_VERSION = 'v4'
 export const MODEL_URL = `/models/ai/ai-scene-${SCENE_VERSION}.glb`
 export const BAKE_URL = `/models/ai/ai-scene-bake-${SCENE_VERSION}.webp`
 /** The project sleds' own, denser bake (they are seen in close-up). */

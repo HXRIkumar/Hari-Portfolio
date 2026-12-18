@@ -12,7 +12,7 @@ export const profile: Profile = {
     'AI & Agent Systems Builder',
     'Backend & Integration Engineer',
   ],
-  tagline: 'I ship LLM features to production.',
+  tagline: 'I ship LLM features and customer integrations to production.',
   location: 'India',
   social: {
     github: 'https://github.com/HXRIkumar',

@@ -37,7 +37,7 @@ test.describe('v6: purposeful desktop', () => {
       start.getByText('AI & Forward Deployed Engineer', { exact: true }),
     ).toBeVisible()
     await expect(
-      start.getByText(/I ship LLM features to production/),
+      start.getByText(/I ship LLM features and customer integrations to production/),
     ).toBeVisible()
     await expect(
       start

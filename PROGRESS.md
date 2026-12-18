@@ -80,6 +80,37 @@ Lighthouse 90+.
      mint production requests, embedding cloud lit by a moving query, world-sized
      points, per-station FOV.
 
+8. **Round 3 (morning, with Hari):** direction agreed: keep and upgrade the AI-system
+   story (not six new worlds), aimed at startup founders. Done:
+   - Real 3D story on phones (portrait framing, bottom captions); low-memory /
+     Save-Data / reduced-motion keep the poster (+ chapter stills for reduced motion).
+   - Story cards now read Problem → Built → Result → **Learned**; full case studies
+     gain "What I learned".
+   - Facts: Xeno internship in the past tense, "Open to full-time roles" badge,
+     contact asks for full-time (internships considered), "Path so far" with Tata
+     Electronics (Hosur) first.
+   - Blender: project sleds get their own 2048² bake (sharper close-ups) and are baked
+     in two staggered passes so no sled shadows its neighbour (also cut bake time).
+
+9. **Round 4 — your career context (Dec 2026):** positioning is now "AI & Forward
+   Deployed Engineer — I ship LLM features *and customer integrations* to production".
+   - Xeno, TalbotIQ, Apollo, Tata rewritten from your context (dates, bullets, stacks).
+   - Stacks you'd missed, added **only where your repos/docs show them**: Xeno
+     RabbitMQ, S3, CloudFront; TalbotIQ Vertex AI (Gemini), Cloud Run/Cloud SQL,
+     pytest, GitHub Actions, SSO/MFA; Loop Prisma, PostgreSQL, OpenTelemetry, Langfuse,
+     MCP, Promptfoo, Docker, GitHub Actions; CHECKMATE PyTorch / Hugging Face DINOv2.
+   - Loop now uses last night's real numbers: 114/114 live eval runs (38 cases × 3),
+     0/864 ungrounded numbers, p95 9.4 s, ~$0.002/request, evals gate CI at 90%.
+   - New sections: "More AI work" (AURA, Smart Resume Analyser, TalkSense, with repo
+     links) and a grouped Skills map (AI · forward deployed · backend · data/infra ·
+     analytics).
+   - Open source re-checked on GitHub: Promptfoo #12391 **open**, Instructor #3011
+     **closed, fix shipped via #3056**. Neither is shown as merged.
+   - Not added: technologies you haven't used yet. If you want any market-demand tool
+     on the site (e.g. pgvector/RAG, Kafka, Airflow), build it into Loop first (a day
+     or two each), then it goes in honestly and you can defend it in interviews.
+   - "TalbotIQ · part-time [verify]" left out of the copy until you confirm.
+
 ## Next
 - Done since: v3 bake (raised-floor tiles, pod detail), hover-to-name + click-to-fly,
   WebKit 13/13, phone chapter carousel (stills captured from the live scene).
@@ -124,6 +155,9 @@ Lighthouse 90+.
     not linked (it was broken in Sept and has not been re-verified).
 
 ## Questions for Hari
+0. **Review the five "Learned" lines** in `src/content/case-studies.ts` (`story.learned`).
+   They are written from decisions documented in your repos, but they speak in your
+   voice, so please confirm or rewrite them.
 1. **Xeno title**: the offer letter says "FDE - Intern" / "Forward *Development*
    Engineer"; resumes say "Forward Deployed Engineer Intern" or "Software
    Engineering Intern". I used **Forward Deployed Engineer Intern**. OK?

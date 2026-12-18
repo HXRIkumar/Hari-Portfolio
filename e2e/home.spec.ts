@@ -15,7 +15,7 @@ test.describe('home: content', () => {
     await page.goto('/')
     const h1 = page.getByRole('heading', { level: 1 })
     await expect(h1).toHaveCount(1)
-    await expect(h1).toHaveText(/AI & Forward Deployed Engineer\s*—\s*I ship LLM features to production\./)
+    await expect(h1).toHaveText(/AI & Forward Deployed Engineer\s*—\s*I ship LLM features and customer integrations to production\./)
     await expect(page.getByRole('img', { name: /3D diorama of an AI system/ })).toBeVisible()
     await expect(page.getByRole('link', { name: 'See the work' })).toHaveAttribute('href', '#work')
     expect(errors.page).toEqual([])
@@ -39,7 +39,7 @@ test.describe('home: content', () => {
     }
     // Simulated or estimated results must say so on the page.
     await expect(work.getByText('R&D · simulated results only')).toBeVisible()
-    await expect(work.getByText(/an estimate, not a controlled study/)).toBeVisible()
+    await expect(work.getByText(/estimate, not a controlled study/)).toBeVisible()
   })
 
   test('open-source contributions link to the real PRs with their true state', async ({ page }) => {
@@ -81,7 +81,8 @@ test.describe('home: 3D is an enhancement', () => {
     await page.mouse.move(760, 420)
     await expect(page.locator('.hero-stage')).toHaveAttribute('data-state', 'live', { timeout: 30_000 })
     await expect(page.locator('.hero-stage canvas')).toHaveCount(1)
-    expect(requested.filter((url) => MODEL.test(url)).length).toBe(2)
+    // model + room bake + sled bake
+    expect(requested.filter((url) => MODEL.test(url)).length).toBe(3)
     expect(errors.page).toEqual([])
     expect(errors.console).toEqual([])
   })

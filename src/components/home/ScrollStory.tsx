@@ -32,7 +32,7 @@ const STILLS = [
   { id: 'skills', kicker: '02 · Skills', title: 'What I bring to the context.', text: 'LLM apps and agents, evals, Python and TypeScript, Postgres, Cloud Run.' },
   { id: 'build', kicker: '03 · How I build', title: 'Grounded. Gated. Measured.', text: 'Agents cite real data. Risky steps wait for a human. Nothing ships without evals.' },
   { id: 'oss', kicker: '04 · Open source', title: 'Checked before it ships.', text: 'Upstream fixes in Promptfoo and Instructor.' },
-  { id: 'production', kicker: '05 · Production', title: 'Shipped at Xeno.', text: 'As a Forward Deployed Engineer intern: live retail integrations, changed safely.' },
+  { id: 'production', kicker: '05 · Production', title: 'Shipped at Xeno.', text: 'Loyalty sites, data pipelines and AI agents for national retail brands, every change with a rollback.' },
 ]
 
 export interface StoryCard {
@@ -289,7 +289,7 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
           <div className="beat beat--left" data-beat="prod">
             <p className="beat__kicker">05 · Production</p>
             <p className="beat__title">Shipped at Xeno.</p>
-            <p className="beat__text">As a Forward Deployed Engineer intern: live retail integrations, changed safely.</p>
+            <p className="beat__text">Loyalty sites, data pipelines and AI agents for national retail brands, every change with a rollback.</p>
           </div>
         </div>
 

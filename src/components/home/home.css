@@ -218,6 +218,10 @@
   .story__copy > * {
     max-width: 28rem;
   }
+  .story__copy .hero__claim {
+    font-size: clamp(2.3rem, 3.35vw, 3.15rem);
+    line-height: 1.04;
+  }
   @media (max-width: 1180px) {
     .story__copy > * {
       max-width: 23rem;
@@ -871,6 +875,76 @@
 .status[data-tone='amber'] .status__dot {
   background: var(--color-warning);
   color: var(--color-warning);
+}
+
+/* ── More AI work ─────────────────────────────────────────────────── */
+.more {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+}
+.more__card {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  padding: 1.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+}
+.more__card > p {
+  line-height: 1.65;
+  color: var(--color-fg-muted);
+  font-size: 0.95rem;
+}
+.more__kind {
+  font-family: var(--font-mono);
+  font-size: 0.7rem !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-fg-subtle) !important;
+}
+.more__title {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.more__title a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--color-fg);
+  text-underline-offset: 4px;
+}
+.more__title a:hover {
+  text-decoration: underline;
+}
+@media (min-width: 900px) {
+  .more {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ── Skills ─────────────────────────────────────────────────────────── */
+.skills {
+  display: grid;
+  gap: 1.5rem;
+}
+.skills__group {
+  display: grid;
+  gap: 0.75rem;
+}
+.skills__group dt {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+@media (min-width: 900px) {
+  .skills__group {
+    grid-template-columns: 12rem 1fr;
+    align-items: baseline;
+  }
 }
 
 /* ── Principles ───────────────────────────────────────────────────── */

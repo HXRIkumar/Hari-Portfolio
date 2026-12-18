@@ -4,23 +4,24 @@ import { Github, Linkedin } from '@/components/ui/icons/BrandIcons'
 import { profile } from '@/content/profile'
 import { caseStudies, type CaseStudy } from '@/content/case-studies'
 import { contributions } from '@/content/open-source'
+import { sideProjects, skillGroups } from '@/content/more-work'
 import { ScrollStory, type StoryCard } from './ScrollStory'
 import './home.css'
 
 const proof = [
-  { value: '39/39', label: 'replay-eval cases stayed grounded and in scope', source: 'Axiom · TalbotIQ' },
-  { value: '1,804', label: 'backend tests on an AI platform I built and deployed solo', source: 'Axiom · TalbotIQ' },
-  { value: '2,360', label: 'automated tests behind a CAD automation tool', source: 'ATTP · Apollo Tyres' },
-  { value: '2', label: 'upstream fixes to widely used LLM eval and structured-output libraries', source: 'Promptfoo · Instructor' },
+  { value: '~177', label: 'production PRs across 12 repositories in six months', source: 'Xeno · FDE intern' },
+  { value: '114/114', label: 'live eval runs passed, with 0 of 864 numbers ungrounded', source: 'Loop · AI agent' },
+  { value: '39/39', label: 'replay-eval cases stayed grounded, behind 1,804 backend tests', source: 'Axiom · TalbotIQ' },
+  { value: '11–15 h → 15 min', label: 'per tread-pattern concept with a CAD automation tool (estimated)', source: 'ATTP · Apollo Tyres' },
 ]
 
-// Sourced from Hari's résumés and offer letters (roles and dates only).
+// From Hari's career context (Dec 2026).
 const path = [
   { when: 'Dec 2025 – Jan 2026', org: 'Tata Electronics, Hosur', role: 'Data Analyst Intern' },
-  { when: 'May – Sep 2026', org: 'TalbotIQ', role: 'Sole developer & PM, Axiom' },
-  { when: 'Jun – Oct 2026', org: 'Apollo Tyres × SRM', role: 'CAD automation, industry project' },
-  { when: '2026', org: 'Xeno', role: 'Forward Deployed Engineer Intern' },
-  { when: '2023 – 2027', org: 'SRM Institute of Science and Technology', role: 'B.Tech, Computer Science' },
+  { when: 'Apr – Oct 2026', org: 'Apollo Tyres', role: 'R&D industry project (software)' },
+  { when: 'May – Nov 2026', org: 'TalbotIQ', role: 'Software Engineering Intern (AI / Full-Stack)' },
+  { when: 'Jul – Dec 2026', org: 'Xeno', role: 'Forward Deployed Engineer Intern' },
+  { when: '2023 – 2027', org: 'SRM Institute of Science and Technology', role: 'B.Tech CSE · CGPA 9.08' },
 ]
 
 const principles = [
@@ -40,9 +41,9 @@ const principles = [
     proof: 'Axiom evals · CHECKMATE',
   },
   {
-    title: 'Make it reversible',
-    body: 'Every production change ships with a verification step and a rollback that is ready to run, because customers find the bugs dashboards miss.',
-    proof: 'Xeno',
+    title: 'Own it in production',
+    body: 'Every production change ships with a backup and a rollback that is ready to run. When something breaks, I find the root cause in the data, not the dashboard.',
+    proof: 'Xeno · on-call & RCAs',
   },
 ]
 
@@ -121,9 +122,10 @@ function CaseStudyArticle({ study, index }: { study: CaseStudy; index: number })
   )
 }
 
-// Every chip is backed by a case study below.
-const skills = ['LLM apps & agents', 'Tool use + human approval', 'Evals', 'Python', 'TypeScript', 'Django',
-  'Next.js', 'Node.js', 'Java', 'Postgres · MySQL', 'Redis · queues', 'Docker · Cloud Run', 'OpenCV']
+// The story's "Skills" stop: a short list; the full map is in the Skills section.
+const skills = ['LLM agents & evals', 'Customer integrations', 'Python · Java · TypeScript', 'FastAPI · Django · Spring Boot',
+  'Next.js · React', 'Postgres · MySQL · StarRocks', 'Redis · RabbitMQ', 'Docker · Kubernetes', 'AWS · GCP · Terraform',
+  'Langfuse · MCP · Promptfoo']
 
 const cards: StoryCard[] = caseStudies.map(({ id, org, title, highlight, status, story }) => ({ id, org, title, highlight, status, ...story }))
 
@@ -140,11 +142,11 @@ export function HomePage() {
           <h1 id="hero-title" className="hero__title">
             <span className="hero__role">AI &amp; Forward Deployed Engineer</span>
             <span className="sr-only"> — </span>
-            <span className="hero__claim">I ship LLM features to production.</span>
+            <span className="hero__claim">I ship LLM features and customer integrations to production.</span>
           </h1>
           <p className="hero__lede">
-            Ex-FDE intern at Xeno. Final-year CS at SRM, graduating 2027. I build AI that holds up
-            with real users: grounded, evaluated, reversible.
+            Ex-FDE intern at Xeno: retail integrations, data pipelines and AI agents in production.
+            Final-year CS at SRM, graduating 2027.
           </p>
           <div className="hero__actions">
             <a href="#work" className="btn btn--primary">
@@ -205,6 +207,54 @@ export function HomePage() {
           <p className="section__more">
             <Link href="/work">More projects — PulsePoll, RetailIQ, TalentGraph and others <ArrowUpRight size={14} aria-hidden /></Link>
           </p>
+        </div>
+      </section>
+
+      <section className="section section--tint" aria-labelledby="more-title">
+        <div className="page-container">
+          <header className="section__head">
+            <p className="label-mono">More AI work</p>
+            <h2 id="more-title" className="section__title">Research, agents and NLP.</h2>
+          </header>
+          <ul className="more">
+            {sideProjects.map((p) => (
+              <li key={p.title} className="more__card">
+                <p className="more__kind">{p.kind}</p>
+                <h3 className="more__title">
+                  <a href={p.href} target="_blank" rel="noopener noreferrer">
+                    {p.title} <ArrowUpRight size={15} aria-hidden />
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </h3>
+                <p>{p.summary}</p>
+                <ul className="stack">
+                  {p.stack.map((tech) => <li key={tech}>{tech}</li>)}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="skills" className="section" aria-labelledby="skills-title">
+        <div className="page-container">
+          <header className="section__head">
+            <p className="label-mono">Skills</p>
+            <h2 id="skills-title" className="section__title">AI, integrations and the infrastructure under them.</h2>
+            <p className="section__lede">Every item here is used in the work above.</p>
+          </header>
+          <dl className="skills">
+            {skillGroups.map((group) => (
+              <div key={group.label} className="skills__group">
+                <dt>{group.label}</dt>
+                <dd>
+                  <ul className="stack">
+                    {group.items.map((item) => <li key={item}>{item}</li>)}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 

@@ -24,7 +24,7 @@ export const siteConfig = {
   name: 'Hari K',
   title: 'Hari K — AI & Forward Deployed Engineer',
   description:
-    'Hari K ships LLM features to production: grounded agents, human-approval gates, evals and rollback-safe integrations. Case studies from Xeno, TalbotIQ and Apollo Tyres.',
+    'Hari K ships LLM features and customer integrations to production: agents with evals, data pipelines and rollback-safe releases. Case studies from Xeno, TalbotIQ, Apollo Tyres and more.',
   url: resolveSiteUrl(),
   locale: 'en_US',
   ogImageAlt: 'Hari K — AI & Forward Deployed Engineer. A 3D diorama of GPU racks, a transformer model and production servers.',
