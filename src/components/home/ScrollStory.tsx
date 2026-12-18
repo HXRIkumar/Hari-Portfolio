@@ -41,6 +41,9 @@ export interface StoryCard {
   title: string
   highlight: string
   status: string
+  problem: string
+  built: string
+  learned: string
 }
 
 /**
@@ -257,7 +260,12 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
             <div key={card.id} className="beat beat--right beat--card" data-beat={`card-${k}`}>
               <p className="beat__kicker">{String(k + 1).padStart(2, '0')} / 05 · {card.org}</p>
               <p className="beat__title">{card.title}</p>
-              <p className="beat__metric">{card.highlight}</p>
+              <dl className="beat__rows">
+                <div><dt>Problem</dt><dd>{card.problem}</dd></div>
+                <div><dt>Built</dt><dd>{card.built}</dd></div>
+                <div className="beat__result"><dt>Result</dt><dd>{card.highlight}</dd></div>
+                <div><dt>Learned</dt><dd>{card.learned}</dd></div>
+              </dl>
               <p className="beat__status">{card.status}</p>
             </div>
           ))}

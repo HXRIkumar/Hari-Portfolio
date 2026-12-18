@@ -105,6 +105,10 @@ function CaseStudyArticle({ study, index }: { study: CaseStudy; index: number })
             {study.result.map((item) => <li key={item}>{item}</li>)}
           </ul>
         </section>
+        <section aria-label="What I learned" className="case__block">
+          <h4 className="case__label">What I learned</h4>
+          <p className="case__learned">{study.story.learned}</p>
+        </section>
         <section aria-label="Stack" className="case__block">
           <h4 className="case__label">Stack</h4>
           <ul className="stack">
@@ -121,7 +125,7 @@ function CaseStudyArticle({ study, index }: { study: CaseStudy; index: number })
 const skills = ['LLM apps & agents', 'Tool use + human approval', 'Evals', 'Python', 'TypeScript', 'Django',
   'Next.js', 'Node.js', 'Java', 'Postgres · MySQL', 'Redis · queues', 'Docker · Cloud Run', 'OpenCV']
 
-const cards: StoryCard[] = caseStudies.map(({ id, org, title, highlight, status }) => ({ id, org, title, highlight, status }))
+const cards: StoryCard[] = caseStudies.map(({ id, org, title, highlight, status, story }) => ({ id, org, title, highlight, status, ...story }))
 
 export function HomePage() {
   const { email, github, linkedin } = profile.social

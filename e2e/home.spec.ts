@@ -23,7 +23,7 @@ test.describe('home: content', () => {
     expect(errors.failedRequests).toEqual([])
   })
 
-  test('five case studies each read Problem → What I built → Result → Stack', async ({ page }) => {
+  test('five case studies each read Problem → What I built → Result → What I learned → Stack', async ({ page }) => {
     await page.goto('/')
     const work = page.locator('#work')
     const articles = work.locator('article')
@@ -35,7 +35,7 @@ test.describe('home: content', () => {
     }
     for (let i = 0; i < 5; i++) {
       const labels = await articles.nth(i).getByRole('heading', { level: 4 }).allTextContents()
-      expect(labels).toEqual(['Problem', 'What I built', 'Result', 'Stack'])
+      expect(labels).toEqual(['Problem', 'What I built', 'Result', 'What I learned', 'Stack'])
     }
     // Simulated or estimated results must say so on the page.
     await expect(work.getByText('R&D · simulated results only')).toBeVisible()

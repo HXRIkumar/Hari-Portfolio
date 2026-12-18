@@ -25,6 +25,8 @@ export interface CaseStudy {
   summary: string
   /** The skimmable headline evidence (measured, or labelled otherwise). */
   highlight: string
+  /** One line each for the 3D story card. `learned` is drawn from decisions in the repo/docs. */
+  story: { problem: string; built: string; learned: string }
   problem: string
   built: string[]
   result: string[]
@@ -42,6 +44,7 @@ export const caseStudies: CaseStudy[] = [
     meta: 'Customer Data Platform · internship, 2026',
     status: 'Production · customer-facing',
     highlight: 'Silent data-loss bug caught before merge',
+    story: { problem: 'Live retail integrations had to change without losing a customer record.', built: 'A consent channel, POS migrations and DB changes, each shipped with a rollback.', learned: 'Write the rollback before the change.' },
     summary:
       'Integrations and customer data for enterprise retail accounts — changed live, with a rollback ready for every step.',
     problem:
@@ -66,6 +69,7 @@ export const caseStudies: CaseStudy[] = [
     meta: 'Sole developer & PM · May – Sep 2026',
     status: 'Deployed on Cloud Run',
     highlight: '39/39 eval cases grounded · 1,804 tests',
+    story: { problem: 'AI-written performance reviews are a liability unless a person stays in charge.', built: 'A multi-tenant HR platform where the AI proposes and a person approves.', learned: 'Put the approval gate in the data model, not the UI.' },
     summary:
       'A multi-tenant HR platform where the AI only proposes and a human approves every action — built, evaluated and deployed solo.',
     problem:
@@ -90,6 +94,7 @@ export const caseStudies: CaseStudy[] = [
     meta: 'Industry project, team of three · Jun – Oct 2026',
     status: 'Delivered for review',
     highlight: '2,360 tests · verified DXF round-trip',
+    story: { problem: 'Engineers tuned tread geometry by hand, re-measuring after every edit.', built: 'A CAD workbench that edits DXF safely and re-measures every export.', learned: 'Never invent an engineering rule. Flag it and ask.' },
     summary:
       'A geometry tool that turns hours of manual CAD nudging into a guided, verified edit — and never invents an engineering rule.',
     problem:
@@ -114,6 +119,7 @@ export const caseStudies: CaseStudy[] = [
     meta: 'Solo build · June 2026',
     status: 'Open source',
     highlight: '170 tests · grounded proposal in 4 tool calls',
+    story: { problem: 'Marketers launch campaigns and never learn what actually worked.', built: 'An agent that proposes a campaign with its reasoning, then waits for approval.', learned: 'When a model invents numbers, fix the architecture, not the prompt.' },
     summary:
       'An agent that reads live CRM data, proposes a complete campaign with its reasoning, and never sends anything without approval.',
     problem:
@@ -141,6 +147,7 @@ export const caseStudies: CaseStudy[] = [
     meta: 'Computer-vision R&D · Dec 2026',
     status: 'R&D · simulated results only',
     highlight: 'Simulated: 2 of 2 swaps flagged where scans saw none',
+    story: { problem: 'Lookalike items land in the wrong bag while every scan still matches.', built: 'A one-camera tracker that flags the swap before the bag is sealed.', learned: 'Measure the model first: barcodes beat a 40%-accurate vision guess.' },
     summary:
       'Every barcode scanned, both bag counts matched — and both customers still got the wrong order. This prototype catches that.',
     problem:
