@@ -39,8 +39,7 @@ const OUTRO: Station = { pos: [-11.2, 12.6, 24.5], target: [0.3, 0.7, -1.0], hfo
 
 const KEYS: { p: number; s: Station; ease: boolean }[] = [
   { p: 0.0, s: HERO, ease: true },
-  { p: 0.05, s: HERO, ease: true },
-  { p: 0.14, s: RACK_TOP, ease: true },
+  { p: 0.12, s: RACK_TOP, ease: true },
   { p: 0.44, s: RACK_BOTTOM, ease: false },
   { p: 0.53, s: RAG, ease: true },
   { p: 0.6, s: RAG, ease: true },
@@ -60,8 +59,8 @@ export const SLED_WINDOW = { start: 0.17, step: 0.055 }
 
 /** Caption beats [fadeInStart, fullyVisible, fadeOutStart, gone]. */
 export const BEATS = {
-  hero: [-1, 0, 0.03, 0.07],
-  rack: [0.09, 0.12, 0.15, 0.168],
+  hero: [-1, 0, 0.015, 0.05],
+  rack: [0.04, 0.07, 0.15, 0.168],
   skills: [0.5, 0.53, 0.6, 0.625],
   model: [0.68, 0.71, 0.77, 0.795],
   gate: [0.815, 0.84, 0.875, 0.895],

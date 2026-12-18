@@ -17,7 +17,7 @@ const channels = [
   },
   {
     label: 'LinkedIn',
-    value: 'linkedin.com/in/hari-k',
+    value: 'linkedin.com/in/hari-k-83569a31b',
     href: profile.social.linkedin,
     icon: Linkedin,
   },

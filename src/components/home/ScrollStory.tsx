@@ -137,6 +137,7 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
         hero.current.style.visibility = heroK < 0.01 ? 'hidden' : 'visible'
       }
       let scrim = 0
+      let scrimRight = 0
       let scrimAll = 0
       beats.current?.querySelectorAll<HTMLElement>('[data-beat]').forEach((el) => {
         const id = el.dataset.beat ?? ''
@@ -146,10 +147,12 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
         el.style.transform = `translate3d(0, ${((1 - k) * 22).toFixed(1)}px, 0)`
         el.style.visibility = k < 0.01 ? 'hidden' : 'visible'
         if (el.classList.contains('beat--left')) scrim = Math.max(scrim, k)
+        else if (!el.classList.contains('beat--card')) scrimRight = Math.max(scrimRight, k)
         scrimAll = Math.max(scrimAll, k)
       })
       // A soft shade behind left-hand captions keeps them readable over the scene.
       beats.current?.style.setProperty('--scrim', scrim.toFixed(3))
+      beats.current?.style.setProperty('--scrim-right', scrimRight.toFixed(3))
       beats.current?.style.setProperty('--scrim-all', scrimAll.toFixed(3))
       // Progress rail: show once the story starts, mark the current chapter.
       if (rail.current) {
@@ -221,7 +224,14 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
   return (
     <section ref={section} className="story" aria-labelledby="hero-title">
       <div className="story__sticky">
-        <div ref={hero} className="story__hero">{children}</div>
+        <div ref={hero} className="story__hero">
+          {children}
+          {/* Fades with the hero copy; "Skip to the work" takes its place once the story starts. */}
+          <div className="story__cue" aria-hidden>
+            <span>Scroll</span>
+            <i />
+          </div>
+        </div>
 
         <div className="story__stage hero-stage" data-state={live ? (ready ? 'live' : 'loading') : 'poster'}>
           <div ref={frame} className="story__frame">

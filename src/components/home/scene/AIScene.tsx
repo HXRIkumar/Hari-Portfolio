@@ -347,7 +347,7 @@ function Scene({ active, still, story, onReady, onHover, onPick }: Omit<AISceneP
     rig.goalTarget.fromArray(pose ? pose.target : CAMERA.target)
     const goalFrame = pose ? pose.frame : { x: 0, y: 0, w: W, h: H }
     const goalFov = vFov(THREE.MathUtils.degToRad(pose ? pose.hfov : THREE.MathUtils.radToDeg(CAMERA.horizontalFov)))
-    const k = rig.started ? 1 - Math.exp(-dt * 3.2) : 1
+    const k = rig.started ? 1 - Math.exp(-dt * 4.2) : 1
     rig.started = true
     rig.pos.lerp(rig.goalPos, k)
     rig.target.lerp(rig.goalTarget, k)

@@ -7,6 +7,13 @@ import { armCameraProbe, installCameraProbe, readCameraProbe, roomRadius } from 
  * Keep GPU work serial; app tests run independently without loading this scene. */
 test.describe.configure({ mode: 'serial', timeout: 120_000 })
 
+/** Evidence screenshots for the report. Software WebGL on hosted CI runners can
+ * stall a capture for minutes; the assertions around it carry the test, so a
+ * stalled capture is skipped instead of failing the run. */
+async function evidence(page: Page, path: string) {
+  await page.screenshot({ path, timeout: 15_000 }).catch(() => undefined)
+}
+
 async function readyRoom(page: Page, path = '/workspace') {
   await page.goto(path, { waitUntil: 'networkidle' })
   // WebGL is intent-loaded so the still image paints without GPU work.
@@ -77,7 +84,7 @@ test.describe('office cinematic', () => {
     await readyRoom(page)
     expect(requested.some(url => url.includes('/models/studio/hari-office-v6.glb'))).toBe(true)
     expect(requested.some(url => url.includes('/models/macbook-opt.glb'))).toBe(true)
-    await page.screenshot({ path: testInfo.outputPath('office-room.png') })
+    await evidence(page, testInfo.outputPath('office-room.png'))
     await enterRoom(page)
     const display = page.locator('.studio-display')
     await expect(display).not.toHaveAttribute('inert', /.*/)
@@ -101,7 +108,7 @@ test.describe('office cinematic', () => {
     expect(Math.abs(screen!.x + screen!.width / 2 - glass.x - glass.width / 2)).toBeLessThan(2)
     expect(Math.abs(screen!.y + screen!.height / 2 - glass.y - glass.height / 2)).toBeLessThan(2)
     await expect(page.getByRole('navigation', { name: 'Application dock' })).toBeVisible()
-    await page.screenshot({ path: testInfo.outputPath('macbook-desktop.png') })
+    await evidence(page, testInfo.outputPath('macbook-desktop.png'))
     expect(errors.page).toEqual([])
     expect(errors.console).toEqual([])
     expect(errors.failedRequests).toEqual([])
@@ -241,7 +248,7 @@ test.describe('office cinematic', () => {
     const first = hovered.find(sample => sample.phase === 'office')!
     const before = hovered.filter(sample => sample.phase === 'office').at(-1)!
     expect(roomRadius(before)).toBeLessThan(roomRadius(first) * 0.8)
-    await page.screenshot({ path: testInfo.outputPath('hover-before-entry.png') })
+    await evidence(page, testInfo.outputPath('hover-before-entry.png'))
     // Click the rendered laptop itself: moving to the entry button first would
     // cancel hover and fail to exercise the regression's actual user path.
     await page.mouse.click(point.x, point.y)
@@ -282,7 +289,7 @@ test.describe('office cinematic', () => {
     expect(journal).toBeDefined()
     expect(Math.hypot(journal!.x - baseline!.x, journal!.y - baseline!.y, journal!.z - baseline!.z),
       'Selecting a desk object must move the rendered camera, not just update the panel').toBeGreaterThan(1)
-    await page.screenshot({ path: testInfo.outputPath('desk-guide-journal.png') })
+    await evidence(page, testInfo.outputPath('desk-guide-journal.png'))
     await page.getByRole('button', { name: 'Discover Selected work', exact: true }).click()
     await expect(page.locator('.studio')).toHaveAttribute('data-discovery', 'work')
     await expect(guide.getByRole('link', { name: /PulsePoll/ })).toBeVisible()

@@ -55,15 +55,17 @@ export function HomePage() {
             <a href={`mailto:${email}`} className="btn btn--ghost">
               <Mail size={16} aria-hidden /> Email me
             </a>
-            <span className="hero__icons">
-              <a href={github} className="icon-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">
-                <Github size={18} aria-hidden />
-              </a>
-              <a href={linkedin} className="icon-link" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">
-                <Linkedin size={18} aria-hidden />
-              </a>
-            </span>
           </div>
+          <p className="hero__links">
+            <a href={linkedin} target="_blank" rel="noopener noreferrer">
+              <Linkedin size={15} aria-hidden /> LinkedIn <ArrowUpRight size={13} aria-hidden />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            <a href={github} target="_blank" rel="noopener noreferrer">
+              <Github size={15} aria-hidden /> GitHub <ArrowUpRight size={13} aria-hidden />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </p>
         </div>
       </ScrollStory>
 
