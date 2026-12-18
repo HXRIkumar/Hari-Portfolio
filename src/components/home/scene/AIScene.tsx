@@ -74,14 +74,19 @@ interface Packet { kind: string; curve: THREE.CatmullRomCurve3; length: number; 
 
 function Scene({ active, still, story, onReady, onHover, onPick }: Omit<AISceneProps, 'onDegrade'>) {
   const gltf = useGLTF(MODEL_URL)
-  const [bake, sledBake] = useLoader(THREE.TextureLoader, [BAKE_URL, SLEDS_URL])
-  const { camera, gl, invalidate, size } = useThree()
+  // ImageBitmaps are decoded off the main thread; an <img> texture would decode
+  // inside the first upload, a long main-thread stall on phones.
+  const [bakeImage, sledImage] = useLoader(THREE.ImageBitmapLoader, [BAKE_URL, SLEDS_URL], decodeBitmaps)
+  const { camera, gl, invalidate, scene, size } = useThree()
+  const [warm, setWarm] = useState(false)
   const pointer = useRef({ x: 0, y: 0, sx: 0, sy: 0 })
   const time = useRef(still ?? 0)
   const intro = useRef(0)
   const ready = useRef(false)
 
   const built = useMemo(() => {
+    const bake = new THREE.Texture(bakeImage)
+    const sledBake = new THREE.Texture(sledImage)
     for (const texture of [bake, sledBake]) {
       texture.flipY = false
       texture.colorSpace = THREE.SRGBColorSpace
@@ -246,8 +251,8 @@ function Scene({ active, still, story, onReady, onHover, onPick }: Omit<AISceneP
     beams.frustumCulled = false
     beams.renderOrder = 3
 
-    return { root, meta, uniforms, tools, sleds, sledUnlit, curve, gateU, tokens, halos, packets, packetMesh, cloud, cloudUniforms, centers, beams, materials, unlit }
-  }, [gltf, bake, sledBake, gl])
+    return { root, meta, uniforms, tools, sleds, sledUnlit, curve, gateU, tokens, halos, packets, packetMesh, cloud, cloudUniforms, centers, beams, materials, unlit, bake, sledBake }
+  }, [gltf, bakeImage, sledImage, gl])
 
   useEffect(() => () => {
     for (const object of [built.tokens, built.halos, built.packetMesh, built.cloud, built.beams]) {
@@ -257,7 +262,33 @@ function Scene({ active, still, story, onReady, onHover, onPick }: Omit<AISceneP
     Object.values(built.materials).forEach((m) => m.dispose())
     built.unlit.dispose()
     built.sledUnlit.dispose()
+    built.bake.dispose()
+    built.sledBake.dispose()
   }, [built])
+
+  // 2. Warm the GPU before the first visible frame, one step per frame: each texture
+  // upload, then the shader programs (in parallel where KHR_parallel_shader_compile
+  // exists). Until then nothing is drawn, so no single frame does all of it at once.
+  useEffect(() => {
+    let alive = true
+    const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    ;(async () => {
+      for (const texture of [built.bake, built.sledBake]) {
+        await nextFrame()
+        if (!alive) return
+        gl.initTexture(texture)
+      }
+      for (const object of [built.root, built.tokens, built.halos, built.packetMesh, built.cloud, built.beams]) {
+        await nextFrame()
+        if (!alive) return
+        await gl.compileAsync(object, camera, scene)
+      }
+      if (!alive) return
+      setWarm(true)
+      invalidate()
+    })()
+    return () => { alive = false }
+  }, [built, gl, camera, scene, invalidate])
 
   const hovered = useRef<string | null>(null)
   useEffect(() => {
@@ -467,7 +498,7 @@ function Scene({ active, still, story, onReady, onHover, onPick }: Omit<AISceneP
     const qk = THREE.MathUtils.smootherstep((t / 3.2) % 1, 0.55, 1)
     built.cloudUniforms.uQuery.value.lerpVectors(c0, c1, qk)
 
-    if (!ready.current) {
+    if (!ready.current && warm) {
       ready.current = true
       intro.current = 0
       // Two frames: let shaders compile and the first image reach the screen.
@@ -475,14 +506,14 @@ function Scene({ active, still, story, onReady, onHover, onPick }: Omit<AISceneP
     }
   })
 
-  return <>
+  return <group visible={warm}>
     <primitive object={built.root} />
     <primitive object={built.tokens} />
     <primitive object={built.halos} />
     <primitive object={built.packetMesh} />
     <primitive object={built.cloud} />
     <primitive object={built.beams} />
-  </>
+  </group>
 }
 
 /**
@@ -537,7 +568,11 @@ export default function AIScene({ active, still, story, onReady, onDegrade, onHo
     gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: still !== undefined }}
     // `aspect` marks the camera as manual: the projection (view offset) is ours.
     camera={{ position: [...CAMERA.position], near: 0.04, far: 70, fov: V_FOV, aspect: 16 / 9 }}
-    onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
+    onCreated={({ gl }) => {
+      gl.setClearColor(0x000000, 0)
+      // The status check after each link waits on the GPU; keep it for development only.
+      gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'
+    }}
     aria-hidden
   >
     {still === undefined && <PerformanceMonitor
@@ -554,4 +589,10 @@ export default function AIScene({ active, still, story, onReady, onDegrade, onHo
   </Canvas>
 }
 
+function decodeBitmaps(loader: THREE.ImageBitmapLoader) {
+  // The bakes are authored for flipY = false; no orientation or alpha rework.
+  loader.setOptions({ imageOrientation: 'none', premultiplyAlpha: 'none' })
+}
+
 useGLTF.preload(MODEL_URL)
+useLoader.preload(THREE.ImageBitmapLoader, [BAKE_URL, SLEDS_URL], decodeBitmaps)

@@ -74,6 +74,7 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
   const [inView, setInView] = useState(true)
   const [pageVisible, setPageVisible] = useState(true)
   const live = decision === '3d' && !failed
+  const [mounted, setMounted] = useState(false)
 
   // Intent: any interaction, or a quiet moment after load. Never competes with first paint.
   useEffect(() => {
@@ -110,6 +111,23 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
   }, [])
 
   useEffect(() => { liveRef.current = live && ready }, [live, ready])
+
+  // Start the scene only while the visitor is not mid-scroll. Setting up WebGL is the one
+  // heavy main-thread moment; during a scroll it would freeze the captions. The poster
+  // follows the camera frame meanwhile.
+  useEffect(() => {
+    if (!live || mounted) return
+    let timer = window.setTimeout(() => setMounted(true), 250)
+    const onScroll = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => setMounted(true), 250)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [live, mounted])
 
   // Scroll → story state + DOM overlays, written directly (no per-frame React state).
   useEffect(() => {
@@ -249,7 +267,7 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
               />
             </picture>
           </div>
-          {live && (
+          {live && mounted && (
             <div className="hero-stage__canvas" style={{ opacity: ready ? 1 : 0 }}>
               <ErrorBoundary fallback={null} onError={onFail}>
                 <AIScene active={inView && pageVisible} story={story} onReady={onReady} onDegrade={onFail}
