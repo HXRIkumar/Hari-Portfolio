@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowDown } from 'lucide-react'
 import { useCanRender3D } from '@/hooks/useCanRender3D'
 import { ErrorBoundary } from '@/components/errors/ErrorBoundary'
-import { POSTER } from './scene/sceneConfig'
+import { POSTER, SCENE_VERSION } from './scene/sceneConfig'
 import { BEATS, CHAPTERS, clamp01, createStoryState, envelope, heroFrame, poseAt, updateStoryState } from './scene/story'
 
 // three.js, R3F and the GLB never enter the first-load bundle.
@@ -25,6 +25,15 @@ const PARTS: Record<string, { title: string; line: string; at: number }> = {
   gate: { title: 'Eval gate', line: 'Open source', at: 0.855 },
   production: { title: 'Production', line: 'Where I work now', at: 0.935 },
 }
+
+/** Phones and reduced motion get the story as stills captured from the live scene. */
+const STILLS = [
+  { id: 'work', kicker: '01 · Work', title: 'Five projects. One rack.', text: 'From live retail integrations to a CAD tool and a vision prototype.' },
+  { id: 'skills', kicker: '02 · Skills', title: 'What I bring to the context.', text: 'LLM apps and agents, evals, Python and TypeScript, Postgres, Cloud Run.' },
+  { id: 'build', kicker: '03 · How I build', title: 'Grounded. Gated. Measured.', text: 'Agents cite real data. Risky steps wait for a human. Nothing ships without evals.' },
+  { id: 'oss', kicker: '04 · Open source', title: 'Checked before it ships.', text: 'Upstream fixes in Promptfoo and Instructor.' },
+  { id: 'production', kicker: '05 · Right now', title: 'In production at Xeno.', text: 'Forward Deployed Engineer intern: live retail integrations, changed safely.' },
+]
 
 export interface StoryCard {
   id: string
@@ -283,6 +292,23 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
           <strong />
           <span />
           <em>Click to fly in</em>
+        </div>
+
+        <div className="story__stills">
+          <h2 className="sr-only">The system, in five stops</h2>
+          <ol>
+            {STILLS.map((still) => (
+              <li key={still.id}>
+                <picture>
+                  <img src={`/posters/chapters/${still.id}-${SCENE_VERSION}.webp`} alt="" width={800} height={692}
+                    loading="lazy" decoding="async" />
+                </picture>
+                <p className="beat__kicker">{still.kicker}</p>
+                <h3 className="story__still-title">{still.title}</h3>
+                <p className="story__still-text">{still.text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
 
         <a href="#work" className="story__skip">

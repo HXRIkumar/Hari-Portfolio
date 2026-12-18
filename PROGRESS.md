@@ -81,7 +81,9 @@ Lighthouse 90+.
      points, per-station FOV.
 
 ## Next
-- v3 bake (raised-floor tiles, pod detail) → re-export → poster → verify.
+- Done since: v3 bake (raised-floor tiles, pod detail), hover-to-name + click-to-fly,
+  WebKit 13/13, phone chapter carousel (stills captured from the live scene).
+- Optimisation idea: give the project sleds their own small atlas (pass B costs ~14 min).
 - Further polish passes: designer + recruiter review of every chapter at 1440 and ~1000 px.
 - Your call: answers to the questions below (titles, NDA, Apollo figure, CHECKMATE).
 

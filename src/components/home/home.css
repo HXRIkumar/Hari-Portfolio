@@ -41,6 +41,42 @@
 .story__skip {
   display: none;
 }
+/* the story as stills (flow layout only) */
+.story__stills ol {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 0.25rem 1.5rem 1rem;
+  list-style: none;
+  scrollbar-width: none;
+}
+.story__stills li {
+  flex: 0 0 min(80%, 22rem);
+  scroll-snap-align: center;
+}
+.story__stills img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 800 / 692;
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 0.9rem;
+  background: var(--color-surface-1);
+}
+.story__still-title {
+  margin-top: 0.45rem;
+  font-size: 1.2rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+.story__still-text {
+  margin-top: 0.4rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--color-fg-muted);
+}
 .hero__eyebrow {
   margin-bottom: 1.25rem;
 }
@@ -184,6 +220,9 @@
     top: calc(53vh - 19.6875vw);
     width: 70vw;
     height: 39.375vw;
+  }
+  .story__stills {
+    display: none;
   }
   .story__beats {
     display: block;
