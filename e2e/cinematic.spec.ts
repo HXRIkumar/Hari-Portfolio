@@ -7,6 +7,11 @@ import { armCameraProbe, installCameraProbe, readCameraProbe, roomRadius } from 
  * Keep GPU work serial; app tests run independently without loading this scene. */
 test.describe.configure({ mode: 'serial', timeout: 120_000 })
 
+// These drive the real WebGL office and compare rendered pixels. GitHub-hosted
+// runners have no GPU, and software WebGL (SwiftShader) stalls canvas captures for
+// minutes, so CI skips this file; run it locally with a GPU: npm run test:e2e.
+test.skip(!!process.env.CI, 'needs a GPU: canvas captures stall under software WebGL on hosted runners')
+
 /** Evidence screenshots for the report. Software WebGL on hosted CI runners can
  * stall a capture for minutes; the assertions around it carry the test, so a
  * stalled capture is skipped instead of failing the run. */
