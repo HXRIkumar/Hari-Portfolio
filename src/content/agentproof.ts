@@ -5,7 +5,7 @@ import type { Project } from '@/types/content'
 export const agentProofProject: Project = {
   slug: 'agentproof',
   accent: '#fb7185',
-  title: 'AgentProof — cited support drafts with a measured LLM runtime',
+  title: 'AgentProof — cited, measured support drafts',
   tagline:
     'Turns product docs and support tickets into cited drafts that a person reviews and exports, with a 64-case eval behind the answer engine.',
   year: '2026',

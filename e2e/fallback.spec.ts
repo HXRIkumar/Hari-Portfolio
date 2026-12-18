@@ -13,7 +13,7 @@ async function expectAccessibleDesktop(page: Page, path = '/workspace') {
   await expect(page.getByRole('navigation', { name: 'Application dock' })).toBeVisible()
   await page.getByRole('navigation', { name: 'Application dock' }).getByRole('button', { name: 'Open Projects', exact: true }).click()
   const projects = page.getByRole('dialog', { name: 'Projects', exact: true })
-  await expect(projects.getByRole('heading', { level: 4 })).toHaveCount(7)
+  await expect(projects.getByRole('heading', { level: 4 })).toHaveCount(8)
   await projects.getByRole('textbox', { name: 'Search projects', exact: true }).fill('PulsePoll')
   await projects.getByRole('button').filter({ has: page.getByRole('heading', { name: 'PulsePoll', exact: true }) }).click()
   await expect(page.getByRole('dialog', { name: 'PulsePoll — live polling that recovers', exact: true }).getByRole('link', { name: 'Full case study', exact: true })).toHaveAttribute('href', '/work/pulsepoll')

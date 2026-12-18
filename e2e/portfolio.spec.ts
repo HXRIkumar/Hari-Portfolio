@@ -26,7 +26,7 @@ test.describe('portfolio content remains reachable outside the studio', () => {
     await expect(liveProducts.getByRole('heading', { name: /RetailIQ/ })).toBeVisible()
     await expect(liveProducts.getByText('Live', { exact: true })).toHaveCount(2)
     await expect(liveProducts.getByRole('link', { name: 'Try the live product', exact: true })).toHaveAttribute('href', 'https://pulsepoll-live.onrender.com/')
-    await expect(page.getByRole('link', { name: 'Read case study', exact: true })).toHaveCount(7)
+    await expect(page.getByRole('link', { name: 'Read case study', exact: true })).toHaveCount(8)
     await expect(page.locator('canvas')).toHaveCount(0)
   })
 
@@ -37,7 +37,7 @@ test.describe('portfolio content remains reachable outside the studio', () => {
     await page.getByRole('button', { name: 'Open desktop', exact: true }).click()
     const dock = page.getByRole('navigation', { name: 'Application dock' })
     await dock.getByRole('button', { name: 'Open Projects', exact: true }).click()
-    await expect(page.getByRole('dialog', { name: 'Projects', exact: true }).getByRole('heading', { level: 4 })).toHaveCount(7)
+    await expect(page.getByRole('dialog', { name: 'Projects', exact: true }).getByRole('heading', { level: 4 })).toHaveCount(8)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     await page.screenshot({ path: testInfo.outputPath('portfolio-studio-phone.png'), fullPage: true })
     await dock.getByRole('button', { name: 'Open Contact', exact: true }).click()

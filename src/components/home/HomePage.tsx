@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowDown, ArrowUpRight, Mail } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, Mail } from 'lucide-react'
 import { Github, Linkedin } from '@/components/ui/icons/BrandIcons'
 import { profile } from '@/content/profile'
 import { caseStudies } from '@/content/case-studies'
@@ -124,10 +124,14 @@ export function HomePage() {
               <li key={p.title} className="more__card">
                 <p className="more__kind">{p.kind}</p>
                 <h3 className="more__title">
-                  <a href={p.href} target="_blank" rel="noopener noreferrer">
-                    {p.title} <ArrowUpRight size={15} aria-hidden />
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>
+                  {p.href.startsWith('/') ? (
+                    <Link href={p.href}>{p.title} <ArrowRight size={15} aria-hidden /></Link>
+                  ) : (
+                    <a href={p.href} target="_blank" rel="noopener noreferrer">
+                      {p.title} <ArrowUpRight size={15} aria-hidden />
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  )}
                 </h3>
                 <p>{p.summary}</p>
                 <p className="more__metric">

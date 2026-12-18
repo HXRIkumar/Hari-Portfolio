@@ -19,7 +19,7 @@ export const sideProjects: SideProject[] = [
     // reports/ANSWER_FINDINGS.md: 64-case suite, independent offline auditor.
     metric: { value: '+18.8 pts', label: 'correct answers, 38/64 → 50/64 (95% CI +9.4 to +29.7)' },
     stack: ['Python', 'FastAPI', 'sentence-transformers', 'BM25', 'MLX', 'React'],
-    href: 'https://github.com/HXRIkumar/AgentProof',
+    href: '/work/agentproof',
   },
   {
     title: 'LeadScout',
@@ -29,7 +29,7 @@ export const sideProjects: SideProject[] = [
     // eval/RESULTS.md: 26 hand-labelled pages; tuned on the same pages, so optimistic.
     metric: { value: '92.3%', label: 'extraction precision on 26 labelled pages, up from 10.5%' },
     stack: ['Python', 'SQLite', 'BM25', 'pytest'],
-    href: 'https://github.com/HXRIkumar/Leadscout',
+    href: '/work/leadscout',
   },
   {
     title: 'AETHER',
