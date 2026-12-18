@@ -39,7 +39,7 @@ export const caseStudies: CaseStudy[] = [
     id: 'xeno',
     org: 'Xeno',
     title: 'Forward Deployed Engineer Intern',
-    meta: 'Customer Data Platform · Jul 2026 – present',
+    meta: 'Customer Data Platform · internship, 2026',
     status: 'Production · customer-facing',
     highlight: 'Silent data-loss bug caught before merge',
     summary:

@@ -14,6 +14,15 @@ const proof = [
   { value: '2', label: 'upstream fixes to widely used LLM eval and structured-output libraries', source: 'Promptfoo · Instructor' },
 ]
 
+// Sourced from Hari's résumés and offer letters (roles and dates only).
+const path = [
+  { when: 'Dec 2025 – Jan 2026', org: 'Tata Electronics, Hosur', role: 'Data Analyst Intern' },
+  { when: 'May – Sep 2026', org: 'TalbotIQ', role: 'Sole developer & PM, Axiom' },
+  { when: 'Jun – Oct 2026', org: 'Apollo Tyres × SRM', role: 'CAD automation, industry project' },
+  { when: '2026', org: 'Xeno', role: 'Forward Deployed Engineer Intern' },
+  { when: '2023 – 2027', org: 'SRM Institute of Science and Technology', role: 'B.Tech, Computer Science' },
+]
+
 const principles = [
   {
     title: 'Ground it',
@@ -120,15 +129,18 @@ export function HomePage() {
     <>
       <ScrollStory cards={cards} skills={skills}>
         <div className="page-container story__copy">
-          <p className="label-mono hero__eyebrow">Hari K · Chennai, India</p>
+          <p className="label-mono hero__eyebrow">
+            Hari K · Chennai, India
+            <span className="hero__open"><span aria-hidden className="status__dot" /> Open to full-time roles</span>
+          </p>
           <h1 id="hero-title" className="hero__title">
             <span className="hero__role">AI &amp; Forward Deployed Engineer</span>
             <span className="sr-only"> — </span>
             <span className="hero__claim">I ship LLM features to production.</span>
           </h1>
           <p className="hero__lede">
-            FDE intern at Xeno. Final-year CS at SRM, graduating 2027. I build AI that holds up with
-            real users: grounded, evaluated, reversible.
+            Ex-FDE intern at Xeno. Final-year CS at SRM, graduating 2027. I build AI that holds up
+            with real users: grounded, evaluated, reversible.
           </p>
           <div className="hero__actions">
             <a href="#work" className="btn btn--primary">
@@ -159,6 +171,21 @@ export function HomePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="path" aria-labelledby="path-title">
+        <div className="page-container">
+          <h2 id="path-title" className="label-mono">Path so far</h2>
+          <ol className="path__list">
+            {path.map((step) => (
+              <li key={step.org} className="path__step">
+                <span className="path__when">{step.when}</span>
+                <span className="path__org">{step.org}</span>
+                <span className="path__role">{step.role}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       <section id="work" className="section" aria-labelledby="work-title">
@@ -230,8 +257,8 @@ export function HomePage() {
             <p className="label-mono">Contact</p>
             <h2 id="contact-title" className="contact__title">Hiring for AI or forward-deployed engineering?</h2>
             <p className="contact__lede">
-              I’m looking for AI Engineer and Forward Deployed Engineer roles. Email is the fastest way to
-              reach me; LinkedIn and GitHub work too.
+              I’m looking for full-time AI Engineer and Forward Deployed Engineer roles, ideally at a
+              startup, and I’m open to internships that lead to one. Email is the fastest way to reach me.
             </p>
             <ul className="contact__links">
               <li>

@@ -20,7 +20,7 @@ export const profile: Profile = {
     email: 'hari.dharmaraj18@gmail.com',
   },
   shortBio:
-    'AI and Forward Deployed Engineer: Forward Deployed Engineer intern at Xeno and final-year computer science student at SRM, shipping grounded, human-approved LLM features and rollback-safe integrations.',
+    'AI and Forward Deployed Engineer: shipped grounded, human-approved LLM features at TalbotIQ and production integrations as an FDE intern at Xeno. Final-year computer science at SRM, open to full-time roles.',
   longBio: [
     'I turn business requirements into working software: real-time applications, AI products, internal tools and integrations. My experience spans end-to-end product delivery across three organisations, from stakeholder discovery and stack selection to implementation, testing and handover.',
     'I work across modern frontend, backend, data and AI systems. The stack changes with the problem; the constant is a clear delivery path, inspectable evidence and an honest account of the limits.',

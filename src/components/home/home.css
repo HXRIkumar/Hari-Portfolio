@@ -78,7 +78,25 @@
   color: var(--color-fg-muted);
 }
 .hero__eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
   margin-bottom: 1.25rem;
+}
+.hero__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid oklch(0.86 0.13 165 / 0.35);
+  border-radius: 999px;
+  color: var(--color-mint);
+  letter-spacing: 0.08em;
+}
+.hero__open .status__dot {
+  background: var(--color-mint);
+  color: var(--color-mint);
 }
 .hero__title {
   margin: 0;
@@ -565,6 +583,44 @@
   .proof__item + .proof__item {
     border-left: 1px solid var(--color-border);
     padding-left: 1.5rem;
+  }
+}
+
+/* ── Path so far ─────────────────────────────────────────────────── */
+.path {
+  padding-block: 2.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.path__list {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+  list-style: none;
+}
+.path__step {
+  display: grid;
+  gap: 0.2rem;
+  padding-left: 0.9rem;
+  border-left: 1px solid var(--color-border-strong);
+}
+.path__when {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--color-fg-subtle);
+}
+.path__org {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--color-fg);
+}
+.path__role {
+  font-size: 0.875rem;
+  color: var(--color-fg-muted);
+}
+@media (min-width: 900px) {
+  .path__list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 

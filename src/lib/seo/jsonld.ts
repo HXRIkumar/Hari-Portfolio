@@ -23,7 +23,6 @@ export function personJsonLd() {
       'API and data integrations',
       'Full-stack product development',
     ],
-    worksFor: { '@type': 'Organization', name: 'Xeno' },
     alumniOf: { '@type': 'CollegeOrUniversity', name: 'SRM Institute of Science and Technology' },
     sameAs: [profile.social.github, profile.social.linkedin],
   }

@@ -32,7 +32,7 @@ const STILLS = [
   { id: 'skills', kicker: '02 · Skills', title: 'What I bring to the context.', text: 'LLM apps and agents, evals, Python and TypeScript, Postgres, Cloud Run.' },
   { id: 'build', kicker: '03 · How I build', title: 'Grounded. Gated. Measured.', text: 'Agents cite real data. Risky steps wait for a human. Nothing ships without evals.' },
   { id: 'oss', kicker: '04 · Open source', title: 'Checked before it ships.', text: 'Upstream fixes in Promptfoo and Instructor.' },
-  { id: 'production', kicker: '05 · Right now', title: 'In production at Xeno.', text: 'Forward Deployed Engineer intern: live retail integrations, changed safely.' },
+  { id: 'production', kicker: '05 · Production', title: 'Shipped at Xeno.', text: 'As a Forward Deployed Engineer intern: live retail integrations, changed safely.' },
 ]
 
 export interface StoryCard {
@@ -268,9 +268,9 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
             <p className="beat__text">Upstream fixes in Promptfoo and Instructor, the tools that test and structure LLM output.</p>
           </div>
           <div className="beat beat--left" data-beat="prod">
-            <p className="beat__kicker">05 · Right now</p>
-            <p className="beat__title">In production at Xeno.</p>
-            <p className="beat__text">Forward Deployed Engineer intern: live retail integrations, changed safely.</p>
+            <p className="beat__kicker">05 · Production</p>
+            <p className="beat__title">Shipped at Xeno.</p>
+            <p className="beat__text">As a Forward Deployed Engineer intern: live retail integrations, changed safely.</p>
           </div>
         </div>
 
