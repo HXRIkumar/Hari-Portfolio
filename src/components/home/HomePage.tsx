@@ -135,10 +135,7 @@ export function HomePage() {
     <>
       <ScrollStory cards={cards} skills={skills}>
         <div className="page-container story__copy">
-          <p className="label-mono hero__eyebrow">
-            Hari K · Chennai, India
-            <span className="hero__open"><span aria-hidden className="status__dot" /> Open to full-time roles</span>
-          </p>
+          <p className="label-mono hero__eyebrow">Hari K · Chennai, India</p>
           <h1 id="hero-title" className="hero__title">
             <span className="hero__role">AI &amp; Forward Deployed Engineer</span>
             <span className="sr-only"> — </span>
@@ -146,7 +143,7 @@ export function HomePage() {
           </h1>
           <p className="hero__lede">
             Ex-FDE intern at Xeno: retail integrations, data pipelines and AI agents in production.
-            Final-year CS at SRM, graduating 2027.
+            Final-year CS at SRM, graduating 2027 and looking for a full-time role.
           </p>
           <div className="hero__actions">
             <a href="#work" className="btn btn--primary">

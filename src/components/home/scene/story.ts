@@ -106,7 +106,11 @@ export function cardIn(p: number, k: number): number {
 /** Below this width the story uses the compact (phone/portrait) framing. */
 export const COMPACT = 900
 
-/** Hero frame. Desktop: right side of the viewport; compact: a wide band at the bottom.
+/** Where the model sits inside the 16:9 hero frame (the poster's opaque box, plus parallax room). */
+const MODEL_BOX = { x0: 0.015, x1: 0.98, y0: 0.11, y1: 0.955 }
+
+/** Hero frame. Desktop: the whole model fits the column between the copy and the
+ * page container's right edge (where the nav ends); compact: a wide band at the bottom.
  * Mirrors `.story__frame` in home.css. */
 export function heroFrame(vw: number, vh: number): FrameRect {
   if (vw < COMPACT) {
@@ -114,9 +118,15 @@ export function heroFrame(vw: number, vh: number): FrameRect {
     const h = (w * 9) / 16
     return { x: -0.125 * vw, y: vh - h - 0.05 * vh, w, h }
   }
-  const w = 0.7 * vw
+  const page = Math.min(vw, 1200) // --container-page
+  const copy = vw > 1180 ? 448 : 368 // .story__copy > * max-width
+  const left = (vw - page) / 2 + 24 + copy + 48
+  const right = (vw + page) / 2 - 24
+  const w = (right - left) / (MODEL_BOX.x1 - MODEL_BOX.x0)
   const h = (w * 9) / 16
-  return { x: 0.38 * vw, y: 0.53 * vh - h / 2, w, h }
+  // centred on the copy (which sits 2rem below the middle, under the header)
+  const y = vh / 2 + 32 - ((MODEL_BOX.y0 + MODEL_BOX.y1) / 2) * h
+  return { x: left - MODEL_BOX.x0 * w, y, w, h }
 }
 
 function frameFor(spec: FrameSpec, vw: number, vh: number): FrameRect {

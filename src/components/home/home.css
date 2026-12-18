@@ -81,25 +81,7 @@
   color: var(--color-fg-muted);
 }
 .hero__eyebrow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
   margin-bottom: 1.25rem;
-}
-.hero__open {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.25rem 0.6rem;
-  border: 1px solid oklch(0.86 0.13 165 / 0.35);
-  border-radius: 999px;
-  color: var(--color-mint);
-  letter-spacing: 0.08em;
-}
-.hero__open .status__dot {
-  background: var(--color-mint);
-  color: var(--color-mint);
 }
 .hero__title {
   margin: 0;
@@ -174,7 +156,11 @@
   .story__stage {
     width: auto;
     margin-left: -3rem;
-    margin-right: calc(min(0px, (var(--container-page) - 100vw) / 2) - 1.5rem);
+    margin-right: 1.5rem; /* ends where the nav ends */
+  }
+  .story__stills {
+    grid-column: 1 / -1;
+    margin-top: 2.5rem;
   }
 }
 
@@ -198,7 +184,7 @@
     max-width: none;
     overflow: hidden;
     background:
-      radial-gradient(55% 70% at 72% 50%, oklch(0.29 0.08 258 / 0.5), transparent 72%),
+      radial-gradient(42% 60% at 66% 53%, oklch(0.29 0.08 258 / 0.5), transparent 72%),
       radial-gradient(38% 42% at 8% 4%, oklch(0.24 0.05 262 / 0.42), transparent 70%),
       var(--color-bg);
   }
@@ -239,12 +225,21 @@
     aspect-ratio: auto;
   }
   .story__frame {
-    /* == heroFrame() in story.ts: w 70vw, 16:9, x 38vw (bleeds off the right), centred at 53vh */
+    /* == heroFrame() in story.ts: the model fits between the copy and the container's right edge */
+    --page: min(100vw, 1200px);
+    --copy: 28rem;
+    --left: calc((100vw - var(--page)) / 2 + 1.5rem + var(--copy) + 3rem);
+    --w: calc(((100vw + var(--page)) / 2 - 1.5rem - var(--left)) / 0.965);
     inset: auto;
-    left: 38vw;
-    top: calc(53vh - 19.6875vw);
-    width: 70vw;
-    height: 39.375vw;
+    left: calc(var(--left) - 0.015 * var(--w));
+    top: calc(50vh + 2rem - 0.5325 * 0.5625 * var(--w));
+    width: var(--w);
+    height: calc(0.5625 * var(--w));
+  }
+  @media (max-width: 1180px) {
+    .story__frame {
+      --copy: 23rem;
+    }
   }
   .story__stills {
     display: none;

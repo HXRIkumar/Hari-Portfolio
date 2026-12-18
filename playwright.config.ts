@@ -9,7 +9,7 @@ import { defineConfig, devices } from '@playwright/test'
  *
  * `npm run build` must have run first. `npm run test:e2e` chains both.
  */
-const PORT = 3100
+const PORT = Number(process.env.E2E_PORT ?? 3100) // E2E_PORT: when something else holds 3100
 const BASE_URL = `http://localhost:${PORT}`
 
 export default defineConfig({

@@ -128,6 +128,14 @@ Lighthouse 90+.
       accessibility, best practices and SEO at 100.
     - Headline: your career context (Dec 2026) replaced the original brief's wording
       with "I ship LLM features and customer integrations to production".
+11. **Hero fit (Hari's feedback, 18 Dec afternoon):** the model no longer bleeds off the
+    right edge. On desktop the whole model fits the column between the copy and the
+    page container's right edge (where the nav ends), centred on the copy, and grows
+    into the story as you scroll (`heroFrame()` in `story.ts` ⇄ `.story__frame` in
+    `home.css`, checked equal at 1710×983). The static (reduced-motion) hero stops at
+    the same line; its stills row now spans the full width. Tried a higher hero camera
+    for a taller silhouette: it only added empty floor, so the camera is unchanged.
+    The "Open to full-time roles" pill is gone; the lede now says it in a sentence.
 
 ## Next
 - Done since: v3 bake (raised-floor tiles, pod detail), hover-to-name + click-to-fly,

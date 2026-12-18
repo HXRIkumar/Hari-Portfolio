@@ -79,3 +79,6 @@ yarn-error.log*
 /assets/ai-scene/build/
 /assets/ai-scene/poster-*.png
 /assets/ai-scene/*.blend1
+
+# Blender source over GitHub's 100 MB file limit: kept locally, never pushed
+assets/studio/hari-studio-v6.blend
