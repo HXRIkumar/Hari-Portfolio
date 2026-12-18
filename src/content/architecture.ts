@@ -60,7 +60,7 @@ const diagrams: Record<string, ArchitectureDiagram> = {
   },
   retailiq: {
     src: '/images/projects/retailiq/architecture-draft.svg',
-    alt: 'Draft architecture diagram for RetailIQ. Transactions are turned into RFM quintile segments; a server-only generation path grounded in live segment statistics is hardened with rate limiting, strict Zod validation, prompt-injection mitigation and output screening, with the API key never in model context; flagged drafts are discarded for vetted templates, and every computed figure carries a provenance line.',
+    alt: 'Draft architecture diagram for RetailIQ. Customers are grouped into RFM segments; a server-only generation path grounded in live segment statistics is hardened with rate limiting, strict Zod validation, prompt-injection mitigation and output screening, with the API key never in model context; flagged drafts are discarded for vetted templates, and every computed figure carries a provenance line.',
     width: 1600,
     height: 700,
     draft: true,

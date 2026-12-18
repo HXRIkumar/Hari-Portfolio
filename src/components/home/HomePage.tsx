@@ -2,125 +2,28 @@ import Link from 'next/link'
 import { ArrowDown, ArrowUpRight, Mail } from 'lucide-react'
 import { Github, Linkedin } from '@/components/ui/icons/BrandIcons'
 import { profile } from '@/content/profile'
-import { caseStudies, type CaseStudy } from '@/content/case-studies'
+import { caseStudies } from '@/content/case-studies'
 import { contributions } from '@/content/open-source'
 import { sideProjects, skillGroups } from '@/content/more-work'
 import { ScrollStory, type StoryCard } from './ScrollStory'
+import { WorkCards } from './WorkCards'
 import './home.css'
 
 const proof = [
   { value: '~177', label: 'production PRs across 12 repositories in six months', source: 'Xeno · FDE intern' },
-  { value: '114/114', label: 'live eval runs passed, with 0 of 864 numbers ungrounded', source: 'Loop · AI agent' },
+  { value: '126/126', label: 'live eval runs passed, with 0 of 953 numbers ungrounded', source: 'Loop · AI agent' },
   { value: '39/39', label: 'replay-eval cases stayed grounded, behind 1,804 backend tests', source: 'Axiom · TalbotIQ' },
   { value: '15 min', label: 'per tread-pattern concept, down from 11–15 hours of manual CAD work (estimated)', source: 'ATTP · Apollo Tyres' },
 ]
 
-// From Hari's career context (Dec 2026).
-const path = [
-  { when: 'Dec 2025 – Jan 2026', org: 'Tata Electronics, Hosur', role: 'Data Analyst Intern' },
-  { when: 'Apr – Oct 2026', org: 'Apollo Tyres', role: 'R&D industry project (software)' },
-  { when: 'May – Nov 2026', org: 'TalbotIQ', role: 'Software Engineering Intern (AI / Full-Stack)' },
-  { when: 'Jul – Dec 2026', org: 'Xeno', role: 'Forward Deployed Engineer Intern' },
-  { when: '2023 – 2027', org: 'SRM Institute of Science and Technology', role: 'B.Tech CSE · CGPA 9.08' },
+// From Hari's career context (Dec 2026). Most recent first; education last.
+const experience = [
+  { org: 'Xeno', role: 'Forward Deployed Engineer Intern', when: 'Jul – Dec 2026', logo: 'xeno' },
+  { org: 'TalbotIQ', place: 'Malaysia', role: 'Software Engineering Intern · AI / Full-Stack', when: 'May – Nov 2026', logo: 'talbotiq' },
+  { org: 'Apollo Tyres', role: 'R&D industry project · software', when: 'Apr – Oct 2026', logo: 'apollo-tyres' },
+  { org: 'Tata Electronics', place: 'Hosur', role: 'Data Analyst Intern', when: 'Dec 2025 – Jan 2026', logo: 'tata' },
+  { org: 'SRM Institute of Science and Technology', role: 'B.Tech CSE · CGPA 9.08', when: '2023 – 2027', logo: 'srm', education: true },
 ]
-
-const principles = [
-  {
-    title: 'Ground it',
-    body: 'Agents read real data through narrow tools and cite the numbers they pulled. When a trace shows a model inventing figures, the architecture changes, not just the prompt.',
-    proof: 'Loop · Axiom',
-  },
-  {
-    title: 'Gate it',
-    body: 'Where a mistake is expensive, the AI proposes and a person approves — enforced as a state machine and an audit log, not a checkbox.',
-    proof: 'Axiom · Loop',
-  },
-  {
-    title: 'Measure it',
-    body: 'Evals and tests before release; simulations and estimates labelled as exactly that. If a model is the wrong tool, the measurement says so.',
-    proof: 'Axiom evals · CHECKMATE',
-  },
-  {
-    title: 'Own it in production',
-    body: 'Every production change ships with a backup and a rollback that is ready to run. When something breaks, I find the root cause in the data, not the dashboard.',
-    proof: 'Xeno · on-call & RCAs',
-  },
-]
-
-function statusTone(status: string) {
-  if (/R&D|simulated/i.test(status)) return 'amber'
-  if (/production|deployed|delivered/i.test(status)) return 'mint'
-  return 'blue'
-}
-
-function CaseStudyArticle({ study, index }: { study: CaseStudy; index: number }) {
-  const headingId = `case-${study.id}`
-  return (
-    <article className="case" aria-labelledby={headingId}>
-      <div className="case__aside">
-        <p className="case__index" aria-hidden>{String(index + 1).padStart(2, '0')}</p>
-        <p className="case__org">{study.org}</p>
-        <h3 id={headingId} className="case__title">{study.title}</h3>
-        <p className="case__meta">{study.meta}</p>
-        <p className="status" data-tone={statusTone(study.status)}>
-          <span aria-hidden className="status__dot" />
-          {study.status}
-        </p>
-        <p className="case__summary">{study.summary}</p>
-        <p className="case__highlight">{study.highlight}</p>
-        {study.links?.length ? (
-          <ul className="case__links">
-            {study.links.map((link) => {
-              const external = link.href.startsWith('http')
-              return (
-                <li key={link.href}>
-                  {external ? (
-                    <a href={link.href} target="_blank" rel="noopener noreferrer">
-                      {link.label}
-                      <ArrowUpRight size={14} aria-hidden />
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  ) : (
-                    <Link href={link.href}>{link.label}<ArrowUpRight size={14} aria-hidden /></Link>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        ) : null}
-      </div>
-      <div className="case__body">
-        <section aria-label="Problem" className="case__block">
-          <h4 className="case__label">Problem</h4>
-          <p>{study.problem}</p>
-        </section>
-        <section aria-label="What I built" className="case__block">
-          <h4 className="case__label">What I built</h4>
-          <ul className="token-list">
-            {study.built.map((item) => <li key={item}>{item}</li>)}
-          </ul>
-        </section>
-        <section aria-label="Result" className="case__block case__result">
-          <h4 className="case__label">Result</h4>
-          <ul className="token-list">
-            {study.result.map((item) => <li key={item}>{item}</li>)}
-          </ul>
-        </section>
-        <section aria-label="What I learned" className="case__block">
-          <h4 className="case__label">What I learned</h4>
-          <p className="case__learned">{study.story.learned}</p>
-        </section>
-        <section aria-label="Stack" className="case__block">
-          <h4 className="case__label">Stack</h4>
-          <ul className="stack">
-            {study.stack.map((tech) => <li key={tech}>{tech}</li>)}
-          </ul>
-        </section>
-        {study.note ? <p className="case__note">{study.note}</p> : null}
-      </div>
-    </article>
-  )
-}
 
 // The story's "Skills" stop: a short list; the full map is in the Skills section.
 const skills = ['LLM agents & evals', 'Customer integrations', 'Python · Java · TypeScript', 'FastAPI · Django · Spring Boot',
@@ -176,15 +79,20 @@ export function HomePage() {
         </ul>
       </section>
 
-      <section className="path" aria-labelledby="path-title">
+      <section className="xp" aria-labelledby="xp-title">
         <div className="page-container">
-          <h2 id="path-title" className="label-mono">Path so far</h2>
-          <ol className="path__list">
-            {path.map((step) => (
-              <li key={step.org} className="path__step">
-                <span className="path__when">{step.when}</span>
-                <span className="path__org">{step.org}</span>
-                <span className="path__role">{step.role}</span>
+          <h2 id="xp-title" className="label-mono">Experience</h2>
+          <ol className="xp__list">
+            {experience.map((step) => (
+              <li key={step.org} className="xp__item" data-education={step.education ? '' : undefined}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/images/logos/${step.logo}.webp`} alt="" width={48} height={48} className="xp__logo"
+                  loading="lazy" decoding="async" />
+                <div className="xp__text">
+                  <p className="xp__org">{step.org}{step.place ? <span className="xp__place"> · {step.place}</span> : null}</p>
+                  <p className="xp__role">{step.role}</p>
+                  <p className="xp__when">{step.education ? 'Education · ' : ''}{step.when}</p>
+                </div>
               </li>
             ))}
           </ol>
@@ -195,12 +103,10 @@ export function HomePage() {
         <div className="page-container">
           <header className="section__head">
             <p className="label-mono">Selected work</p>
-            <h2 id="work-title" className="section__title">Five projects, problem to result.</h2>
-            <p className="section__lede">
-              Problem → what I built → result. Measured unless marked; confidential details stay out.
-            </p>
+            <h2 id="work-title" className="section__title">Five projects, and what they changed.</h2>
+            <p className="section__lede">Measured unless marked. Each card opens the full case study.</p>
           </header>
-          {caseStudies.map((study, index) => <CaseStudyArticle key={study.id} study={study} index={index} />)}
+          <WorkCards studies={caseStudies} />
           <p className="section__more">
             <Link href="/work">More projects — PulsePoll, RetailIQ, TalentGraph and others <ArrowUpRight size={14} aria-hidden /></Link>
           </p>
@@ -211,7 +117,7 @@ export function HomePage() {
         <div className="page-container">
           <header className="section__head">
             <p className="label-mono">More AI work</p>
-            <h2 id="more-title" className="section__title">Research, agents and NLP.</h2>
+            <h2 id="more-title" className="section__title">Evals, retrieval and computer vision.</h2>
           </header>
           <ul className="more">
             {sideProjects.map((p) => (
@@ -224,6 +130,10 @@ export function HomePage() {
                   </a>
                 </h3>
                 <p>{p.summary}</p>
+                <p className="more__metric">
+                  <span className="more__value">{p.metric.value}</span>
+                  <span className="more__label">{p.metric.label}</span>
+                </p>
                 <ul className="stack">
                   {p.stack.map((tech) => <li key={tech}>{tech}</li>)}
                 </ul>
@@ -255,25 +165,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="section section--tint" aria-labelledby="principles-title">
-        <div className="page-container">
-          <header className="section__head">
-            <p className="label-mono">How I work</p>
-            <h2 id="principles-title" className="section__title">Forward-deployed habits, with receipts.</h2>
-          </header>
-          <ul className="principles">
-            {principles.map((p) => (
-              <li key={p.title} className="principle">
-                <h3 className="principle__title">{p.title}</h3>
-                <p>{p.body}</p>
-                <p className="principle__proof">Seen in: {p.proof}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section id="open-source" className="section" aria-labelledby="oss-title">
+      <section id="open-source" className="section section--tint" aria-labelledby="oss-title">
         <div className="page-container">
           <header className="section__head">
             <p className="label-mono">Open source</p>

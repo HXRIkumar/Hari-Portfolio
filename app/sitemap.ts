@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { siteConfig } from '@/content/site'
 import { projectSlugs } from '@/content/projects'
+import { caseStudies } from '@/content/case-studies'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteConfig.url
@@ -22,5 +23,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }))
 
-  return [...staticRoutes, ...projectRoutes]
+  // Loop's case study is its project page; the others have their own.
+  const caseRoutes = caseStudies
+    .filter((study) => !study.links?.some((link) => link.href.startsWith('/')))
+    .map((study) => ({
+      url: `${base}/case-studies/${study.id}`,
+      lastModified: now,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    }))
+
+  return [...staticRoutes, ...projectRoutes, ...caseRoutes]
 }

@@ -35,8 +35,10 @@ export const contentopsProject: Project = {
     'No social content is posted by the public demo.',
   ],
   stack: ['n8n', 'Node.js', 'SQLite', 'HTTP APIs', 'Human approval', 'OpenAI adapter', 'Notion adapter', 'Telegram adapter'],
-  cover: { src: '/images/projects/contentops-n8n/architecture.svg', alt: 'ContentOps architecture: n8n validation, review and delivery with a local Node.js and SQLite service', width: 1600, height: 1000 },
-  gallery: [],
+  cover: { src: '/images/projects/contentops-n8n/showcase.webp', alt: 'ContentOps interactive walkthrough: a sample draft and its decision trail awaiting human review', width: 1600, height: 1000 },
+  gallery: [
+    { src: '/images/projects/contentops-n8n/architecture.svg', alt: 'ContentOps architecture: n8n validation, review and delivery with a local Node.js and SQLite service', width: 1600, height: 1000 },
+  ],
   links: [
     { label: 'Explore interactive walkthrough', href: '/demo/contentops' },
     { label: 'Download source package', href: '/downloads/contentops/contentops-starter.tgz' },

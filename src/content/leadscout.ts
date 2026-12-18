@@ -54,8 +54,8 @@ export const leadScoutProject: Project = {
   ],
   stack: ['Python', 'SQLite', 'BM25', 'HTML reports', 'Provider adapters', 'pytest'],
   cover: {
-    src: '/images/projects/leadscout/report-preview.svg',
-    alt: 'Illustrative LeadScout report preview showing a diagnosis, evidence and source checks',
+    src: '/images/projects/leadscout/showcase.webp',
+    alt: 'LeadScout commands from its README, with the measured extraction precision: 92.3%, up from 10.5%',
     width: 1600,
     height: 1000,
   },

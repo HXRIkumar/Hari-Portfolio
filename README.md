@@ -1,26 +1,45 @@
-# Hari K — Portfolio OS
+# Hari K — portfolio
 
-Use Node.js 22.19 or later within 22.x. Open a terminal in the extracted
-`hari-portfolio` folder and run these commands in order.
+Portfolio of an AI & Forward Deployed Engineer. A scroll-driven 3D model of an AI system, built in Blender, tells the story; five case studies and their measured results back it up.
+
+![The home page: a 3D AI system beside the hero copy](docs/screenshot.webp)
+
+## What's interesting
+
+- **A 3D story that costs almost nothing up front.** The page paints a poster first. three.js, the model and its lighting bake load only after the visitor interacts or the page goes idle: about 630 KB, roughly 360 KB over the wire. Reduced motion, Save-Data, low-memory devices and missing WebGL2 keep the poster.
+- **Baked, not lit.** The scene is modelled and light-baked in Blender, exported to glTF with meshopt, and rendered unlit. The camera follows scroll through five chapters, framed so the model never covers the copy.
+- **Case studies as stacked cards.** CSS `position: sticky` plus scroll-driven animations, with no scroll listeners. Browsers without scroll-timeline support simply stack the cards.
+- **Every number has a source.** Copy lives in typed files under `src/content/`, and each metric is measured, or labelled as an estimate or a simulation.
+- **Checked in CI.** Strict TypeScript, ESLint, release-asset checks, `npm audit`, a production build, and Playwright end-to-end tests with axe accessibility scans.
+
+## Stack
+
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · React Three Fiber + drei · three.js · Blender · Playwright · axe-core · GitHub Actions
+
+## Run it
+
+Requires Node.js 22.
 
 ```sh
 npm ci
-npm run dev -- --port 3001
+npm run dev        # http://localhost:3000
 ```
 
-Open [the studio](http://localhost:3001/) and press Enter to explore the
-portfolio. [Open the desktop directly](http://localhost:3001/os) to skip
-the camera transition. Press Ctrl+C in the terminal to stop the server.
+```sh
+npm run typecheck && npm run lint
+npm run test:e2e   # production build + Playwright
+```
 
-For a production preview, stop the development server and run
-`npm run build`, followed by `npm run start -- --port 3001`.
+## Layout
 
-## Editing
+```
+app/                         routes: home, /work, /work/[slug], /case-studies/[id], /contact
+src/content/                 all copy, case studies and metrics
+src/components/home/         hero, scroll story, work cards
+src/components/home/scene/   three.js scene, camera path, story timing
+scripts/blender/ai-scene/    Blender build script for the 3D scene
+scripts/build-covers.mjs     project cover images
+e2e/                         Playwright tests
+```
 
-- Portfolio content lives in `src/content/`.
-- The editable Blender scene is `assets/studio/hari-studio-v6.blend`.
-- The website loads the exported models from `public/models/`.
-- See [Studio sources](docs/STUDIO-SOURCES.md) and [licenses](docs/licenses/)
-  for credits. This archive contains the current scene and selected source
-  assets. Historical Blender revisions and previous QA captures referenced
-  in the documentation are kept separately.
+Third-party asset credits are in [docs/STUDIO-SOURCES.md](docs/STUDIO-SOURCES.md) and [docs/licenses](docs/licenses/).

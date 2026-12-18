@@ -4,33 +4,42 @@ export interface SideProject {
   title: string
   kind: string
   summary: string
+  /** One measured result, quoted from the repo's own results file. */
+  metric: { value: string; label: string }
   stack: string[]
   href: string
 }
 
 export const sideProjects: SideProject[] = [
   {
-    title: 'AURA',
-    kind: 'Research · LLM reliability',
+    title: 'AgentProof',
+    kind: 'RAG · evals',
     summary:
-      'Can LLMs make reliable data-preprocessing decisions? An agentic framework that tests information sufficiency and scores the model against an oracle, without exposing raw data.',
-    stack: ['Python', 'LangGraph', 'LLMs'],
-    href: 'https://github.com/HXRIkumar/AURA-A-Privacy-Preserving-Agentic-Framework-for-LLM-Guided-Autonomous-Data-Preprocessing',
+      'Cited support-reply drafts from versioned docs: hybrid retrieval, a typed LLM draft, exact-quote checks, a critic and human review.',
+    // reports/ANSWER_FINDINGS.md: 64-case suite, independent offline auditor.
+    metric: { value: '+18.8 pts', label: 'correct answers, 38/64 → 50/64 (95% CI +9.4 to +29.7)' },
+    stack: ['Python', 'FastAPI', 'sentence-transformers', 'BM25', 'MLX', 'React'],
+    href: 'https://github.com/HXRIkumar/AgentProof',
   },
   {
-    title: 'Smart Resume Analyser',
-    kind: 'Multi-agent platform',
-    summary: 'Multi-agent résumé analysis: specialised agents parse, score and explain a résumé against a role.',
-    stack: ['Python', 'FastAPI', 'LangGraph', 'React'],
-    href: 'https://github.com/HXRIkumar/Smart-Resume-Analyzer-AI-Powered-Multi-Agent-Platform',
+    title: 'LeadScout',
+    kind: 'Grounded extraction · CLI',
+    summary:
+      'Turns public company pages into cited research briefs, and drops any claim it cannot quote from the fetched page.',
+    // eval/RESULTS.md: 26 hand-labelled pages; tuned on the same pages, so optimistic.
+    metric: { value: '92.3%', label: 'extraction precision on 26 labelled pages, up from 10.5%' },
+    stack: ['Python', 'SQLite', 'BM25', 'pytest'],
+    href: 'https://github.com/HXRIkumar/Leadscout',
   },
   {
-    title: 'TalkSense',
-    kind: 'NLP moderation · HackPick finalist',
+    title: 'AETHER',
+    kind: 'Computer vision · benchmarking',
     summary:
-      'Context-aware hate-speech and sarcasm moderation combining a RoBERTa classifier with an LLM. Top 30 of 800+ teams at HackPick.',
-    stack: ['Python', 'RoBERTa', 'LLMs'],
-    href: 'https://github.com/HXRIkumar/TalkSense',
+      'Adaptive video inference: runs the detector only on tiles that motion and track uncertainty point to, with an audit command that recomputes every metric.',
+    // runs/comparison.csv, Tesla T4: 1,300 → 452 calls; 4.99 → 8.47 FPS; IDF1 62.4% → 62.1%.
+    metric: { value: '~65%', label: 'fewer detector calls than exhaustive tiling, at similar tracking accuracy' },
+    stack: ['Python', 'YOLO11', 'Object tracking', 'Tesla T4'],
+    href: 'https://github.com/HXRIkumar/AETHER',
   },
 ]
 

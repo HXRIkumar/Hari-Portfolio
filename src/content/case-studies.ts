@@ -13,9 +13,16 @@ export interface CaseStudyLink {
   href: string
 }
 
+export interface CaseStudyMetric {
+  value: string
+  label: string
+}
+
 export interface CaseStudy {
   id: string
   org: string
+  /** Square logo tile; projects without an employer get a monogram. */
+  logo?: string
   title: string
   /** Role · dates */
   meta: string
@@ -25,6 +32,8 @@ export interface CaseStudy {
   summary: string
   /** The skimmable headline evidence (measured, or labelled otherwise). */
   highlight: string
+  /** Two or three numbers for the home card; estimates and simulations say so in the label. */
+  metrics: CaseStudyMetric[]
   /** One line each for the 3D story card. `learned` is drawn from decisions in the repo/docs. */
   story: { problem: string; built: string; learned: string }
   problem: string
@@ -39,11 +48,16 @@ export interface CaseStudy {
 export const caseStudies: CaseStudy[] = [
   {
     id: 'xeno',
+    logo: '/images/logos/xeno.webp',
     org: 'Xeno',
     title: 'Forward Deployed Engineer Intern',
     meta: 'Retail CRM & loyalty SaaS · Jul – Dec 2026 · remote',
     status: 'Production · customer-facing',
     highlight: '~177 PRs across 12 repos · race condition fixed under 100 concurrent ops',
+    metrics: [
+      { value: '~177', label: 'production PRs across 12 repositories in six months' },
+      { value: '100', label: 'concurrent operations: the duplicate-hierarchy race, fixed with Redis locks' },
+    ],
     story: {
       problem: 'National retail brands needed integrations, consent and loyalty sites changed live, without losing data.',
       built: 'Loyalty microsites, POS/SFTP/webhook pipelines, consent tooling and Claude Code agents.',
@@ -71,11 +85,17 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: 'talbotiq',
+    logo: '/images/logos/talbotiq.webp',
     org: 'TalbotIQ',
     title: 'Axiom — AI-assisted performance management',
-    meta: 'Software Engineering Intern (AI / Full-Stack) · May – Nov 2026',
+    meta: 'Software Engineering Intern (AI / Full-Stack) · Malaysia · May – Nov 2026',
     status: 'Deployed on GCP',
     highlight: '39/39 eval cases grounded · 1,804 tests',
+    metrics: [
+      { value: '39/39', label: 'replay-eval cases stayed in scope and grounded' },
+      { value: '1,804', label: 'backend tests passing, plus 538 AI unit tests' },
+      { value: '~$0.06', label: 'for a full live-model eval run' },
+    ],
     story: {
       problem: 'AI-written performance reviews are a liability unless a person stays in charge.',
       built: 'A multi-tenant HR platform where the AI proposes and a person approves.',
@@ -102,11 +122,16 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: 'apollo-tyres',
+    logo: '/images/logos/apollo-tyres.webp',
     org: 'Apollo Tyres',
     title: 'ATTP — CAD tread-pattern tuning workbench',
     meta: 'R&D industry project (software) · Apr – Oct 2026',
     status: 'Delivered to R&D',
     highlight: '11–15 h → ~15 min per concept (estimated) · 2,360 tests',
+    metrics: [
+      { value: '~15 min', label: 'per tread concept, from 11–15 hours by hand (team estimate)' },
+      { value: '2,360', label: 'automated tests at the final freeze' },
+    ],
     story: {
       problem: 'Engineers tuned tread geometry by hand, re-measuring after every edit.',
       built: 'A CAD workbench that automates land-sea tuning and re-measures every export.',
@@ -135,7 +160,12 @@ export const caseStudies: CaseStudy[] = [
     title: 'AI marketing co-pilot with a human in the loop',
     meta: 'AI marketing CRM agent · solo build, 2026',
     status: 'Open source',
-    highlight: '114/114 live eval runs · p95 9.4 s · ~$0.002/request',
+    highlight: '126/126 live eval runs · 0 ungrounded numbers · ~$0.002/request',
+    metrics: [
+      { value: '126/126', label: 'live eval runs passed (42 cases × 3); 0 of 953 numbers ungrounded' },
+      { value: '87.5% → 100%', label: 'pass rate from prompt v1 to v5, as the evals found failures' },
+      { value: '~$0.002', label: 'per request, with p95 latency of 10.5 s' },
+    ],
     story: {
       problem: 'Marketers launch campaigns and never learn what actually worked.',
       built: 'A CRM agent that proposes campaigns with evidence, then waits for approval.',
@@ -147,19 +177,20 @@ export const caseStudies: CaseStudy[] = [
       'Marketers have to decide who to talk to, what to say and which channel to use, and then never find out whether it worked, so the next campaign is a guess.',
     built: [
       'A tool-calling agent that proposes audience, message, channel and expected impact, shows its evidence, and waits for a human to approve.',
-      'Evals in CI on every PR: a 38-case golden set with deterministic graders on Promptfoo, record/replay, and a 90% gate. Prompt versions v1–v5 each fixed failures the evals found.',
+      'Evals in CI on every PR: a 42-case golden set with deterministic graders on Promptfoo, record/replay, and a 90% gate. Prompt versions v1–v5 each fixed failures the evals found.',
       'Tracing with OpenTelemetry (GenAI conventions) into Langfuse: latency, tokens and cost per run.',
       'An MCP server (stdio and Streamable HTTP) exposing the tools, scoped to the caller’s customers.',
       'A delivery service with a queue, idempotent receipts, retries and a dead-letter queue; revenue is attributed back to the campaign.',
     ],
     result: [
-      '3 live runs of the 38-case golden set: 114/114 passed, 0 of 864 numbers ungrounded.',
-      'p95 latency 9.4 s at about $0.002 per request; 158 CRM tests passing.',
+      '3 live runs of the 42-case golden set: 126/126 passed, 0 of 953 numbers ungrounded (v1 scored 87.5%, with 6 invented numbers).',
+      'p95 latency 10.5 s at about $0.002 per request.',
     ],
     stack: ['TypeScript', 'Next.js', 'React', 'Node.js', 'Express', 'Prisma', 'PostgreSQL', 'Zod', 'OpenAI',
       'Promptfoo', 'OpenTelemetry', 'Langfuse', 'MCP', 'Docker', 'GitHub Actions'],
     links: [
-      { label: 'Source on GitHub', href: 'https://github.com/HXRIkumar/xeno-loop' },
+      { label: 'Source on GitHub', href: 'https://github.com/HXRIkumar/loopwise' },
+      { label: 'Eval history', href: 'https://github.com/HXRIkumar/loopwise/tree/night-1218/apps/crm/evals/history' },
       { label: 'Full case study', href: '/work/loop-ai-marketing-copilot' },
     ],
   },
@@ -170,6 +201,10 @@ export const caseStudies: CaseStudy[] = [
     meta: 'Computer-vision R&D · 2026',
     status: 'R&D · simulated results only',
     highlight: 'Simulated: 2 of 2 swaps flagged where scans saw none',
+    metrics: [
+      { value: '2 of 2', label: 'packing swaps flagged where scans saw none (simulated)' },
+      { value: '9/9', label: 'generated scenarios correct, vs 5/9 with position alone' },
+    ],
     story: {
       problem: 'Lookalike items land in the wrong bag while every scan still matches.',
       built: 'A one-camera video pipeline that flags the swap before the bag is sealed.',

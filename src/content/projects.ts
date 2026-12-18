@@ -61,7 +61,7 @@ const projectCatalog: Project[] = [
       'Next.js',
       'React',
       'TypeScript',
-      'LangGraph-style agent loop',
+      'Tool-calling agent loop',
       'OpenAI (gpt-4.1-mini)',
       'Prisma',
       'Supabase Postgres',
@@ -71,10 +71,10 @@ const projectCatalog: Project[] = [
       'Render',
     ],
     cover: {
-      src: '/images/projects/loop-ai-marketing-copilot/cover.webp',
-      alt: 'Loop dashboard — campaign KPIs, revenue distribution, and customer activity',
+      src: '/images/projects/loop-ai-marketing-copilot/showcase.webp',
+      alt: 'Loop analytics: channel performance, delivery funnel and attributed revenue',
       width: 1600,
-      height: 923,
+      height: 1000,
     },
     gallery: [
       {
@@ -117,7 +117,7 @@ const projectCatalog: Project[] = [
       'The hosted demo login was unavailable during verification on 20 September 2026 because its configured Supabase database endpoint no longer resolved; the live link is withheld until data and deployment are restored.',
       'The public build is product proof, not a claim of paid-client use or production scale.',
     ],
-    links: [{ label: 'View source', href: 'https://github.com/HXRIkumar/xeno-loop' }],
+    links: [{ label: 'View source', href: 'https://github.com/HXRIkumar/loopwise' }],
   },
   {
     slug: 'talentgraph-ai',
@@ -160,10 +160,10 @@ const projectCatalog: Project[] = [
     ],
     stack: ['FastAPI', 'Python', 'LangGraph', 'sentence-transformers (MiniLM)', 'PostgreSQL', 'React', 'Docker'],
     cover: {
-      src: '/images/projects/talentgraph-ai/cover.webp',
-      alt: 'TalentGraph AI dashboard — résumé upload, score breakdown, and skills-gap analysis',
+      src: '/images/projects/talentgraph-ai/showcase.webp',
+      alt: 'TalentGraph AI skill graph: present and adjacent skills with the grounded reason for each score',
       width: 1600,
-      height: 923,
+      height: 1000,
     },
     gallery: [
       {
@@ -234,21 +234,20 @@ const projectCatalog: Project[] = [
         title: 'Bounded autonomy',
         problem: 'Keep an autonomous agent bounded and safe.',
         solution:
-          'A LangGraph controller with a small Zod-style validated toolset (inspect / execute / validate) and a hard step-limit (max 15 actions), so the agent’s behaviour is auditable and can’t run away.',
+          'A LangGraph controller with a small validated toolset (inspect / execute / validate) and a hard step-limit (max 15 actions), so the agent’s behaviour is auditable and can’t run away.',
       },
     ],
     outcomes: [
       { label: 'Zero-trust', value: 'The LLM sees only sanitized metadata — never raw rows' },
       { label: 'Autonomous', value: 'Observe → reason → act loop with tool-calling, no manual config' },
-      { label: 'Benchmark scope', value: '7 datasets; current metric awaiting re-verification' },
       { label: 'Full-stack', value: 'FastAPI backend + React dashboard' },
     ],
     stack: ['Python', 'LangGraph', 'FastAPI', 'Groq', 'scikit-learn', 'Pandas', 'React', 'TypeScript'],
     cover: {
-      src: '/images/projects/aura-agentic-preprocessor/cover.webp',
-      alt: 'AURA pipeline complete — model performance metrics and the preprocessing steps applied',
+      src: '/images/projects/aura-agentic-preprocessor/showcase.webp',
+      alt: 'AURA pipeline results: model performance and the preprocessing steps applied',
       width: 1600,
-      height: 859,
+      height: 1000,
     },
     gallery: [
       {
@@ -305,7 +304,7 @@ const projectCatalog: Project[] = [
     summary:
       'A customer-intelligence console that turns transactions into retention insights — RFM segmentation, AI-generated campaigns grounded in live segment data, and loyalty analytics.',
     description:
-      "RetailIQ answers the questions before every retention decision: which customers are drifting, what they're worth, and what to send them. RFM quintile segmentation, campaign drafts generated against live segment statistics by Groq's llama-3.3-70b, and loyalty analytics — every computed figure carrying a provenance line stating source, basis, and time.",
+      "RetailIQ answers the questions before every retention decision: which customers are drifting, what they're worth, and what to send them. RFM segments over 200 seeded demo customers, campaign drafts generated against live segment statistics by Groq's llama-3.3-70b, and loyalty analytics — every computed figure carrying a provenance line stating source, basis, and time.",
     problem:
       'Retention teams drown in data but struggle to convert it into decisions — and general-purpose AI campaign tools happily hallucinate numbers or leak the API key through generation.',
     solution:
@@ -332,10 +331,10 @@ const projectCatalog: Project[] = [
     ],
     stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Groq (llama-3.3-70b)', 'Zod', 'Recharts', 'Vercel'],
     cover: {
-      src: '/images/projects/retailiq/cover.webp',
-      alt: 'RetailIQ overview — revenue, segment composition, and top customers',
+      src: '/images/projects/retailiq/showcase.webp',
+      alt: 'RetailIQ overview: revenue, customers, repeat purchase and segment composition',
       width: 1600,
-      height: 923,
+      height: 1000,
     },
     gallery: [
       {

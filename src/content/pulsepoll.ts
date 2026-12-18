@@ -61,12 +61,18 @@ export const pulsePollProject: Project = {
   ],
   stack: ['Go', 'Gin', 'React', 'TypeScript', 'MongoDB', 'Redis', 'WebSockets', 'Docker', 'Render'],
   cover: {
-    src: '/images/projects/pulsepoll/live-poll.png',
-    alt: 'PulsePoll live poll showing answer choices and synchronized results',
-    width: 1280,
-    height: 1024,
+    src: '/images/projects/pulsepoll/showcase.webp',
+    alt: 'PulsePoll landing page: a live poll card with results moving as votes arrive',
+    width: 1600,
+    height: 1000,
   },
   gallery: [
+    {
+      src: '/images/projects/pulsepoll/live-poll.png',
+      alt: 'PulsePoll live poll showing answer choices and synchronized results',
+      width: 1280,
+      height: 1024,
+    },
     {
       src: '/images/projects/pulsepoll/owner-dashboard.png',
       alt: 'PulsePoll owner dashboard for creating and managing polls',

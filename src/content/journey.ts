@@ -23,7 +23,7 @@ export const journey: JourneyStage[] = [
   {
     year: '2026',
     title: 'Agentic AI in Production',
-    body: 'Building agentic AI systems — LangGraph orchestration, grounded generation, human-in-the-loop — and shipping them: Loop, TalentGraph AI, AURA, RetailIQ.',
-    highlights: ['LangGraph orchestration', 'Grounded generation', 'Human-in-the-loop'],
+    body: 'Building agentic AI systems — agent orchestration, grounded generation, human-in-the-loop — and shipping them: Loop, TalentGraph AI, AURA, RetailIQ.',
+    highlights: ['Agent orchestration', 'Grounded generation', 'Human-in-the-loop'],
   },
 ]

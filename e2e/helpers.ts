@@ -65,6 +65,10 @@ export const ROUTES = [
   '/work/talentgraph-ai',
   '/work/aura-agentic-preprocessor',
   '/work/retailiq',
+  '/case-studies/xeno',
+  '/case-studies/talbotiq',
+  '/case-studies/apollo-tyres',
+  '/case-studies/checkmate',
 ] as const
 
 /** Duplicate experience entries remain directly usable but intentionally noindex. */

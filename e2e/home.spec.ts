@@ -23,23 +23,45 @@ test.describe('home: content', () => {
     expect(errors.failedRequests).toEqual([])
   })
 
-  test('five case studies each read Problem → What I built → Result → What I learned → Stack', async ({ page }) => {
+  test('five work cards show measured results and open a full case study', async ({ page }) => {
     await page.goto('/')
     const work = page.locator('#work')
-    const articles = work.locator('article')
-    await expect(articles).toHaveCount(5)
+    const cards = work.locator('article')
+    await expect(cards).toHaveCount(5)
     for (const name of ['Forward Deployed Engineer Intern', 'Axiom — AI-assisted performance management',
       'ATTP — CAD tread-pattern tuning workbench', 'AI marketing co-pilot with a human in the loop',
       'Catching wrong-bag packing with one camera']) {
       await expect(work.getByRole('heading', { level: 3, name })).toBeVisible()
     }
     for (let i = 0; i < 5; i++) {
-      const labels = await articles.nth(i).getByRole('heading', { level: 4 }).allTextContents()
-      expect(labels).toEqual(['Problem', 'What I built', 'Result', 'What I learned', 'Stack'])
+      await expect(cards.nth(i).getByRole('list', { name: 'Results' }).locator('li')).not.toHaveCount(0)
+      await expect(cards.nth(i).getByRole('link', { name: /Read the case study/ })).toHaveAttribute('href', /^\/(case-studies|work)\//)
     }
     // Simulated or estimated results must say so on the page.
     await expect(work.getByText('R&D · simulated results only')).toBeVisible()
-    await expect(work.getByText(/estimate, not a controlled study/)).toBeVisible()
+    await expect(work.getByText(/team estimate/)).toBeVisible()
+  })
+
+  test('a case study page reads Problem → What I built → Result → What I learned → Stack', async ({ page }) => {
+    const errors = collectErrors(page)
+    await page.goto('/case-studies/apollo-tyres')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('ATTP — CAD tread-pattern tuning workbench')
+    const labels = await page.locator('.case__body').getByRole('heading', { level: 2 }).allTextContents()
+    expect(labels).toEqual(['Problem', 'What I built', 'Result', 'What I learned', 'Stack'])
+    await expect(page.getByText(/estimate, not a controlled study/)).toBeVisible()
+    expect(errors.page).toEqual([])
+  })
+
+  test('experience lists every employer with its logo, most recent first', async ({ page }) => {
+    await page.goto('/')
+    const orgs = await page.locator('.xp__org').allTextContents()
+    expect(orgs.map((o) => o.split(' · ')[0])).toEqual(['Xeno', 'TalbotIQ', 'Apollo Tyres', 'Tata Electronics',
+      'SRM Institute of Science and Technology'])
+    const logos = page.locator('.xp__logo')
+    await expect(logos).toHaveCount(5)
+    for (const src of await logos.evaluateAll((imgs) => imgs.map((img) => (img as HTMLImageElement).getAttribute('src')))) {
+      expect((await page.request.get(src!)).status()).toBe(200)
+    }
   })
 
   test('open-source contributions link to the real PRs with their true state', async ({ page }) => {
