@@ -23,7 +23,8 @@ const projectCatalog: Project[] = [
     role: 'Full-stack / Agentic AI Engineer',
     category: 'ai',
     featured: true,
-    status: 'Case study',
+    status: 'Live',
+    primaryAction: { label: 'Try the live demo', href: 'https://xeno-loop-crm.vercel.app/login' },
     summary:
       'An AI co-pilot that proposes, executes, attributes, and learns from marketing campaigns — with a human approving every send.',
     description:
@@ -115,12 +116,17 @@ const projectCatalog: Project[] = [
       'The public repository contains the role-scoped interface, auth boundary and delivery service for inspection.',
       'The case study documents approval, event-processing and attribution decisions implemented in the codebase.',
       'On 20 September 2026, the repository passed 158 CRM tests and 12 channel-service tests plus a production build.',
+      'Evals run in CI on every pull request: a 42-case golden set gated at 90%; the latest live run passed 126/126.',
     ],
     limitations: [
-      'The hosted demo login was unavailable during verification on 20 September 2026 because its configured Supabase database endpoint no longer resolved; the live link is withheld until data and deployment are restored.',
+      'The live demo runs on seeded data for a fictional brand, with one-click reviewer logins.',
       'The public build is product proof, not a claim of paid-client use or production scale.',
     ],
-    links: [{ label: 'View source', href: 'https://github.com/HXRIkumar/loopwise' }],
+    links: [
+      { label: 'Try the live demo', href: 'https://xeno-loop-crm.vercel.app/login' },
+      { label: 'View source', href: 'https://github.com/HXRIkumar/loopwise' },
+      { label: 'Eval history', href: 'https://github.com/HXRIkumar/loopwise/tree/main/apps/crm/evals/history' },
+    ],
   },
   {
     slug: 'talentgraph-ai',
@@ -381,13 +387,13 @@ const projectCatalog: Project[] = [
 // Broken hosted demos stay below working proof until their access path is repaired.
 const projectOrder = [
   'pulsepoll',
+  'loop-ai-marketing-copilot',
   'retailiq',
   'agentproof',
   'leadscout',
   'talentgraph-ai',
   'contentops-n8n',
   'aura-agentic-preprocessor',
-  'loop-ai-marketing-copilot',
 ] as const
 
 export const projects: Project[] = projectOrder.map((slug) => {

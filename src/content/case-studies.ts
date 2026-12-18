@@ -190,7 +190,7 @@ export const caseStudies: CaseStudy[] = [
       'Promptfoo', 'OpenTelemetry', 'Langfuse', 'MCP', 'Docker', 'GitHub Actions'],
     links: [
       { label: 'Source on GitHub', href: 'https://github.com/HXRIkumar/loopwise' },
-      { label: 'Eval history', href: 'https://github.com/HXRIkumar/loopwise/tree/night-1218/apps/crm/evals/history' },
+      { label: 'Eval history', href: 'https://github.com/HXRIkumar/loopwise/tree/main/apps/crm/evals/history' },
       { label: 'Full case study', href: '/work/loop-ai-marketing-copilot' },
     ],
   },
