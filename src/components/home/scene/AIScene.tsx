@@ -485,7 +485,47 @@ function Scene({ active, still, story, onReady, onHover, onPick }: Omit<AISceneP
   </>
 }
 
+/**
+ * On-device check (open the site with `?fps`): live fps, p95 frame time, DPR,
+ * canvas size and GPU. Lets anyone verify smoothness on real hardware (e.g. a
+ * MacBook Air) instead of trusting a number measured on a faster machine.
+ */
+function FpsMeter() {
+  const { gl } = useThree()
+  const times = useRef<number[]>([])
+  const last = useRef(0)
+  useEffect(() => {
+    const el = document.createElement('div')
+    el.setAttribute('aria-hidden', 'true')
+    Object.assign(el.style, {
+      position: 'fixed', left: '12px', bottom: '12px', zIndex: '100', padding: '8px 10px', borderRadius: '8px',
+      background: 'rgba(6,10,20,0.85)', color: '#cfe0ff', font: '11px/1.5 ui-monospace, monospace', pointerEvents: 'none',
+    })
+    document.body.appendChild(el)
+    const ctx = gl.getContext()
+    const info = ctx.getExtension('WEBGL_debug_renderer_info')
+    const gpu = info ? String(ctx.getParameter(info.UNMASKED_RENDERER_WEBGL)) : 'GPU hidden'
+    const timer = window.setInterval(() => {
+      const sample = times.current.slice(-120)
+      if (!sample.length) return
+      const avg = sample.reduce((a, b) => a + b, 0) / sample.length
+      const p95 = [...sample].sort((a, b) => a - b)[Math.floor(sample.length * 0.95)]
+      const c = gl.domElement
+      el.textContent = `${(1000 / avg).toFixed(0)} fps · p95 ${p95.toFixed(1)} ms · DPR ${gl.getPixelRatio()} · ${c.width}×${c.height} · ${gpu}`
+    }, 500)
+    return () => { window.clearInterval(timer); el.remove() }
+  }, [gl])
+  useFrame(() => {
+    const now = performance.now()
+    if (last.current) times.current.push(now - last.current)
+    if (times.current.length > 240) times.current.splice(0, 120)
+    last.current = now
+  })
+  return null
+}
+
 export default function AIScene({ active, still, story, onReady, onDegrade, onHover, onPick }: AISceneProps) {
+  const [showFps] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('fps'))
   const [dpr, setDpr] = useState(() =>
     typeof window === 'undefined' ? 1 : Math.min(window.devicePixelRatio || 1, still !== undefined ? 2 : 1.5))
   const declines = useRef(0)
@@ -510,6 +550,7 @@ export default function AIScene({ active, still, story, onReady, onDegrade, onHo
       }}
     />}
     <Scene active={active} still={still} story={story} onReady={onReady} onHover={onHover} onPick={onPick} />
+    {showFps && still === undefined && <FpsMeter />}
   </Canvas>
 }
 

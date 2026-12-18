@@ -111,6 +111,19 @@ Lighthouse 90+.
      or two each), then it goes in honestly and you can defend it in interviews.
    - "TalbotIQ · part-time [verify]" left out of the copy until you confirm.
 
+10. **Verification (11:30 IST, current build, local `next start`, Apple M4):**
+    - Playwright full suite **172/172**; home + a11y 30/30 after the final copy fixes.
+    - Lighthouse medians (3 runs each): home desktop **100/100/100/100**, home mobile
+      **93/100/100/100**, /work mobile 95, /work desktop 100.
+    - 3D payload (v4): GLB 362 KB + room bake 127 KB + sled bake 142 KB + poster 109 KB
+      = **722 KiB raw, 459 KiB over the wire** (budget 3 MB). three.js stays out of the
+      first-load JS and loads only on intent.
+    - **60 fps on a MacBook Air is not measured here** (no Air available). The build
+      has an on-device meter: open `http://localhost:3001/?fps` on the Air to see live
+      fps, p95 frame time, DPR and GPU. On the M4 it holds a vsync-locked 60 fps at
+      DPR 1.5 (2160×1350); uncapped p95 is ~5 ms. The runtime drops DPR (1.5 → 1.25 → 1)
+      and finally falls back to the poster if frames stay below 45 fps.
+
 ## Next
 - Done since: v3 bake (raised-floor tiles, pod detail), hover-to-name + click-to-fly,
   WebKit 13/13, phone chapter carousel (stills captured from the live scene).

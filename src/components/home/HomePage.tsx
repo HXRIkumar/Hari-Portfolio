@@ -12,7 +12,7 @@ const proof = [
   { value: '~177', label: 'production PRs across 12 repositories in six months', source: 'Xeno · FDE intern' },
   { value: '114/114', label: 'live eval runs passed, with 0 of 864 numbers ungrounded', source: 'Loop · AI agent' },
   { value: '39/39', label: 'replay-eval cases stayed grounded, behind 1,804 backend tests', source: 'Axiom · TalbotIQ' },
-  { value: '11–15 h → 15 min', label: 'per tread-pattern concept with a CAD automation tool (estimated)', source: 'ATTP · Apollo Tyres' },
+  { value: '15 min', label: 'per tread-pattern concept, down from 11–15 hours of manual CAD work (estimated)', source: 'ATTP · Apollo Tyres' },
 ]
 
 // From Hari's career context (Dec 2026).
@@ -241,7 +241,7 @@ export function HomePage() {
           <header className="section__head">
             <p className="label-mono">Skills</p>
             <h2 id="skills-title" className="section__title">AI, integrations and the infrastructure under them.</h2>
-            <p className="section__lede">Every item here is used in the work above.</p>
+            <p className="section__lede">From the work above, my internships and my own projects.</p>
           </header>
           <dl className="skills">
             {skillGroups.map((group) => (
