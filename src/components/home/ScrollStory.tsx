@@ -12,7 +12,7 @@ import { BEATS, CHAPTERS, clamp01, createStoryState, envelope, heroFrame, poseAt
 const AIScene = dynamic(() => import('./scene/AIScene'), { ssr: false })
 
 /** Must match the story media query in home.css. */
-const STORY_QUERY = '(min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
+const STORY_QUERY = '(prefers-reduced-motion: no-preference)'
 
 const POSTER_ALT =
   'A dark 3D diorama of an AI system: GPU server racks feed a transformer model stack, helped by a retrieval store and agent tools; its output passes an evaluation gate before reaching production servers.'
@@ -57,11 +57,14 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
   const beats = useRef<HTMLDivElement>(null)
   const rail = useRef<HTMLOListElement>(null)
   const tip = useRef<HTMLDivElement>(null)
+  const skip = useRef<HTMLAnchorElement>(null)
   const story = useRef(createStoryState())
   const liveRef = useRef(false)
 
   const [intent, setIntent] = useState(false)
-  const decision = useCanRender3D(true, intent)
+  // The home story is light enough for modern phones; low-memory, Save-Data,
+  // reduced-motion and no-WebGL2 devices still get the poster.
+  const decision = useCanRender3D(true, intent, true)
   const [ready, setReady] = useState(false)
   const [settled, setSettled] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -131,6 +134,7 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
         hero.current.style.visibility = heroK < 0.01 ? 'hidden' : 'visible'
       }
       let scrim = 0
+      let scrimAll = 0
       beats.current?.querySelectorAll<HTMLElement>('[data-beat]').forEach((el) => {
         const id = el.dataset.beat ?? ''
         const k = id.startsWith('card-') ? state.cards[Number(id.slice(5))] ?? 0
@@ -139,14 +143,21 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
         el.style.transform = `translate3d(0, ${((1 - k) * 22).toFixed(1)}px, 0)`
         el.style.visibility = k < 0.01 ? 'hidden' : 'visible'
         if (el.classList.contains('beat--left')) scrim = Math.max(scrim, k)
+        scrimAll = Math.max(scrimAll, k)
       })
       // A soft shade behind left-hand captions keeps them readable over the scene.
       beats.current?.style.setProperty('--scrim', scrim.toFixed(3))
+      beats.current?.style.setProperty('--scrim-all', scrimAll.toFixed(3))
       // Progress rail: show once the story starts, mark the current chapter.
       if (rail.current) {
         const railK = clamp01((p - 0.05) / 0.04) * (1 - clamp01((p - 0.97) / 0.03))
         rail.current.style.opacity = String(railK)
         rail.current.style.visibility = railK < 0.01 ? 'hidden' : 'visible'
+        // The skip link appears once the story starts (the hero already has 'See the work').
+        if (skip.current) {
+          skip.current.style.opacity = String(railK)
+          skip.current.style.visibility = railK < 0.01 ? 'hidden' : 'visible'
+        }
         let current = -1
         CHAPTERS.forEach(([, at], i) => { if (p >= at - 0.09) current = i })
         rail.current.querySelectorAll('li').forEach((li, i) => li.toggleAttribute('data-current', i === current))
@@ -298,7 +309,8 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
           <h2 className="sr-only">The system, in five stops</h2>
           {/* A scrollable region must be keyboard-focusable (axe: scrollable-region-focusable). */}
           {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-          <ol tabIndex={0} role="region" aria-label="The system, in five stops">
+          <div className="story__stills-scroller" tabIndex={0} role="region" aria-label="The system, in five stops">
+          <ol>
             {STILLS.map((still) => (
               <li key={still.id}>
                 <picture>
@@ -311,9 +323,10 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
               </li>
             ))}
           </ol>
+          </div>
         </div>
 
-        <a href="#work" className="story__skip">
+        <a ref={skip} href="#work" className="story__skip">
           Skip to the work <ArrowDown size={14} aria-hidden />
         </a>
       </div>

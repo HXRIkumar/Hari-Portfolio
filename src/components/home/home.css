@@ -42,17 +42,20 @@
   display: none;
 }
 /* the story as stills (flow layout only) */
+.story__stills-scroller {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
 .story__stills ol {
   display: flex;
   gap: 1rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  width: max-content;
   padding: 0.25rem 1.5rem 1rem;
   list-style: none;
-  scrollbar-width: none;
 }
 .story__stills li {
-  flex: 0 0 min(80%, 22rem);
+  flex: 0 0 min(78vw, 22rem);
   scroll-snap-align: center;
 }
 .story__stills img {
@@ -175,8 +178,8 @@
   }
 }
 
-/* Story layout: desktop with a fine pointer and motion allowed. Must match STORY_QUERY. */
-@media (min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+/* Story layout: any screen with motion allowed. Must match STORY_QUERY in ScrollStory. */
+@media (prefers-reduced-motion: no-preference) {
   .story {
     display: block;
     height: 900vh;
@@ -390,7 +393,7 @@
 .story__rail {
   display: none;
 }
-@media (min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .story__rail {
     display: block;
     position: absolute;
@@ -486,6 +489,11 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-accent);
+}
+.story__skip {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s;
 }
 .story__skip:hover {
   color: var(--color-fg);
@@ -971,4 +979,76 @@
   font-size: 1.02rem;
   line-height: 1.45;
   color: var(--color-fg);
+}
+
+/* Compact story (phones, portrait tablets): copy on top, the scene in a band,
+   captions as a bottom card. Mirrors COMPACT framing in scene/story.ts. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 899px) {
+  .story {
+    height: 760vh;
+  }
+  .story__sticky {
+    height: 100vh;
+    height: 100svh;
+  }
+  .story__hero {
+    align-items: flex-start;
+    padding-top: 5.75rem;
+  }
+  .story__copy > * {
+    max-width: none;
+  }
+  .story__copy .hero__claim {
+    font-size: clamp(2.1rem, 8.6vw, 3rem);
+  }
+  .story__copy .hero__lede {
+    margin-top: 1rem;
+    font-size: 0.95rem;
+  }
+  .story__copy .hero__actions {
+    margin-top: 1.25rem;
+  }
+  .story__frame {
+    left: -12.5vw;
+    width: 125vw;
+    height: 70.3125vw;
+    top: calc(95svh - 70.3125vw);
+  }
+  .beat,
+  .beat--left,
+  .beat--right {
+    left: 1rem;
+    right: 1rem;
+    top: auto;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    margin-top: 0;
+    max-width: none;
+  }
+  .beat--card {
+    width: auto;
+    padding: 1.15rem 1.25rem;
+  }
+  .beat__title {
+    font-size: 1.65rem;
+  }
+  .beat--card .beat__title {
+    font-size: 1.3rem;
+  }
+  .beat__text {
+    font-size: 0.95rem;
+  }
+  .beat__chips li {
+    font-size: 0.68rem;
+  }
+  .story__beats::before {
+    opacity: var(--scrim-all, 0);
+    background: linear-gradient(0deg, oklch(0.12 0.022 262 / 0.92) 0%, oklch(0.12 0.022 262 / 0.7) 32%, transparent 58%);
+  }
+  .story__rail {
+    display: none;
+  }
+  .story__skip {
+    top: 5.25rem;
+    bottom: auto;
+  }
 }

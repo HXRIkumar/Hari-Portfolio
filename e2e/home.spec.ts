@@ -118,10 +118,30 @@ test.describe('home: 3D is an enhancement', () => {
 
   test.describe('phone', () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
-    test('a phone gets the poster, all content and no horizontal scroll', async ({ page }) => {
+    test('a phone gets the live story, framed for portrait, with no horizontal scroll', async ({ page }) => {
+      const errors = collectErrors(page)
+      await page.goto('/', { waitUntil: 'networkidle' })
+      await page.evaluate(() => window.scrollBy(0, 2))
+      await expect(page.locator('.hero-stage')).toHaveAttribute('data-state', 'live', { timeout: 30_000 })
+      await page.evaluate(() => {
+        const story = document.querySelector<HTMLElement>('.story')!
+        window.scrollTo(0, story.offsetTop + 0.2 * (story.offsetHeight - window.innerHeight))
+      })
+      await expect.poll(() => page.locator('[data-beat="card-0"]').evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.8)
+      // The caption sits at the bottom of the screen on phones.
+      const box = await page.locator('[data-beat="card-0"]').boundingBox()
+      expect(box!.y + box!.height).toBeGreaterThan(844 * 0.75)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+      await expect(page.locator('#work article')).toHaveCount(5)
+      expect(errors.page).toEqual([])
+    })
+
+    test('a low-memory phone keeps the poster and all content', async ({ page }) => {
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'deviceMemory', { configurable: true, get: () => 2 })
+      })
       await expectPosterOnly(page)
       await expect(page.locator('#work article')).toHaveCount(5)
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     })
   })
 

@@ -262,6 +262,7 @@ function Scene({ active, still, story, onReady, onHover, onPick }: Omit<AISceneP
     const hit = new THREE.Vector3()
     const canvas = gl.domElement
     const move = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return // touch scrolling is not hovering
       pointer.current.x = (event.clientX / window.innerWidth) * 2 - 1
       pointer.current.y = (event.clientY / window.innerHeight) * 2 - 1
       // Hover reveals the part's name — only on the hero shot, never as permanent tags.

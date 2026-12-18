@@ -103,8 +103,17 @@ export function cardIn(p: number, k: number): number {
   return envelope(p, [a + w * 0.12, a + w * 0.32, a + w * 0.7, a + w * 0.9])
 }
 
-/** Hero frame: right side of the viewport. Mirrors `.story__poster` in home.css. */
+/** Below this width the story uses the compact (phone/portrait) framing. */
+export const COMPACT = 900
+
+/** Hero frame. Desktop: right side of the viewport; compact: a wide band at the bottom.
+ * Mirrors `.story__frame` in home.css. */
 export function heroFrame(vw: number, vh: number): FrameRect {
+  if (vw < COMPACT) {
+    const w = 1.25 * vw
+    const h = (w * 9) / 16
+    return { x: -0.125 * vw, y: vh - h - 0.05 * vh, w, h }
+  }
   const w = 0.7 * vw
   const h = (w * 9) / 16
   return { x: 0.38 * vw, y: 0.53 * vh - h / 2, w, h }
@@ -112,6 +121,12 @@ export function heroFrame(vw: number, vh: number): FrameRect {
 
 function frameFor(spec: FrameSpec, vw: number, vh: number): FrameRect {
   if (spec.kind === 'hero') return heroFrame(vw, vh)
+  if (vw < COMPACT) {
+    // Portrait: the subject (camera target) centred in a band above the caption.
+    const w = Math.min(Math.max(vw, (vh * 16) / 9), 2.4 * vw) * (spec.zoom ?? 1)
+    const h = (w * 9) / 16
+    return { x: (vw - w) / 2, y: Math.max(0.1 * vh, 0.42 * vh - h / 2), w, h }
+  }
   const w = Math.max(vw, (vh * 16) / 9) * (spec.zoom ?? 1)
   const h = (w * 9) / 16
   return { x: (vw - w) / 2 + spec.shift * vw, y: (vh - h) / 2, w, h }

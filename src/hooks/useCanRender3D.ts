@@ -31,7 +31,7 @@ function hasWebGL2(): boolean {
  * always run; callers can defer the expensive GPU probe until explicit intent.
  * The default preserves the eager decision used by legacy cinematic callers.
  */
-export function useCanRender3D(enabled = true, probeWebGL = true): Render3DDecision {
+export function useCanRender3D(enabled = true, probeWebGL = true, allowPhones = false): Render3DDecision {
   const [decision, setDecision] = useState<Render3DDecision>('pending')
   const webGLSupported = useRef<boolean | null>(null)
 
@@ -52,7 +52,7 @@ export function useCanRender3D(enabled = true, probeWebGL = true): Render3DDecis
     const blocked =
       reduceMotion ||
       saveData ||
-      (coarse && smallScreen) ||
+      (!allowPhones && coarse && smallScreen) ||
       fewCores ||
       lowMemory
 
@@ -67,7 +67,7 @@ export function useCanRender3D(enabled = true, probeWebGL = true): Render3DDecis
     // Repeated intent or Strict Mode effects must not allocate more probes.
     if (webGLSupported.current === null) webGLSupported.current = hasWebGL2()
     setDecision(webGLSupported.current ? '3d' : 'poster')
-  }, [enabled, probeWebGL])
+  }, [enabled, probeWebGL, allowPhones])
 
   return decision
 }
