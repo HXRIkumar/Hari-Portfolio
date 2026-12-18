@@ -6,6 +6,7 @@ Headless only (the bake blocks Blender for a few minutes):
         -P scripts/blender/ai-scene/bake_export.py -- --out assets/ai-scene/build [--size 4096] [--samples 384]
 
 Outputs (in --out):
+    baked-sleds.png     (SIZE/2)² bake of the project sleds (their own, denser atlas)
     baked.png           SIZE² display-referred bake (COMBINED from the hero camera, AgX applied),
                         BakeUV of the `Static` mesh. Rendered unlit at runtime (<Canvas flat>).
     ai-scene-source.glb meshes: Static, Glow, Cells, Streams, Glass, Tool_*; empty `Scene meta`
@@ -133,47 +134,67 @@ def selection(objects):
                                      selected_editable_objects=objects)
 
 
-# One shared atlas: multi-object edit packs every island from every target together.
-with selection(targets):
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0, area_weight=0.0,
-                             correct_aspect=True, scale_to_bounds=False)
-    bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, rotate_method="ANY", scale=True, margin_method="SCALED",
-                            margin=0.003, shape_method="CONCAVE")
-    bpy.ops.object.mode_set(mode="OBJECT")
+def unwrap(objects):
+    """Smart-project + concave packing across `objects` into one UV square."""
+    with selection(objects):
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0, area_weight=0.0,
+                                 correct_aspect=True, scale_to_bounds=False)
+        bpy.ops.uv.select_all(action="SELECT")
+        bpy.ops.uv.pack_islands(rotate=True, rotate_method="ANY", scale=True, margin_method="SCALED",
+                                margin=0.003, shape_method="CONCAVE")
+        bpy.ops.object.mode_set(mode="OBJECT")
 
-img = bpy.data.images.new("AI lightmap (float)", SIZE, SIZE, alpha=False, float_buffer=True)
-img.colorspace_settings.name = "Linear Rec.709"
+
+def target_image(name, size, materials):
+    image = bpy.data.images.new(name, size, size, alpha=False, float_buffer=True)
+    image.colorspace_settings.name = "Linear Rec.709"
+    for mat in materials:
+        nt = mat.node_tree
+        node = nt.nodes.new("ShaderNodeTexImage")
+        node.image = image
+        nt.nodes.active = node
+    return image
+
+
+# The room gets the big atlas; the project sleds (seen in close-up) get their own,
+# much denser one. Sleds use single-user material copies so each bake has its own target.
+for sled in sleds:
+    for slot in sled.material_slots:
+        slot.material = slot.material.copy()
+        slot.material.name = slot.material.name.split('.')[0] + ' (sled)'
+unwrap([static])
+if sleds:
+    unwrap(sleds)
+SLED_SIZE = max(512, SIZE // 2)
+img = target_image("AI lightmap (float)", SIZE, {slot.material for slot in static.material_slots})
+sled_img = target_image("AI sleds (float)", SLED_SIZE, {slot.material for o in sleds for slot in o.material_slots}) if sleds else None
 baked_materials = {slot.material for o in targets for slot in o.material_slots}
-for mat in baked_materials:
-    nt = mat.node_tree
-    node = nt.nodes.new("ShaderNodeTexImage")
-    node.image = img
-    nt.nodes.active = node
 
 scene.render.bake.margin = 16
 scene.render.bake.margin_type = "EXTEND"
 # The camera flies through the scene, so bake view-independent lighting.
 scene.render.bake.view_from = "ABOVE_SURFACE"
 scene.render.bake.target = "IMAGE_TEXTURES"
-print(f"BAKE start {SIZE}² @ {SAMPLES} spp (static + {len(sleds)} sleds)", flush=True)
+print(f"BAKE start {SIZE}² @ {SAMPLES} spp (static) + {SLED_SIZE}² ({len(sleds)} sleds)", flush=True)
 # Pass A: the room with every sled pushed in.
 with selection([static]):
     bpy.ops.object.bake(type="COMBINED", margin=16, use_clear=True)
 print(f"BAKE pass A {time.time() - t0:.0f}s", flush=True)
-# Pass B: the sleds pulled out, so the GPU node revealed at runtime is lit, not black.
+# Pass B: sleds pulled out so the GPU node revealed at runtime is lit. Alternate sleds
+# go out together, so no sled ever shadows a neighbour (at runtime one is out at a time).
 if sleds:
     slide = sled_info["slide"]
-    for o in sleds:
-        o.location.y -= slide
-    scene.cycles.samples = max(48, SAMPLES // 2)  # small objects: half the samples is plenty
-    with selection(sleds):
-        bpy.ops.object.bake(type="COMBINED", margin=16, use_clear=False)
-    scene.cycles.samples = SAMPLES
-    for o in sleds:
-        o.location.y += slide
+    groups = [sleds[0::2], sleds[1::2]]
+    for n, group in enumerate(g for g in groups if g):
+        for o in group:
+            o.location.y -= slide
+        with selection(group):
+            bpy.ops.object.bake(type="COMBINED", margin=8, use_clear=(n == 0))
+        for o in group:
+            o.location.y += slide
+        print(f"BAKE pass B{n + 1} {time.time() - t0:.0f}s", flush=True)
 print(f"BAKE done in {time.time() - t0:.0f}s", flush=True)
 
 # ---- Save display-referred (AgX applied, exactly like the Cycles render) -------------------
@@ -181,6 +202,8 @@ scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGB"
 scene.render.image_settings.color_depth = "8"
 img.save_render(filepath=os.path.join(OUT, "baked.png"), scene=scene)
+if sled_img:
+    sled_img.save_render(filepath=os.path.join(OUT, "baked-sleds.png"), scene=scene)
 
 # ---- Export meshes ------------------------------------------------------------------
 for mat in baked_materials:  # the atlas ships separately as WebP

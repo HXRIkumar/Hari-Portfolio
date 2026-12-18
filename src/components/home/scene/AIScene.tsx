@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import { PerformanceMonitor, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
-import { BAKE_URL, CAMERA, MODEL_URL, PARALLAX } from './sceneConfig'
+import { BAKE_URL, CAMERA, MODEL_URL, PARALLAX, SLEDS_URL } from './sceneConfig'
 import { cellsShader, cloudShader, glassShader, glowShader, haloShader, streamShader, toolShader } from './shaders'
 import { poseAt, type FrameRect, type StoryState } from './story'
 
@@ -74,7 +74,7 @@ interface Packet { kind: string; curve: THREE.CatmullRomCurve3; length: number; 
 
 function Scene({ active, still, story, onReady, onHover, onPick }: Omit<AISceneProps, 'onDegrade'>) {
   const gltf = useGLTF(MODEL_URL)
-  const bake = useLoader(THREE.TextureLoader, BAKE_URL)
+  const [bake, sledBake] = useLoader(THREE.TextureLoader, [BAKE_URL, SLEDS_URL])
   const { camera, gl, invalidate, size } = useThree()
   const pointer = useRef({ x: 0, y: 0, sx: 0, sy: 0 })
   const time = useRef(still ?? 0)
@@ -82,10 +82,12 @@ function Scene({ active, still, story, onReady, onHover, onPick }: Omit<AISceneP
   const ready = useRef(false)
 
   const built = useMemo(() => {
-    bake.flipY = false
-    bake.colorSpace = THREE.SRGBColorSpace
-    bake.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy())
-    bake.needsUpdate = true
+    for (const texture of [bake, sledBake]) {
+      texture.flipY = false
+      texture.colorSpace = THREE.SRGBColorSpace
+      texture.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy())
+      texture.needsUpdate = true
+    }
 
     const root = gltf.scene.clone(true)
     const meta = parseMeta(gltf.scene)
@@ -103,6 +105,7 @@ function Scene({ active, still, story, onReady, onHover, onPick }: Omit<AISceneP
     }
 
     const unlit = new THREE.MeshBasicMaterial({ map: bake, toneMapped: false })
+    const sledUnlit = new THREE.MeshBasicMaterial({ map: sledBake, toneMapped: false })
     const shader = (src: { vertexShader: string; fragmentShader: string }, extra: Partial<THREE.ShaderMaterialParameters> = {}) =>
       new THREE.ShaderMaterial({ ...src, uniforms, toneMapped: false, ...extra })
     const additive = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }
@@ -133,7 +136,8 @@ function Scene({ active, still, story, onReady, onHover, onPick }: Omit<AISceneP
       if (!(object instanceof THREE.Mesh)) return
       object.frustumCulled = false
       switch ((object.parent?.userData.role as string | undefined) ?? role) {
-        case 'static': case 'sled': object.material = unlit; break
+        case 'static': object.material = unlit; break
+        case 'sled': object.material = sledUnlit; break
         case 'glow': object.material = materials.glow; shells.push([object, materials.glowShell]); break
         case 'cells': object.material = materials.cells; break
         case 'stream': object.material = materials.stream; shells.push([object, materials.streamShell]); break
@@ -242,8 +246,8 @@ function Scene({ active, still, story, onReady, onHover, onPick }: Omit<AISceneP
     beams.frustumCulled = false
     beams.renderOrder = 3
 
-    return { root, meta, uniforms, tools, sleds, curve, gateU, tokens, halos, packets, packetMesh, cloud, cloudUniforms, centers, beams, materials, unlit }
-  }, [gltf, bake, gl])
+    return { root, meta, uniforms, tools, sleds, sledUnlit, curve, gateU, tokens, halos, packets, packetMesh, cloud, cloudUniforms, centers, beams, materials, unlit }
+  }, [gltf, bake, sledBake, gl])
 
   useEffect(() => () => {
     for (const object of [built.tokens, built.halos, built.packetMesh, built.cloud, built.beams]) {
@@ -252,6 +256,7 @@ function Scene({ active, still, story, onReady, onHover, onPick }: Omit<AISceneP
     }
     Object.values(built.materials).forEach((m) => m.dispose())
     built.unlit.dispose()
+    built.sledUnlit.dispose()
   }, [built])
 
   const hovered = useRef<string | null>(null)

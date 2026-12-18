@@ -6,6 +6,8 @@
 export const SCENE_VERSION = 'v3'
 export const MODEL_URL = `/models/ai/ai-scene-${SCENE_VERSION}.glb`
 export const BAKE_URL = `/models/ai/ai-scene-bake-${SCENE_VERSION}.webp`
+/** The project sleds' own, denser bake (they are seen in close-up). */
+export const SLEDS_URL = `/models/ai/ai-scene-sleds-${SCENE_VERSION}.webp`
 export const POSTER = {
   src: `/posters/ai-scene-${SCENE_VERSION}.webp`,
   small: `/posters/ai-scene-${SCENE_VERSION}-sm.webp`,

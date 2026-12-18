@@ -45,8 +45,9 @@ argument above) whenever the assets change: `/models/*` and `/posters/*` are ser
   `streams`, `eval_gate`, `sleds` (`project_sleds` top→bottom = case-study order, `slide`).
 - The bake is **COMBINED, view-independent** (`ABOVE_SURFACE`) because the camera
   flies; AgX is applied at save time, so `Static` and the sleds are drawn unlit on a
-  `flat` canvas. **Two passes into one atlas**: the room with every sled pushed in,
-  then the sleds pulled out (so the GPU node revealed at runtime is lit, not black).
+  `flat` canvas. The room bakes into a 4096² atlas with every sled pushed in; the
+  project sleds bake into their own (SIZE/2)² atlas (`ai-scene-sleds-*.webp`), pulled
+  out in two staggered passes (alternate sleds) so none shadows a neighbour.
 
 ## Budgets (measured 18 Dec 2026)
 

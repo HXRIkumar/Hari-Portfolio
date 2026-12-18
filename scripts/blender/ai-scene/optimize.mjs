@@ -19,6 +19,13 @@ await sharp(path.join(src, 'baked.png'))
   .webp({ quality: 88, effort: 6, smartSubsample: true })
   .toFile(bakeOut)
 
+// The project sleds have their own denser atlas (seen in close-up).
+if (fs.existsSync(path.join(src, 'baked-sleds.png'))) {
+  await sharp(path.join(src, 'baked-sleds.png'))
+    .webp({ quality: 88, effort: 6, smartSubsample: true })
+    .toFile(path.join(outDir, `ai-scene-sleds-${version}.webp`))
+}
+
 const glbOut = path.join(outDir, `ai-scene-${version}.glb`)
 execFileSync('npx', ['-y', '@gltf-transform/cli@4.4.0', 'meshopt', path.join(src, 'ai-scene-source.glb'), glbOut,
   '--level', 'medium'], { stdio: 'inherit' })
