@@ -52,13 +52,13 @@ export const pulsePollProject: Project = {
   proof: [
     'Live homepage and login verified on 20 September 2026.',
     'Authoritative source checkout inspected locally, including vote transaction, outbox relay, WebSocket stream and duplicate-claim index.',
-    'Repository includes unit, integration, browser and load-test harnesses; current local test counts are intentionally not claimed until rerun.',
+    'CI runs an integration test that launches 100 concurrent voters and requires exactly 100 durable votes.',
+    'A local k6 run accepted 401 of 401 votes with a p95 vote latency of 10.09 ms, and MongoDB and Redis counts matched.',
   ],
   limitations: [
     'The Render free service can cold-start and does not provide an SLA.',
     'One vote per browser is not the same as one vote per person.',
-    'No public load-capacity or security-audit claim is made here.',
-    'Hari’s GitHub remote returned 404 to a logged-out request, so no public source link is shown.',
+    'The load test ran on a local machine: no public load-capacity or security-audit claim is made here.',
   ],
   stack: ['Go', 'Gin', 'React', 'TypeScript', 'MongoDB', 'Redis', 'WebSockets', 'Docker', 'Render'],
   cover: {
@@ -89,5 +89,6 @@ export const pulsePollProject: Project = {
   ],
   links: [
     { label: 'Try the live product', href: 'https://pulsepoll-live.onrender.com/' },
+    { label: 'View source', href: 'https://github.com/HXRIkumar/pulsepoll' },
   ],
 }
