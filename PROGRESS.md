@@ -123,6 +123,11 @@ Lighthouse 90+.
       fps, p95 frame time, DPR and GPU. On the M4 it holds a vsync-locked 60 fps at
       DPR 1.5 (2160×1350); uncapped p95 is ~5 ms. The runtime drops DPR (1.5 → 1.25 → 1)
       and finally falls back to the poster if frames stay below 45 fps.
+    - Lighthouse on **every other sitemap route** (1 run each): /contact, /demo/contentops
+      and all seven /work/* case studies score **96–98 mobile, 100 desktop**, with
+      accessibility, best practices and SEO at 100.
+    - Headline: your career context (Dec 2026) replaced the original brief's wording
+      with "I ship LLM features and customer integrations to production".
 
 ## Next
 - Done since: v3 bake (raised-floor tiles, pod detail), hover-to-name + click-to-fly,
