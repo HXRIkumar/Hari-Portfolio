@@ -2,6 +2,8 @@
 
 Portfolio of an AI & Forward Deployed Engineer. A scroll-driven 3D model of an AI system, built in Blender, tells the story; five case studies and their measured results back it up.
 
+**Live at [hxri.dev](https://hxri.dev)**, deployed on Vercel from `main`.
+
 ![The home page: a 3D AI system beside the hero copy](docs/screenshot.webp)
 
 ## What's interesting
