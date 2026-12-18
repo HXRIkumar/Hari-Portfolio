@@ -296,8 +296,9 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
 
         <div className="story__stills">
           <h2 className="sr-only">The system, in five stops</h2>
-          {/* Focusable so keyboard users can scroll the row (axe: scrollable-region-focusable). */}
-          <ol tabIndex={0} aria-label="The system, in five stops">
+          {/* A scrollable region must be keyboard-focusable (axe: scrollable-region-focusable). */}
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
+          <ol tabIndex={0} role="region" aria-label="The system, in five stops">
             {STILLS.map((still) => (
               <li key={still.id}>
                 <picture>
