@@ -2,6 +2,7 @@ import type { Project } from '@/types/content'
 
 export const contentopsProject: Project = {
   slug: 'contentops-n8n',
+  accent: '#38bdf8',
   title: 'ContentOps — n8n Approval Pipeline',
   tagline: 'From content brief to reviewed copy: a working n8n demonstration with human approval and tested failure paths.',
   year: '2026',

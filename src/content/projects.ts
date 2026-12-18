@@ -1,4 +1,5 @@
 import type { Project } from '@/types/content'
+import { agentProofProject } from './agentproof'
 import { contentopsProject } from './contentops'
 import { leadScoutProject } from './leadscout'
 import { pulsePollProject } from './pulsepoll'
@@ -9,10 +10,12 @@ import { pulsePollProject } from './pulsepoll'
  */
 const projectCatalog: Project[] = [
   pulsePollProject,
+  agentProofProject,
   leadScoutProject,
   contentopsProject,
   {
     slug: 'loop-ai-marketing-copilot',
+    accent: '#3b82f6',
     title: 'Loop — AI Marketing Co-Pilot',
     tagline:
       'An AI co-pilot that proposes, executes, attributes, and learns from campaigns — with a human approving every send.',
@@ -121,6 +124,7 @@ const projectCatalog: Project[] = [
   },
   {
     slug: 'talentgraph-ai',
+    accent: '#10b981',
     title: 'TalentGraph AI',
     tagline:
       'An explainable talent-intelligence platform that extracts grounded skill profiles and explains every score.',
@@ -203,6 +207,7 @@ const projectCatalog: Project[] = [
   },
   {
     slug: 'aura-agentic-preprocessor',
+    accent: '#a78bfa',
     title: 'AURA — Privacy-First Agentic Preprocessor',
     tagline:
       'An autonomous LangGraph agent that prepares datasets for ML — reasoning over metadata only, never raw rows.',
@@ -292,6 +297,7 @@ const projectCatalog: Project[] = [
   },
   {
     slug: 'retailiq',
+    accent: '#2dd4bf',
     title: 'RetailIQ — Customer Intelligence Console',
     tagline:
       'Turns transactions into retention insights — RFM segmentation, grounded AI campaigns, and loyalty analytics.',
@@ -376,8 +382,9 @@ const projectCatalog: Project[] = [
 const projectOrder = [
   'pulsepoll',
   'retailiq',
-  'talentgraph-ai',
+  'agentproof',
   'leadscout',
+  'talentgraph-ai',
   'contentops-n8n',
   'aura-agentic-preprocessor',
   'loop-ai-marketing-copilot',

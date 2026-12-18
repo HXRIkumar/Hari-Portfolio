@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import type { CSSProperties } from 'react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import type { Project } from '@/types/content'
 import { Chip } from '@/components/ui/Chip'
 import { Badge, PlaceholderBadge } from '@/components/ui/Badge'
 import { cn } from '@/lib/utils/cn'
+import './showcase.css'
 
 export function ProjectCard({ project, priority = false }: { project: Project; priority?: boolean }) {
   const primary = project.primaryAction
@@ -85,6 +87,23 @@ export function ProjectCard({ project, priority = false }: { project: Project; p
  */
 function CoverArt({ project, priority }: { project: Project; priority: boolean }) {
   const { cover } = project
+  // Built covers come in layers: the page draws the glow, the window slides into it.
+  if (project.accent && cover.src.endsWith('/showcase.webp')) {
+    return (
+      <div className="showcase" style={{ '--glow': project.accent } as CSSProperties}>
+        <div className="showcase__window">
+          <Image
+            src={cover.src.replace(/showcase\.webp$/, 'showcase-window.webp')}
+            alt=""
+            width={1360}
+            height={896}
+            priority={priority}
+            sizes="(max-width: 1024px) calc(85vw - 2.5rem), 43vw"
+          />
+        </div>
+      </div>
+    )
+  }
   if (!cover.placeholder) {
     return (
       <Image

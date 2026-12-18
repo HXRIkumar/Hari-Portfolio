@@ -1,5 +1,6 @@
 // Builds the /work project covers: a zoomed crop of each product's real UI in a
-// browser frame on the site's navy, with a per-project glow.
+// browser frame on the site's navy, with a per-project glow (the project's
+// `accent` in src/content), plus the window alone for the animated card.
 //   node scripts/build-covers.mjs
 // Sources: 2x captures in assets/covers/ and the existing screenshots in
 // public/images/projects/. LeadScout has no UI, so its frame shows the README's
@@ -21,6 +22,7 @@ const covers = [
   { slug: 'loop-ai-marketing-copilot', src: 'public/images/projects/loop-ai-marketing-copilot/analytics.webp', crop: { left: 236, top: 0, width: 1300 }, glow: '#3b82f6', url: 'loop · analytics' },
   { slug: 'talentgraph-ai', src: 'public/images/projects/talentgraph-ai/skill-graph.webp', crop: { left: 0, top: 0, width: 1440 }, glow: '#10b981', url: 'talentgraph · skill graph', dark: true },
   { slug: 'aura-agentic-preprocessor', src: 'public/images/projects/aura-agentic-preprocessor/cover.webp', crop: { left: 100, top: 95, width: 1200 }, glow: '#a78bfa', url: 'aura · pipeline results' },
+  { slug: 'agentproof', src: 'assets/covers/agentproof-draft.webp', crop: { left: 0, top: 0, width: 1440 }, glow: '#fb7185', url: 'hxrikumar.github.io/AgentProof' },
   { slug: 'leadscout', svg: leadscoutTerminal, glow: '#f59e0b', url: 'leadscout · README', dark: true },
 ]
 
@@ -99,6 +101,14 @@ async function build({ slug, src, svg, crop, glow, url, dark }) {
     ])
     .png()
     .toBuffer()
+  // The window alone, for the animated card on /work (the page draws glow, radius and shadow).
+  await sharp({ create: { width: WW, height: H - Y, channels: 3, background: '#ffffff' } })
+    .composite([
+      { input: await sharp(chrome(url, dark)).png().toBuffer(), left: 0, top: 0 },
+      { input: body, left: 0, top: BAR },
+    ])
+    .webp({ quality: 84 })
+    .toFile(`public/images/projects/${slug}/showcase-window.webp`)
   const out = `public/images/projects/${slug}/showcase.webp`
   await sharp(background(glow)).composite([{ input: window, left: X, top: Y }]).webp({ quality: 84 }).toFile(out)
   console.log(out)

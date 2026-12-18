@@ -2,6 +2,7 @@ import type { Project } from '@/types/content'
 
 export const pulsePollProject: Project = {
   slug: 'pulsepoll',
+  accent: '#7c5cff',
   title: 'PulsePoll — live polling that recovers',
   tagline:
     'Create a poll, share one link and watch the room answer live — without making Redis the source of truth.',

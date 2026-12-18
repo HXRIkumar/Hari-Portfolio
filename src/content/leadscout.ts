@@ -2,6 +2,7 @@ import type { Project } from '@/types/content'
 
 export const leadScoutProject: Project = {
   slug: 'leadscout',
+  accent: '#f59e0b',
   title: 'LeadScout — evidence-first research CLI',
   tagline:
     'Turns public company pages into an inspectable opportunity brief and drops claims it cannot quote from the source.',
@@ -37,19 +38,21 @@ export const leadScoutProject: Project = {
     },
   ],
   outcomes: [
+    { label: 'Precision', value: '92.3% (12 of 13), up from 10.5%' },
+    { label: 'Recall', value: '60.0% (12 of 20), F1 72.7%' },
+    { label: 'Verifier false drops', value: '37.6% → 0.0%' },
     { label: 'Output', value: 'Self-contained HTML + Markdown briefs' },
     { label: 'Evidence rule', value: 'Unverifiable claims are dropped' },
     { label: 'Operation', value: 'Local SQLite, no automatic sending' },
     { label: 'Demo mode', value: 'Offline when cached pages exist' },
   ],
   proof: [
-    'Repository, generated report and evaluation methodology inspected locally.',
-    'A checked-in evaluation report documents both improvements and dataset limitations.',
-    'Current test and evaluation figures are withheld here until rerun in this task.',
+    'eval/RESULTS.md: 26 hand-labelled pages, 20 expected signals and 11 pages labelled empty to measure precision.',
+    '255 tests run with no network and no keys.',
   ],
   limitations: [
     'Cached third-party pages are gitignored, so a fresh clone cannot reproduce the offline company demo without fixtures.',
-    'The labelled evaluation set is small and was also used to tune the rules.',
+    'The labelled set is small and was also used to tune the rules, so these numbers are optimistic.',
     'This is a local operator tool, not a hosted multi-user product.',
   ],
   stack: ['Python', 'SQLite', 'BM25', 'HTML reports', 'Provider adapters', 'pytest'],

@@ -65,6 +65,7 @@ export const ROUTES = [
   '/work/talentgraph-ai',
   '/work/aura-agentic-preprocessor',
   '/work/retailiq',
+  '/work/agentproof',
   '/case-studies/xeno',
   '/case-studies/talbotiq',
   '/case-studies/apollo-tyres',
