@@ -1,0 +1,237 @@
+.page {
+  padding-top: clamp(28px, 3vw, 44px);
+  padding-bottom: var(--section);
+}
+
+/* ---------- Head ---------- */
+.head {
+  padding-bottom: clamp(40px, 5vw, 72px);
+  border-bottom: 1px solid var(--ink);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: var(--small);
+  color: var(--ink-soft);
+  transition: color var(--fast) var(--ease);
+}
+
+.back:hover {
+  color: var(--accent);
+}
+
+.backArrow {
+  width: 0.85em;
+  height: 0.85em;
+  transition: transform var(--fast) var(--ease);
+}
+
+.back:hover .backArrow {
+  transform: translateX(-2px);
+}
+
+.title {
+  margin-top: clamp(28px, 4vw, 64px);
+  margin-left: -0.05em;
+  font-size: clamp(3rem, 0.9rem + 7.4vw, 8.5rem);
+  /* Room for descenders on a wrapped second line. */
+  line-height: 0.92;
+  overflow-wrap: break-word;
+}
+
+.summary {
+  max-width: 40ch;
+  margin-top: clamp(28px, 3.2vw, 48px);
+}
+
+/* ---------- Body: sidebar + article ---------- */
+.body {
+  padding-top: clamp(40px, 5vw, 72px);
+  row-gap: 48px;
+}
+
+.side,
+.article {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.meta {
+  font-size: var(--small);
+  line-height: 1.5;
+}
+
+.metaRow {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 16px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.metaRow:first-child {
+  padding-top: 0;
+}
+
+.metaRow:last-child {
+  border-bottom: 0;
+}
+
+.metaRow dt {
+  font-size: var(--mono);
+}
+
+.metaRow dd {
+  overflow-wrap: anywhere;
+}
+
+.tags {
+  font-size: inherit;
+}
+
+/* Hang the separator at the end of a line, never at the start of the next. */
+.metaRow .tags li + li::before {
+  content: none;
+}
+
+.metaRow .tags li:not(:last-child)::after {
+  content: '\00b7';
+  padding-inline: 0.5em;
+}
+
+@media (min-width: 960px) {
+  .side {
+    grid-column: 1 / span 3;
+    position: sticky;
+    top: 32px;
+    align-self: start;
+  }
+
+  .article {
+    grid-column: 5 / -1;
+  }
+
+  .metaRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding-block: 14px;
+  }
+}
+
+/* ---------- Article ---------- */
+.section + .section {
+  margin-top: clamp(56px, 6vw, 96px);
+}
+
+.h2 {
+  font-size: var(--h3);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  margin-bottom: clamp(16px, 1.6vw, 24px);
+}
+
+.prose p + p {
+  margin-top: 1em;
+}
+
+.headline {
+  margin-bottom: clamp(32px, 3.4vw, 48px);
+}
+
+.claim {
+  font-size: var(--lead);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.claim .figure {
+  display: block;
+  margin-bottom: 0.18em;
+  margin-left: -0.04em;
+  font-size: clamp(3.25rem, 1.6rem + 5vw, 6.5rem);
+  font-weight: 500;
+  /* Schibsted's tabular figures set the point and comma a full digit wide. */
+  font-variant-numeric: normal;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.against {
+  margin-top: 6px;
+}
+
+.headline :global(.mono) {
+  margin-top: 12px;
+}
+
+.note {
+  margin-top: 20px;
+  color: var(--ink-soft);
+}
+
+/* ---------- Previous / next ---------- */
+.pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  margin-top: var(--section);
+  border-top: 1px solid var(--ink);
+}
+
+.pagerLink {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 24px;
+  transition: color var(--fast) var(--ease);
+}
+
+.pagerNext {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.pagerName {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  font-size: var(--h3);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.pagerArrow {
+  flex: none;
+  width: 0.6em;
+  height: 0.6em;
+  transition: transform var(--fast) var(--ease);
+}
+
+.pagerLink:hover {
+  color: var(--accent);
+}
+
+.pagerLink:hover .pagerArrow {
+  transform: translateX(-3px);
+}
+
+.pagerNext:hover .pagerArrow {
+  transform: translateX(3px);
+}
+
+@media (max-width: 559px) {
+  .pager {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pagerNext {
+    align-items: flex-start;
+    text-align: left;
+    margin-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+}
