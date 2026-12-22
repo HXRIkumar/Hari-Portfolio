@@ -18,7 +18,7 @@ test('private files are rejected without hiding safe starter configuration', () 
     'data/store.sqlite', '.runtime/config.json', 'scene.blend', '.git/config', 'key.pem', 'node_modules/a.js']) {
     assert.equal(privatePath(path), true, path)
   }
-  for (const path of ['.env.example', 'nested/.env.example', 'README.md', 'models/office.glb', 'test-fixtures.json'])
+  for (const path of ['.env.example', 'nested/.env.example', 'README.md', 'public/Hari-K-Resume.pdf', 'test-fixtures.json'])
     assert.equal(privatePath(path), false, path)
 })
 
