@@ -4,6 +4,7 @@ import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Clarity } from '@/components/analytics/Clarity'
 import { siteConfig } from '@/content/site'
+import { mono, sans } from '@/lib/fonts'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     process.env.VERCEL === '1' && process.env.VERCEL_ENV === 'production'
 
   return (
-    <html lang="en">
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
       <body>
         <a className="skip-link" href="#main">
           Skip to content
