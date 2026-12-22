@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
 import { siteConfig } from '@/content/site'
 
+/** The deployed commit on Vercel; unset in local builds. */
+const imageVersion = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7)
+
 interface PageMeta {
   /** Short page title, e.g. 'Work'. Leave it out on the home page to keep "Hari K, AI Engineer". */
   title?: string
@@ -15,8 +18,10 @@ export function pageMetadata({ title, description, path }: PageMeta): Metadata {
   const url = path === '/' ? siteConfig.url : `${siteConfig.url}${path}`
   const fullTitle = title ? `${title}, ${siteConfig.name}` : siteConfig.title
   // A page's openGraph replaces the layout's, file-based share image included, so name the image here.
+  // Next serves it with a one-year immutable cache, so each deployment asks for its own copy.
+  const imagePath = /^\/work\/[^/]+$/.test(path) ? `${path}/opengraph-image` : '/opengraph-image'
   const image = {
-    url: /^\/work\/[^/]+$/.test(path) ? `${path}/opengraph-image` : '/opengraph-image',
+    url: imageVersion ? `${imagePath}?v=${imageVersion}` : imagePath,
     width: 1200,
     height: 630,
     alt: fullTitle,

@@ -3,7 +3,6 @@ import { getProject, projects } from '@/content/projects'
 import { siteConfig } from '@/content/site'
 import { ogColors as c, ogFonts, ogSize } from '@/lib/seo/og'
 
-export const alt = `Case study by ${siteConfig.title}`
 export const size = ogSize
 export const contentType = 'image/png'
 export const dynamicParams = false
@@ -11,7 +10,6 @@ export const dynamicParams = false
 export function generateStaticParams() {
   return projects.map(({ slug }) => ({ slug }))
 }
-
 
 export default async function OgImage({ params }: { params: { slug: string } }) {
   const project = getProject(params.slug)

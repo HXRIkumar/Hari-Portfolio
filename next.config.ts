@@ -6,9 +6,6 @@ const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'tr
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  images: {
-    formats: ['image/avif', 'image/webp'],
-  },
   async headers() {
     return [
       {
