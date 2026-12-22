@@ -6,9 +6,6 @@ const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'tr
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  // Inline the (small) Tailwind CSS into the HTML: no render-blocking stylesheet
-  // request before the hero can paint on slow mobile networks.
-  experimental: { inlineCss: false },
   images: {
     formats: ['image/avif', 'image/webp'],
   },
