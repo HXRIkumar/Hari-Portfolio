@@ -4,7 +4,10 @@
   border-top: 1px solid var(--ink);
 }
 
+/* Two rows: the name block with its links under it, and the evidence beside both.
+   The second row takes any extra height, so the links sit right under the tags. */
 .row {
+  grid-template-rows: auto 1fr;
   align-items: baseline;
   padding-block: clamp(32px, 3.6vw, 52px);
   border-bottom: 1px solid var(--line);
@@ -64,6 +67,7 @@
 
 .proof {
   grid-column: 8 / span 5;
+  grid-row: 1 / span 2;
 }
 
 .result {
@@ -107,13 +111,15 @@
 }
 
 .actions {
-  grid-column: 2 / -1;
+  grid-column: 2 / span 6;
+  grid-row: 2;
+  align-self: start;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 10px 32px;
   max-width: none;
-  margin-top: clamp(24px, 2.6vw, 36px);
+  margin-top: clamp(18px, 1.8vw, 24px);
   font-weight: 500;
 }
 
@@ -124,6 +130,7 @@
 
 @media (max-width: 899px) {
   .row {
+    grid-template-rows: none;
     row-gap: 0;
   }
 
@@ -136,6 +143,11 @@
   .proof,
   .actions {
     grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .actions {
+    margin-top: clamp(24px, 2.6vw, 36px);
   }
 
   .proof {

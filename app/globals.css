@@ -253,6 +253,19 @@ samp {
   color: var(--accent);
 }
 
+/* Touch screens: a taller hit area around each text link, with no change to the layout. */
+@media (pointer: coarse) {
+  .link {
+    position: relative;
+  }
+
+  .link::after {
+    content: '';
+    position: absolute;
+    inset: -10px 0;
+  }
+}
+
 .link-arrow {
   display: inline-block;
   width: 0.72em;

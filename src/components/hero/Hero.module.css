@@ -186,6 +186,14 @@
   transition: color var(--fast) var(--ease);
 }
 
+@media (pointer: coarse) {
+  .source::after {
+    content: '';
+    position: absolute;
+    inset: -10px 0;
+  }
+}
+
 .source:hover {
   color: var(--accent);
 }

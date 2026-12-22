@@ -4,11 +4,9 @@
   align-content: start;
 }
 
+/* Room for the descenders, which hang below the tight display line height. */
 .title {
-  font-size: var(--h2);
-  line-height: 1;
-  letter-spacing: -0.035em;
-  font-weight: 500;
+  padding-bottom: 0.1em;
 }
 
 .links {

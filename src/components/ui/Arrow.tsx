@@ -16,7 +16,8 @@ export function Arrow({ direction = 'right', className }: { direction?: keyof ty
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"
-      strokeLinecap="square"
+      strokeLinecap="butt"
+      strokeLinejoin="miter"
       aria-hidden="true"
       focusable="false"
     >

@@ -17,6 +17,9 @@ export default function NotFound() {
         <TextLink href="/work" arrow="right">
           All work
         </TextLink>
+        <TextLink href="/resume" arrow="right">
+          Résumé
+        </TextLink>
       </p>
     </div>
   )

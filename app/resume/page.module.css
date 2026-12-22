@@ -102,7 +102,6 @@
   font-weight: 600;
   line-height: 1.45;
   letter-spacing: 0;
-  text-wrap: wrap;
 }
 
 .titleSoft {
@@ -281,6 +280,7 @@
   .title {
     font-size: 8.9pt;
     line-height: 1.33;
+    text-wrap: wrap;
   }
 
   .meta {
