@@ -18,8 +18,8 @@ No tracking services or billing options are enabled by this code change.
 
 Implementation: `app/layout.tsx` conditionally renders `<Analytics />` and
 `<SpeedInsights />`; the independently optional Clarity snippet lives in
-`src/components/analytics/Clarity.tsx`. See `DEPLOYMENT-READINESS.md` before
-enabling any integration; check plan limits and obtain owner approval first.
+`src/components/analytics/Clarity.tsx`. Check plan limits before enabling any
+integration.
 
 ---
 

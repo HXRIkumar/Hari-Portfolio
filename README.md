@@ -1,47 +1,35 @@
-# Hari K — portfolio
+# hxri.dev
 
-Portfolio of an AI & Forward Deployed Engineer. A scroll-driven 3D model of an AI system, built in Blender, tells the story; five case studies and their measured results back it up.
+My personal site. I'm Hari K, an AI engineer in Chennai. The site shows the LLM agents and evals I've built, with the numbers behind them, plus my experience and résumé.
 
-**Live at [hxri.dev](https://hxri.dev)**, deployed on Vercel from `main`.
-
-![The home page: a 3D AI system beside the hero copy](docs/screenshot.webp)
-
-## What's interesting
-
-- **A 3D story that costs almost nothing up front.** The page paints a poster first. three.js, the model and its lighting bake load only after the visitor interacts or the page goes idle: about 630 KB, roughly 360 KB over the wire. Reduced motion, Save-Data, low-memory devices and missing WebGL2 keep the poster.
-- **Baked, not lit.** The scene is modelled and light-baked in Blender, exported to glTF with meshopt, and rendered unlit. The camera follows scroll through five chapters, framed so the model never covers the copy.
-- **Case studies as stacked cards.** CSS `position: sticky` plus scroll-driven animations, with no scroll listeners. Browsers without scroll-timeline support simply stack the cards.
-- **Every number has a source.** Copy lives in typed files under `src/content/`, and each metric is measured, or labelled as an estimate or a simulation.
-- **Checked in CI.** Strict TypeScript, ESLint, release-asset checks, `npm audit`, a production build, and Playwright end-to-end tests with axe accessibility scans.
-
-## Stack
-
-Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · React Three Fiber + drei · three.js · Blender · Playwright · axe-core · GitHub Actions
+It's built with Next.js 15 (App Router), React 19 and TypeScript, and deployed on Vercel.
 
 ## Run it
 
-Requires Node.js 22.
+You need Node.js 22.
 
 ```sh
 npm ci
 npm run dev        # http://localhost:3000
 ```
 
+## Test it
+
 ```sh
-npm run typecheck && npm run lint
-npm run test:e2e   # production build + Playwright
+npm run lint
+npm run typecheck
+npm run build
+npm run check:release -- --built   # release checks against the build
+npm run test:e2e                   # builds, then runs Playwright against next start on port 3100
 ```
+
+`npm run test:e2e:run` runs the Playwright tests against an existing build. CI runs all of these on every push and pull request to `main`.
 
 ## Layout
 
 ```
-app/                         routes: home, /work, /work/[slug], /case-studies/[id], /contact
-src/content/                 all copy, case studies and metrics
-src/components/home/         hero, scroll story, work cards
-src/components/home/scene/   three.js scene, camera path, story timing
-scripts/blender/ai-scene/    Blender build script for the 3D scene
-scripts/build-covers.mjs     project cover images
-e2e/                         Playwright tests
+app/          routes: /, /work, /work/[slug], /about, /resume
+src/content/  site config and content data
+e2e/          Playwright tests
+scripts/      release checks
 ```
-
-Third-party asset credits are in [docs/STUDIO-SOURCES.md](docs/STUDIO-SOURCES.md) and [docs/licenses](docs/licenses/).
