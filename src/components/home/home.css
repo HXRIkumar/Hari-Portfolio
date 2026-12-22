@@ -482,7 +482,7 @@
 
 /* ── Sections ─────────────────────────────────────────────────────── */
 .section {
-  padding-block: clamp(3.25rem, 9vw, 7.5rem);
+  padding-block: clamp(2.9rem, 9vw, 7.5rem);
   scroll-margin-top: 3rem;
 }
 .section--flush {
@@ -640,6 +640,10 @@
   }
   .work__card {
     gap: 1.1rem;
+  }
+  /* the commit title repeats what the sentence under it says */
+  .rows li > p:has(> code) {
+    display: none;
   }
 }
 @media (min-width: 960px) {
