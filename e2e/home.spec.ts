@@ -168,6 +168,45 @@ test.describe('home: 3D is an enhancement', () => {
     })
   })
 
+  test.describe('phone stills', () => {
+    test.use({ viewport: { width: 428, height: 746 }, hasTouch: true, isMobile: true })
+    const showsStill = async (page: Page, index: number, progress: number) => {
+      await page.evaluate((p) => {
+        const story = document.querySelector<HTMLElement>('.story')!
+        window.scrollTo({ top: story.offsetTop + p * (story.offsetHeight - window.innerHeight), behavior: 'instant' })
+      }, progress)
+      await expect.poll(() => page.locator('.story__chapters img').nth(index)
+        .evaluate((el: HTMLImageElement) => (el.naturalWidth ? Number(el.style.opacity) : 0))).toBeGreaterThan(0.9)
+      await expect(page.locator('.story__chapters')).toHaveCSS('opacity', '1')
+    }
+
+    test('LinkedIn’s in-app browser gets a still per chapter and downloads no 3D', async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: 428, height: 746 }, hasTouch: true, isMobile: true,
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.31' })
+      const page = await context.newPage()
+      const requested = track(page)
+      await page.goto('/', { waitUntil: 'networkidle' })
+      await page.touchscreen.tap(200, 90)
+      await showsStill(page, 0, 0.2)
+      await showsStill(page, 2, 0.74)
+      await showsStill(page, 4, 0.935)
+      await expect(page.locator('.hero-stage')).toHaveAttribute('data-state', 'poster')
+      expect(requested.filter((url) => MODEL.test(url))).toEqual([])
+      await context.close()
+    })
+
+    test('losing the GPU context brings the stills back instead of a blank stage', async ({ page }) => {
+      await page.goto('/', { waitUntil: 'networkidle' })
+      await page.touchscreen.tap(200, 90)
+      await expect(page.locator('.hero-stage')).toHaveAttribute('data-state', 'live', { timeout: 30_000 })
+      await page.locator('.hero-stage canvas').evaluate((canvas: HTMLCanvasElement) =>
+        canvas.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext())
+      await expect(page.locator('.hero-stage')).toHaveAttribute('data-state', 'poster')
+      await expect(page.locator('.hero-stage__poster')).toHaveCSS('opacity', '1')
+      await showsStill(page, 2, 0.74)
+    })
+  })
+
   test('the story pins and reveals project sleds, skills and chapters as you scroll', async ({ page }) => {
     const errors = collectErrors(page)
     await page.goto('/', { waitUntil: 'networkidle' })

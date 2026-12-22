@@ -9,6 +9,12 @@ interface NavigatorWithExtras extends Navigator {
   connection?: { saveData?: boolean }
 }
 
+/**
+ * Browsers embedded in other apps (LinkedIn, Instagram, Facebook, X, Android WebViews).
+ * They run with tight memory limits and drop WebGL contexts, so they get stills.
+ */
+const IN_APP_BROWSER = /LinkedInApp|FBAN|FBAV|Instagram|Twitter|Line\/|; wv\)/
+
 function hasWebGL2(): boolean {
   try {
     const canvas = document.createElement('canvas')
@@ -53,6 +59,7 @@ export function useCanRender3D(enabled = true, probeWebGL = true, allowPhones = 
       reduceMotion ||
       saveData ||
       (!allowPhones && coarse && smallScreen) ||
+      IN_APP_BROWSER.test(navigator.userAgent) ||
       fewCores ||
       lowMemory
 

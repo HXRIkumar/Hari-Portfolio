@@ -6,10 +6,13 @@ import { ArrowDown } from 'lucide-react'
 import { useCanRender3D } from '@/hooks/useCanRender3D'
 import { ErrorBoundary } from '@/components/errors/ErrorBoundary'
 import { POSTER, SCENE_VERSION } from './scene/sceneConfig'
-import { BEATS, CHAPTERS, clamp01, createStoryState, envelope, heroFrame, poseAt, updateStoryState } from './scene/story'
+import { BEATS, CHAPTER_STILLS, CHAPTERS, clamp01, createStoryState, envelope, heroFrame, poseAt, updateStoryState } from './scene/story'
 
 // three.js, R3F and the GLB never enter the first-load bundle.
 const AIScene = dynamic(() => import('./scene/AIScene'), { ssr: false })
+
+/** Give up on the 3D scene if it is not on screen this long after it starts loading. */
+const SCENE_TIMEOUT_MS = 8000
 
 /** Must match the story media query in home.css. */
 const STORY_QUERY = '(prefers-reduced-motion: no-preference)'
@@ -56,6 +59,7 @@ export interface StoryCard {
 export function ScrollStory({ children, cards, skills }: { children: ReactNode; cards: StoryCard[]; skills: string[] }) {
   const section = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
+  const chapters = useRef<HTMLDivElement>(null)
   const hero = useRef<HTMLDivElement>(null)
   const beats = useRef<HTMLDivElement>(null)
   const rail = useRef<HTMLOListElement>(null)
@@ -75,24 +79,34 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
   const [pageVisible, setPageVisible] = useState(true)
   const live = decision === '3d' && !failed
   const [mounted, setMounted] = useState(false)
+  const [stills, setStills] = useState(false)
 
   // Intent: any interaction, or a quiet moment after load. Never competes with first paint.
+  // The chapter stills are fetched first, so every stop has its picture before the 3D does.
   useEffect(() => {
     let fired = false
+    let timer = 0
     const events = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const
     const fire = () => {
       if (fired) return
       fired = true
+      setStills(true)
       setIntent(true)
       events.forEach((e) => window.removeEventListener(e, fire))
     }
     events.forEach((e) => window.addEventListener(e, fire, { passive: true }))
-    const timer = window.setTimeout(() => {
-      if ('requestIdleCallback' in window) window.requestIdleCallback(fire, { timeout: 2000 })
-      else fire()
-    }, 4500)
+    const onLoad = () => {
+      setStills(true)
+      timer = window.setTimeout(() => {
+        if ('requestIdleCallback' in window) window.requestIdleCallback(fire, { timeout: 2000 })
+        else fire()
+      }, 1500)
+    }
+    if (document.readyState === 'complete') onLoad()
+    else window.addEventListener('load', onLoad)
     return () => {
       window.clearTimeout(timer)
+      window.removeEventListener('load', onLoad)
       events.forEach((e) => window.removeEventListener(e, fire))
     }
   }, [])
@@ -129,6 +143,13 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
     }
   }, [live, mounted])
 
+  // A stalled download must not keep a phone waiting: the stills already tell the story.
+  useEffect(() => {
+    if (!live || !mounted || ready) return
+    const timer = window.setTimeout(() => setFailed(true), SCENE_TIMEOUT_MS)
+    return () => window.clearTimeout(timer)
+  }, [live, mounted, ready])
+
   // Scroll → story state + DOM overlays, written directly (no per-frame React state).
   useEffect(() => {
     const media = window.matchMedia(STORY_QUERY)
@@ -146,6 +167,7 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
       updateStoryState(state, p, vw, vh)
       if (!state.story) {
         for (const el of [hero.current, frame.current]) el?.removeAttribute('style')
+        chapters.current?.querySelectorAll('img').forEach((img) => img.removeAttribute('style'))
         return
       }
       const heroK = envelope(p, BEATS.hero)
@@ -186,8 +208,19 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
         CHAPTERS.forEach(([, at], i) => { if (p >= at - 0.09) current = i })
         rail.current.querySelectorAll('li').forEach((li, i) => li.toggleAttribute('data-current', i === current))
       }
-      // Without the live scene, the poster itself follows the camera frame (a gentle zoom).
+      // Without the live scene, each chapter has its own still (once downloaded); between
+      // them the poster follows the camera frame (a gentle zoom).
+      let covered = 0
+      chapters.current?.querySelectorAll('img').forEach((img, i) => {
+        const [a, , , d] = CHAPTER_STILLS[i].window
+        const k = img.complete && img.naturalWidth ? envelope(p, CHAPTER_STILLS[i].window) : 0
+        covered = Math.max(covered, k)
+        img.style.opacity = k.toFixed(3)
+        img.style.visibility = k < 0.01 ? 'hidden' : 'visible'
+        img.style.transform = `scale(${(1.02 + 0.07 * clamp01((p - a) / (d - a))).toFixed(4)})`
+      })
       if (frame.current) {
+        frame.current.style.opacity = (1 - covered).toFixed(3)
         const f = liveRef.current ? heroFrame(vw, vh) : poseAt(p, vw, vh).frame
         Object.assign(frame.current.style, { left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px` })
       }
@@ -237,6 +270,7 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
     setReady(true)
     window.setTimeout(() => setSettled(true), 900)
   }, [])
+  // Also called when the GPU context is lost (low memory): back to the stills, never a blank stage.
   const onFail = useCallback(() => setFailed(true), [])
 
   return (
@@ -266,6 +300,16 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
                 style={{ opacity: settled && live ? 0 : 1 }}
               />
             </picture>
+          </div>
+          {/* One full-stage still per chapter; the live scene fades in over them. */}
+          <div ref={chapters} className="story__chapters" aria-hidden>
+            {stills && CHAPTER_STILLS.map(({ id }) => (
+              <picture key={id}>
+                <source media="(max-width: 899px)" srcSet={`/posters/chapters/${id}-tall-${SCENE_VERSION}.webp`} type="image/webp" />
+                <img src={`/posters/chapters/${id}-wide-${SCENE_VERSION}.webp`} alt="" decoding="async" fetchPriority="low"
+                  onLoad={() => window.dispatchEvent(new Event('scroll'))} />
+              </picture>
+            ))}
           </div>
           {live && mounted && (
             <div className="hero-stage__canvas" style={{ opacity: ready ? 1 : 0 }}>

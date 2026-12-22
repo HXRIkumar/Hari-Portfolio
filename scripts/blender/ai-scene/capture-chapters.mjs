@@ -41,4 +41,30 @@ for (const chapter of CHAPTERS) {
     .webp({ quality: 80, effort: 6 }).toFile(`public/posters/chapters/${chapter.id}-${version}.webp`)
   console.log('chapter', chapter.id)
 }
+await page.close()
+
+// Full-stage stills with alpha, framed exactly like the live scene: they stand in for it
+// while it loads and wherever WebGL is not used (ScrollStory, CHAPTER_STILLS).
+for (const [shape, width, height, out] of [['wide', 1440, 810, 1600], ['tall', 428, 800, 856]]) {
+  const stage = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2 })
+  await stage.goto(base, { waitUntil: 'networkidle' })
+  await stage.addStyleTag({ content: `html,body,.story,.story__sticky{background:transparent!important}
+    .story__hero,.story__beats,.story__rail,.story__skip,.story__chapters,.story__frame,header,.scene-tip{display:none!important}
+    body *{backdrop-filter:none!important}` })
+  await stage.mouse.move(width / 2, height / 2)
+  await stage.waitForSelector('.hero-stage[data-state="live"]', { timeout: 60000 })
+  for (const chapter of CHAPTERS) {
+    await stage.evaluate((progress) => {
+      const story = document.querySelector('.story')
+      const top = story.getBoundingClientRect().top + window.scrollY
+      window.scrollTo({ top: top + progress * (story.offsetHeight - window.innerHeight), behavior: 'instant' })
+    }, chapter.p)
+    await stage.waitForTimeout(3000)
+    const png = await stage.screenshot({ omitBackground: true })
+    await sharp(png).resize(out).webp({ quality: 74, alphaQuality: 80, effort: 6 })
+      .toFile(`public/posters/chapters/${chapter.id}-${shape}-${version}.webp`)
+    console.log(shape, chapter.id)
+  }
+  await stage.close()
+}
 await browser.close()

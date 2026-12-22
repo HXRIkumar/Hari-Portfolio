@@ -67,6 +67,19 @@ export const BEATS = {
   prod: [0.9, 0.925, 0.96, 0.98],
 } as const
 
+/**
+ * Stills shown while the 3D scene is loading, or instead of it: one per chapter, captured
+ * from the live scene at `at` (scripts/blender/ai-scene/capture-chapters.mjs). Envelopes
+ * overlap, so one crossfades into the next as the camera would travel.
+ */
+export const CHAPTER_STILLS = [
+  { id: 'work', at: 0.1975, window: [0.05, 0.1, 0.465, 0.505] },
+  { id: 'skills', at: 0.56, window: [0.465, 0.505, 0.62, 0.66] },
+  { id: 'build', at: 0.74, window: [0.62, 0.66, 0.785, 0.82] },
+  { id: 'oss', at: 0.855, window: [0.785, 0.82, 0.88, 0.91] },
+  { id: 'production', at: 0.935, window: [0.88, 0.91, 0.965, 0.995] },
+] as const
+
 /** Story chapters for the progress rail: [label, progress to jump to]. */
 export const CHAPTERS: [string, number][] = [
   ['Work', 0.2],

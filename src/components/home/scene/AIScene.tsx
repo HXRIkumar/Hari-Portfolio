@@ -572,6 +572,8 @@ export default function AIScene({ active, still, story, onReady, onDegrade, onHo
       gl.setClearColor(0x000000, 0)
       // The status check after each link waits on the GPU; keep it for development only.
       gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'
+      // Phones drop GPU contexts under memory pressure; a dead canvas would be a blank stage.
+      gl.domElement.addEventListener('webglcontextlost', () => onDegrade?.(), { once: true })
     }}
     aria-hidden
   >
