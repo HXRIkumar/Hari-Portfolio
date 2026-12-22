@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0c10">
+<title>Hari K · AI Engineer (prototype C)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-s="0">
+
+<header class="top">
+  <a class="brand" href="#" data-go="0"><b>Hari K</b><span class="mono">AI Engineer</span></a>
+  <button class="askbtn mono" id="askBtn" type="button"><i></i>Ask the agent<kbd>/</kbd></button>
+</header>
+
+<nav class="rail" id="rail" aria-label="Run timeline">
+  <div class="rhead mono"><span class="live"></span>run · should_we_hire</div>
+  <ol id="steps">
+    <li><button data-go="0" type="button"><i></i><span class="fn">ask()</span><span class="rs">your question</span></button></li>
+    <li><button data-go="1" type="button"><i></i><span class="fn">search_projects()</span><span class="rs">6 results</span></button></li>
+    <li><button data-go="2" type="button"><i></i><span class="fn">open("switchboard")</span><span class="rs">83.2% solved</span></button></li>
+    <li><button data-go="3" type="button"><i></i><span class="fn">run_eval()</span><span class="rs">6 of 6 beaten</span></button></li>
+    <li><button data-go="4" type="button"><i></i><span class="fn">read_experience()</span><span class="rs">4 companies</span></button></li>
+    <li><button data-go="5" type="button"><i></i><span class="fn">final_answer()</span><span class="rs">hire</span></button></li>
+  </ol>
+  <div class="rcur mono" id="rcur"><b>01/06</b> <span>ask()</span></div>
+  <div class="rfoot mono"><span>↑ ↓ or scroll</span><span id="rnum">step 1 of 6</span></div>
+</nav>
+
+<main class="deck" id="deck">
+
+<!-- 0 · the question -->
+<section class="scr s0 on" id="ask" data-i="0" aria-label="The question">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="labels" id="labels" aria-hidden="true"></div>
+  <div class="in">
+    <form class="prompt" id="heroForm" autocomplete="off">
+      <span class="pchev">›</span>
+      <textarea id="heroQ" rows="1" spellcheck="false" aria-label="Ask a question about Hari" placeholder="Ask anything about Hari">Who is Hari K, and should we hire him?</textarea>
+      <button class="run mono" type="submit"><span>Run</span> ↵</button>
+    </form>
+    <div class="status mono" id="status">
+      <span class="st"><i></i><span id="stText">done</span></span>
+      <span class="plan" id="plan"><em>search_projects</em><em>open</em><em>run_eval</em><em>read_experience</em><em>final_answer</em></span>
+    </div>
+    <div class="hbody">
+      <div class="answer mono" id="ansTag">final answer, streamed</div>
+      <h1 id="h1" aria-label="Yes. Hari builds AI agents that finish the job."><span class="acc">Yes.</span> Hari builds AI agents that finish the job.</h1>
+      <div class="hrow">
+        <p class="lead" id="lead">His support agent solves <b>83.2%</b> of unseen τ²-bench tasks. A single agent with the same model and tools solves 70.0%.</p>
+        <button class="cue mono" type="button" data-go="1">Follow the run <span>↓</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 1 · search_projects -->
+<section class="scr s1" id="projects" data-i="1" aria-label="Projects">
+  <div class="chip mono" aria-hidden="true"><i></i><span>search_projects(k=6)</span></div>
+  <div class="shade"></div>
+  <div class="in">
+    <div class="head mono"><span class="call lgc">› search_projects(<b>query</b>="agents that beat a baseline", <b>rank</b>="strongest first")</span><span class="call smc">› search_projects(<b>k</b>=6)</span><span class="ok">✓ 6 results</span></div>
+    <div class="list" id="plist">
+      <div class="row"><span class="rk mono">01</span><div class="nm"><a href="https://github.com/HXRIkumar/switchboard">Switchboard</a><span class="hk">Support agent that finishes the job.</span></div><div class="fig"><span data-count="83.2" data-dec="1">83.2</span>%</div><div class="ms mono"><span>unseen τ²-bench tasks solved</span><span class="vs">vs 70.0% single agent</span></div></div>
+      <div class="row"><span class="rk mono">02</span><div class="nm"><a href="https://github.com/HXRIkumar/loopwise">Loopwise</a><span class="hk">CRM agent with zero made-up numbers.</span></div><div class="fig"><span data-count="0" data-from="11" data-dec="0">0</span><small> of 953</small></div><div class="ms mono"><span>numbers without a source</span><span class="vs">vs 11 in raw model drafts</span></div></div>
+      <div class="row"><span class="rk mono">03</span><div class="nm"><a href="https://github.com/HXRIkumar/knowing-when-to-look">Knowing When to Look</a><span class="hk">Day-one ranking of CVEs attackers use.</span></div><div class="fig"><span data-count="57.1" data-dec="1">57.1</span>%</div><div class="ms mono"><span>later-attacked CVEs in its top 5%</span><span class="vs">vs CVSS 39.1%, EPSS 25.7%</span></div></div>
+      <div class="row"><span class="rk mono">04</span><div class="nm"><a href="https://github.com/HXRIkumar/rootline">Rootline</a><span class="hk">Incident agent that names the cause.</span></div><div class="fig"><span data-count="77.8" data-dec="1">77.8</span>%</div><div class="ms mono"><span>right root cause on ITBench</span><span class="vs">vs 41.7% constant guess</span></div></div>
+      <div class="row"><span class="rk mono">05</span><div class="nm"><a href="https://github.com/HXRIkumar/kist">Kist</a><span class="hk">Hinglish loan calls, zero debt leaks.</span></div><div class="fig"><span data-count="93" data-dec="0">93</span>%</div><div class="ms mono"><span>simulated loan calls handled</span><span class="vs">vs 73% prompt-only agent</span></div></div>
+      <div class="row"><span class="rk mono">06</span><div class="nm"><a href="https://github.com/HXRIkumar/AgentProof">AgentProof</a><span class="hk">Local model answers, every quote checked.</span></div><div class="fig"><span data-count="50" data-dec="0">50</span><small> of 64</small></div><div class="ms mono"><span>QA and extraction cases correct</span><span class="vs">vs 38 of 64, local model alone</span></div></div>
+    </div>
+    <div class="foot mono"><span>Each result sits next to its baseline.</span><a href="https://github.com/HXRIkumar">All repos on GitHub ↗</a></div>
+  </div>
+</section>
+
+<!-- 2 · open("switchboard") -->
+<section class="scr s2" id="switchboard" data-i="2" aria-label="Switchboard">
+  <div class="chip mono" aria-hidden="true"><i></i><span>open("switchboard")</span></div>
+  <div class="shade"></div>
+  <div class="in">
+    <div class="head mono"><span class="call">› open(<b>"switchboard"</b>)</span><span class="ok">✓ bench/results/test.json</span></div>
+    <div class="sw">
+      <div class="swt">
+        <div class="eye mono" data-in>Support agent · τ²-bench · 100 unseen tasks × 4 runs</div>
+        <h2 data-in>Switchboard</h2>
+        <p class="hook" data-in>A support agent that checks every policy step before it hands a customer to a person.</p>
+      </div>
+      <div class="swn">
+        <div class="big"><span data-count="83.2" data-dec="1">83.2</span><small>%</small></div>
+        <p class="cap" data-in>of unseen support tasks solved</p>
+      </div>
+      <div class="swl" data-in>
+        <svg class="loop" id="loop" viewBox="0 0 640 340" role="img" aria-label="The agent loop: plan, policy check, act, verify">
+          <path class="lp" id="lp" d="M 130 45 H 510 A 125 125 0 0 1 510 295 H 130 A 125 125 0 0 1 130 45 Z"/>
+          <circle class="dot" id="dot" r="10" cx="130" cy="45"/>
+          <g class="nd" data-n="0" transform="translate(130 45)"><rect x="-82" y="-24" width="164" height="48" rx="24"/><text y="6">01 PLAN</text></g>
+          <g class="nd" data-n="1" transform="translate(510 45)"><rect x="-108" y="-24" width="216" height="48" rx="24"/><text y="6">02 POLICY CHECK</text></g>
+          <g class="nd" data-n="2" transform="translate(510 295)"><rect x="-70" y="-24" width="140" height="48" rx="24"/><text y="6">03 ACT</text></g>
+          <g class="nd" data-n="3" transform="translate(130 295)"><rect x="-86" y="-24" width="172" height="48" rx="24"/><text y="6">04 VERIFY</text></g>
+          <text class="lc" x="320" y="162">one loop per</text><text class="lc" x="320" y="190">tool call</text>
+        </svg>
+        <p class="lcap mono" id="lcap">Read the customer, pick the next tool call.</p>
+      </div>
+      <div class="swr">
+        <div class="bars">
+          <div class="b"><div class="t mono"><span>Switchboard</span><span>83.2%</span></div><div class="tr"><div class="f" data-w=".832"></div></div></div>
+          <div class="b dim"><div class="t mono"><span>Single agent, same model and tools</span><span>70.0%</span></div><div class="tr"><div class="f" data-w=".70"></div></div></div>
+        </div>
+        <div class="kv">
+          <div data-in><b>89.4%</b><span class="mono">telecom tasks, up from 63.1%</span></div>
+          <div data-in><b>1.7 ms</b><span class="mono">added by my Go gateway, p50 at 64 users</span></div>
+          <div data-in><b>0 / 8,142</b><span class="mono">requests failed in a Kubernetes rollout</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="foot mono"><span>Official split · test run once on a tagged commit</span><span class="links"><a href="https://github.com/HXRIkumar/switchboard">Switchboard repo ↗</a><a href="https://github.com/HXRIkumar/LLM-Gateway">Conduit gateway ↗</a></span></div>
+  </div>
+</section>
+
+<!-- 3 · run_eval() -->
+<section class="scr s3" id="evals" data-i="3" aria-label="Evaluation results">
+  <div class="chip mono" aria-hidden="true"><i></i><span>run_eval(against="baseline")</span></div>
+  <div class="shade"></div>
+  <div class="in">
+    <div class="head mono"><span class="call">› run_eval(<b>projects</b>="all", <b>against</b>="baseline")</span><span class="ok">✓ 6 of 6 beaten</span></div>
+    <h2 class="ttl" data-in>Every agent beats its baseline.</h2>
+    <div class="ev">
+      <div class="race" id="race">
+        <div class="rr" data-v="83.2"><span class="rk mono">01</span><div class="rn"><b>Switchboard</b><span class="mono">tasks solved</span></div><div class="rb"><div class="tr me"><div class="f" data-w=".832"></div></div><div class="tr base"><div class="f" data-w=".70"></div></div></div><div class="rv"><b><span data-count="83.2" data-dec="1">83.2</span>%</b><span class="mono">vs 70.0% single agent</span></div></div>
+        <div class="rr" data-v="57.1"><span class="rk mono">02</span><div class="rn"><b>Knowing When to Look</b><span class="mono">attacked CVEs in top 5%</span></div><div class="rb"><div class="tr me"><div class="f" data-w=".571"></div></div><div class="tr base"><div class="f" data-w=".391"></div></div></div><div class="rv"><b><span data-count="57.1" data-dec="1">57.1</span>%</b><span class="mono">vs 39.1% CVSS</span></div></div>
+        <div class="rr" data-v="77.8"><span class="rk mono">03</span><div class="rn"><b>Rootline</b><span class="mono">right root cause</span></div><div class="rb"><div class="tr me"><div class="f" data-w=".778"></div></div><div class="tr base"><div class="f" data-w=".417"></div></div></div><div class="rv"><b><span data-count="77.8" data-dec="1">77.8</span>%</b><span class="mono">vs 41.7% constant guess</span></div></div>
+        <div class="rr" data-v="93"><span class="rk mono">04</span><div class="rn"><b>Kist</b><span class="mono">loan calls handled</span></div><div class="rb"><div class="tr me"><div class="f" data-w=".93"></div></div><div class="tr base"><div class="f" data-w=".73"></div></div></div><div class="rv"><b><span data-count="93" data-dec="0">93</span>%</b><span class="mono">vs 73% prompt-only</span></div></div>
+        <div class="rr" data-v="78.1"><span class="rk mono">05</span><div class="rn"><b>AgentProof</b><span class="mono">50 of 64 cases correct</span></div><div class="rb"><div class="tr me"><div class="f" data-w=".781"></div></div><div class="tr base"><div class="f" data-w=".594"></div></div></div><div class="rv"><b><span data-count="78.1" data-dec="1">78.1</span>%</b><span class="mono">vs 59.4% local model alone</span></div></div>
+      </div>
+      <div class="zeros">
+        <div class="zh mono" data-in>Lower is better</div>
+        <div class="z" data-in><b><span data-count="0" data-from="11" data-dec="0">0</span></b><div><span class="zt">of 953 numbers without a source</span><span class="mono">Loopwise · raw drafts had 11</span></div></div>
+        <div class="z" data-in><b><span data-count="0" data-from="9" data-dec="0">0</span></b><div><span class="zt">of 45 injection attacks worked</span><span class="mono">Rootline · 9 of 45 before the defence</span></div></div>
+      </div>
+    </div>
+    <div class="foot mono"><span><i class="lg me"></i>his agent <i class="lg base"></i>baseline</span><span>Bars sort by result when the run finishes.</span></div>
+  </div>
+</section>
+
+<!-- 4 · read_experience() -->
+<section class="scr s4" id="experience" data-i="4" aria-label="Experience">
+  <div class="chip mono" aria-hidden="true"><i></i><span>read_experience()</span></div>
+  <div class="shade"></div>
+  <div class="in">
+    <div class="head mono"><span class="call">› read_experience(<b>order</b>="newest")</span><span class="ok">✓ 4 companies · 2025 to 2026</span></div>
+    <h2 class="ttl" data-in>Four companies. Work that shipped.</h2>
+    <div class="xp">
+      <div class="x" data-in><div class="xo"><b>Xeno</b><span class="mono">Forward Deployed Engineer Intern · Jul to Dec 2026</span></div><p>Client integrations and loyalty microsites for retail brands. Fixed a race condition with Redis locks, tested under 100 concurrent operations.</p><p class="xm mono">Redis locks, tested under 100 concurrent ops</p><div class="xs"><b><span data-count="177" data-dec="0">177</span></b><span class="mono">PRs across 12 repos</span></div></div>
+      <div class="x" data-in><div class="xo"><b>TalbotIQ</b><span class="mono">SWE Intern, AI / Full-Stack · May to Nov 2026</span></div><p>Owned an AI-assisted performance review platform, from client requirements to GCP Cloud Run.</p><p class="xm mono">AI review platform, shipped on GCP Cloud Run</p><div class="xs"><b><span data-count="18" data-dec="0">18</span>/18</b><span class="mono">pre-deployment checks passed</span></div></div>
+      <div class="x" data-in><div class="xo"><b>Apollo Tyres</b><span class="mono">R&amp;D Intern · Apr to Oct 2026</span></div><p>Built a CAD workbench in Python for designing and tuning tyre tread patterns.</p><p class="xm mono">CAD workbench for tyre tread patterns</p><div class="xs"><span class="tg mono">FastAPI · ezdxf · Shapely</span></div></div>
+      <div class="x" data-in><div class="xo"><b>Tata Electronics</b><span class="mono">Data Analyst Intern · Dec 2025 to Jan 2026</span></div><p>Automated the weekly procurement report and built Tableau and Power BI dashboards.</p><p class="xm mono">Automated the weekly procurement report</p><div class="xs"><span class="tg mono">Python · Tableau · Power BI</span></div></div>
+    </div>
+    <div class="foot mono"><span class="lgc">B.Tech Computer Science and Engineering · SRM Institute of Science and Technology · 2027</span><span class="smc">SRM · B.Tech CSE · 2027</span></div>
+  </div>
+</section>
+
+<!-- 5 · final_answer() -->
+<section class="scr s5" id="hire" data-i="5" aria-label="Final answer">
+  <div class="chip mono" aria-hidden="true"><i></i><span>final_answer()</span></div>
+  <div class="shade"></div>
+  <div class="in">
+    <div class="head mono"><span class="call">› final_answer()</span><span class="ok">✓ run complete · 6 steps</span></div>
+    <div class="fin">
+      <h2 class="hire" id="hireH" aria-label="Hire Hari.">Hire Hari.</h2>
+      <p class="pitch" data-in>He builds agents that beat their baselines, and fine-tunes the open models that run them. Open to full-time AI engineering roles.</p>
+      <div class="cta" data-in><a href="mailto:hari.dharmaraj18@gmail.com">Email ↗</a><a href="https://github.com/HXRIkumar">GitHub ↗</a><a href="https://www.linkedin.com/in/hari-k-83569a31b/">LinkedIn ↗</a><a href="/Hari-K-Resume.pdf">Résumé ↗</a></div>
+    </div>
+    <div class="foot mono"><span>Send me the agent problem your team is stuck on. I'll come back with a baseline and a number.</span><button type="button" class="again" id="again">Ask your own question ↗</button></div>
+  </div>
+</section>
+
+</main>
+
+<div class="ov" id="ov" hidden>
+  <div class="ovin" id="ovin" role="dialog" aria-modal="true" aria-label="Ask the agent">
+    <div class="ovtop mono"><span><i class="live"></i>agent · answers from Hari's repos and results</span><button type="button" id="ovx">Close · esc</button></div>
+    <form class="prompt" id="ovForm" autocomplete="off">
+      <span class="pchev">›</span>
+      <input id="ovQ" spellcheck="false" aria-label="Your question" placeholder="Ask anything about Hari">
+      <button class="run mono" type="submit"><span>Run</span> ↵</button>
+    </form>
+    <div class="chips" id="chips"></div>
+    <div class="trace mono" id="trace"></div>
+    <div class="ans" id="ans"></div>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
