@@ -5,78 +5,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Hari K · AI Engineer (prototype A)</title>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js')</script>
 <style>
 @font-face{font-family:"Schibsted";src:url("../fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2");font-weight:400 900;font-display:swap}
 @font-face{font-family:"GeistMono";src:url("../fonts/geist-mono-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--ink:#0b0b0c;--cream:#f3efe4;--hot:#ff5a2b;--mono:"GeistMono",ui-monospace,Menlo,monospace;--sans:"Schibsted","Helvetica Neue",Arial,sans-serif;--pad:clamp(20px,4vw,64px)}
+:root{--ink:#0b0b0c;--cream:#f3efe4;--hot:#ff5a2b;--ok:#52e07c;--mono:"GeistMono",ui-monospace,Menlo,monospace;--sans:"Schibsted","Helvetica Neue",Arial,sans-serif;--pad:clamp(20px,4vw,64px)}
 html{scroll-snap-type:y mandatory;scroll-behavior:smooth;background:var(--ink);-webkit-text-size-adjust:100%}
 body{font-family:var(--sans);color:var(--cream);overflow-x:hidden}
 a{color:inherit;text-decoration:underline;text-decoration-thickness:.08em;text-underline-offset:.22em}
 a:hover{text-decoration-thickness:.16em}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
 section{position:relative;height:100vh;height:100svh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;padding:calc(var(--pad) + 44px) var(--pad) var(--pad);display:flex;flex-direction:column}
 .mono{font-family:var(--mono);font-size:clamp(11px,1.05vw,14px);letter-spacing:.06em;text-transform:uppercase}
 
-/* top bar and dots */
-.bar{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:18px var(--pad);mix-blend-mode:difference;color:#fff}
+/* top bar and dots: colour follows the screen under them */
+.bar{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:18px var(--pad);color:var(--barc,var(--cream));transition:color .35s}
 .bar b{font-weight:800;font-size:18px;letter-spacing:-.01em}
 .bar nav{display:flex;gap:clamp(14px,2.4vw,34px)}
 .bar a{text-decoration:none}
-.dots{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:12px;mix-blend-mode:difference}
-.dots button{width:9px;height:9px;border-radius:50%;border:1.5px solid #fff;background:transparent;cursor:pointer;padding:0;transition:transform .3s,background .3s}
-.dots button.on{background:#fff;transform:scale(1.5)}
+.bar a:hover{text-decoration:underline}
+.dots{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:12px;color:var(--barc,var(--cream));transition:color .35s}
+.dots button{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;background:transparent;cursor:pointer;padding:0;transition:transform .3s,background .3s;color:inherit}
+.dots button.on{background:currentColor;transform:scale(1.5)}
+body[data-bar="ink"]{--barc:var(--ink)}
 
 /* hero */
 #hero{background:var(--ink);justify-content:flex-end;cursor:crosshair}
 #gl{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-.code{position:absolute;inset:0;z-index:1;padding:70px var(--pad) 0;font-family:var(--mono);font-size:clamp(11px,.95vw,14px);line-height:1.75;color:#8fa0ff;white-space:pre;columns:3;column-gap:4vw;overflow:hidden;pointer-events:none;
-  -webkit-mask-image:radial-gradient(circle var(--r,260px) at var(--mx,70%) var(--my,35%),#000 0,rgba(0,0,0,.55) 45%,transparent 100%);
-          mask-image:radial-gradient(circle var(--r,260px) at var(--mx,70%) var(--my,35%),#000 0,rgba(0,0,0,.55) 45%,transparent 100%)}
-.code .k{color:var(--hot)} .code .s{color:#c9f56a} .code .c{color:#6d6f7a} .code .n{color:#f3efe4}
-.glow{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle calc(var(--r,260px)*1.5) at var(--mx,70%) var(--my,35%),rgba(255,90,43,.16),transparent 70%)}
+.glow{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle calc(var(--r,260px)*1.4) at var(--mx,70%) var(--my,35%),rgba(255,90,43,.14),transparent 70%)}
+.glabels{position:absolute;inset:0;z-index:2;pointer-events:none}
+.glabels span{position:absolute;left:0;top:0;white-space:nowrap;font-size:11px;opacity:.55;transition:color .3s,opacity .3s}
+.glabels span.ok{color:var(--ok);opacity:1}
 .heroText{position:relative;z-index:3}
-h1{font-weight:850;letter-spacing:-.045em;line-height:.88;font-size:min(13.2vw,23svh)}
-h1 .l{display:block;overflow:hidden;padding-bottom:.08em;white-space:nowrap}
-h1 .ch{display:inline-block;will-change:transform}
+h1{font-weight:850;letter-spacing:-.045em;line-height:.88;font-size:min(10vw,16.5svh)}
+h1 .l,.split .l{display:block;overflow:hidden;padding-top:.14em;margin-top:-.14em;padding-bottom:.2em;margin-bottom:-.12em;white-space:nowrap;width:max-content;max-width:100%}
+h1 .ch,.split .ch{display:inline-block;will-change:transform}
 h1.lit{position:absolute;left:0;top:0;color:var(--hot);pointer-events:none;
   -webkit-mask-image:radial-gradient(circle var(--r,260px) at var(--hx,70%) var(--hy,35%),#000 0,#000 35%,transparent 80%);
           mask-image:radial-gradient(circle var(--r,260px) at var(--hx,70%) var(--hy,35%),#000 0,#000 35%,transparent 80%)}
-.heroRow{position:relative;z-index:3;display:grid;grid-template-columns:1.2fr 1fr;gap:4vw;align-items:end;margin-top:min(3.2svh,30px)}
-.lead{font-size:clamp(16px,1.6vw,24px);line-height:1.35;max-width:34ch;font-weight:450}
+.heroRow{position:relative;z-index:3;display:grid;grid-template-columns:1.15fr 1fr;gap:4vw;align-items:end;margin-top:min(3svh,28px)}
+.lead{font-size:clamp(16px,1.5vw,23px);line-height:1.35;max-width:36ch;font-weight:450;text-wrap:pretty}
+.acts{display:flex;gap:clamp(16px,2vw,28px);margin-top:min(2.2svh,18px);font-weight:700;font-size:clamp(15px,1.25vw,19px)}
 .stats{display:flex;gap:clamp(18px,3vw,48px);justify-content:flex-end}
-.stats div b{display:block;white-space:nowrap;font-size:clamp(26px,3.4vw,54px);font-weight:800;letter-spacing:-.03em;line-height:1}
-.stats div span{display:block;margin-top:6px;opacity:.7}
-.eyebrow{position:relative;z-index:3;margin-bottom:min(2.4svh,22px);display:flex;gap:16px;align-items:center}
-.pill{border:1px solid currentColor;border-radius:99px;padding:5px 12px}
-.pill i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#52e07c;margin-right:8px;box-shadow:0 0 0 0 #52e07c;animation:ping 1.8s infinite}
+.stats div span{max-width:15ch}
+.stats div b{display:block;white-space:nowrap;font-size:clamp(26px,3.3vw,54px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.stats div span{display:block;margin-top:8px;opacity:.7;text-wrap:balance;line-height:1.35}
+.eyebrow{position:relative;z-index:3;margin-bottom:min(3svh,30px);display:flex;gap:16px;align-items:center}
+.pill{border:1px solid currentColor;border-radius:99px;padding:5px 12px;white-space:nowrap}
+.pill i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:8px;box-shadow:0 0 0 0 var(--ok);animation:ping 1.8s infinite}
+.pill .s{display:none}
 @keyframes ping{to{box-shadow:0 0 0 9px rgba(82,224,124,0)}}
-.hint{position:absolute;z-index:3;right:var(--pad);top:calc(var(--pad) + 44px);opacity:.6;text-align:right}
+.hint{position:absolute;z-index:3;left:var(--pad);top:calc(var(--pad) + 44px);opacity:.55}
 
 /* project screens */
 .proj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:5vw}
 .proj .idx{grid-column:1/-1;display:flex;justify-content:space-between;border-bottom:1.5px solid currentColor;padding-bottom:12px}
 .proj .left{align-self:center}
-.proj h2{font-size:min(7.6vw,13svh);font-weight:850;letter-spacing:-.04em;line-height:.92}
-.proj .hook{font-size:clamp(17px,1.9vw,28px);line-height:1.3;margin-top:min(2.6svh,24px);max-width:26ch;font-weight:500}
+.proj h2{font-size:min(6.9vw,12svh);font-weight:850;letter-spacing:-.04em;line-height:.92;text-wrap:balance}
+.proj .hook{font-size:clamp(17px,1.9vw,28px);line-height:1.3;margin-top:min(2.6svh,24px);max-width:26ch;font-weight:500;text-wrap:pretty}
 .proj ul{list-style:none;margin-top:min(3svh,28px);display:grid;gap:10px;font-size:clamp(14px,1.15vw,17px);max-width:44ch}
-.proj li{padding-left:22px;position:relative;line-height:1.4}
-.proj li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:2px;background:currentColor}
+.proj li{padding-left:22px;position:relative;line-height:1.4;text-wrap:pretty}
+.proj li::before{content:"";position:absolute;left:0;top:.6em;width:10px;height:2px;background:currentColor}
 .proj .right{align-self:center;justify-self:end;text-align:right;width:100%}
-.big{font-size:min(14.5vw,34svh);font-weight:900;letter-spacing:-.06em;line-height:.8;font-variant-numeric:tabular-nums;white-space:nowrap}
-.big small{font-size:.34em;letter-spacing:-.02em;font-weight:800}
+.big{font-size:min(14.5vw,34svh);font-weight:900;letter-spacing:-.05em;line-height:.8;white-space:nowrap}
+.big [data-count]{display:inline-block;text-align:right}
+.big small{font-size:.34em;letter-spacing:-.02em;font-weight:800;margin-left:.04em}
 .cap{font-size:clamp(14px,1.3vw,19px);margin-top:min(2.4svh,20px);font-weight:500}
 .bars{margin-top:min(3svh,26px);display:grid;gap:10px}
 .bar2{display:grid;grid-template-columns:1fr;gap:5px;text-align:left}
 .bar2 .t{display:flex;justify-content:space-between}
+.bar2 .t b{font-weight:400;color:var(--ok)}
 .bar2 .track{height:clamp(10px,1.6svh,16px);background:rgba(0,0,0,.18);border-radius:99px;overflow:hidden}
-.bar2 .fill{height:100%;border-radius:99px;background:currentColor;transform-origin:left;transform:scaleX(0)}
+.bar2 .fill{height:100%;border-radius:99px;background:currentColor;transform-origin:left;transform:scaleX(var(--w))}
+.js .bar2 .fill{transform:scaleX(0)}
 .bar2.dim .fill{opacity:.45}
 .proj .foot{grid-column:1/-1;display:flex;gap:28px;flex-wrap:wrap;align-items:center;padding-top:12px}
 .tags{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-.tags span{border:1px solid currentColor;border-radius:99px;padding:4px 10px}
+.tags span{border:1px solid currentColor;border-radius:99px;padding:4px 10px;white-space:nowrap}
 #p1{background:#1b3bff;color:#fff} #p1 .big{color:#c9f56a}
 #p2{background:#0c4a37;color:#eaf6df} #p2 .big{color:#ffd648} #p2 .bar2 .track{background:rgba(255,255,255,.14)}
-#p3{background:var(--cream);color:var(--ink)} #p3 .big{color:#e2331c}
+#p3{background:var(--cream);color:var(--ink)} #p3 .big{color:#e2331c} #p3 .bar2 .t b{color:#0c7a3a}
 #p1 .bar2 .track{background:rgba(255,255,255,.16)}
 
 /* agent */
@@ -84,54 +93,84 @@ h1.lit{position:absolute;left:0;top:0;color:var(--hot);pointer-events:none;
 #agent h2{font-size:min(7vw,12svh);font-weight:850;letter-spacing:-.04em;line-height:.92}
 #agent p.sub{font-size:clamp(16px,1.5vw,22px);margin-top:18px;opacity:.8;max-width:30ch;line-height:1.35}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:min(3.4svh,30px)}
-.chips button{font:inherit;font-size:clamp(13px,1.05vw,16px);color:var(--cream);background:transparent;border:1px solid rgba(243,239,228,.4);border-radius:99px;padding:9px 16px;cursor:pointer;transition:background .2s,color .2s}
+.chips button{font:inherit;font-size:clamp(13px,1.05vw,16px);color:var(--cream);background:transparent;border:1px solid rgba(243,239,228,.4);border-radius:99px;padding:9px 16px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .chips button:hover,.chips button.on{background:var(--cream);color:var(--ink)}
+.chips.nudge button{border-color:var(--hot);animation:nudge .9s}
+@keyframes nudge{30%{box-shadow:0 0 0 4px rgba(255,90,43,.35)}}
+.real{margin-top:min(3svh,26px);opacity:.75}
 .term{background:#18181c;border:1px solid #2b2b33;border-radius:18px;height:min(62svh,560px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .term header{display:flex;gap:7px;padding:14px 16px;border-bottom:1px solid #2b2b33;align-items:center}
 .term header i{width:11px;height:11px;border-radius:50%;background:#3a3a44}
 .term header span{margin-left:10px;opacity:.6}
 .out{flex:1;padding:18px 20px;overflow:auto;font-family:var(--mono);font-size:clamp(12px,1vw,14.5px);line-height:1.7}
-.out .q{color:var(--hot)} .out .step{color:#8fa0ff;opacity:0} .out .step b{color:#52e07c;font-weight:400}
-.out .ans{font-family:var(--sans);font-size:clamp(16px,1.45vw,21px);line-height:1.45;color:var(--cream);margin-top:12px}
+.out .q{color:var(--hot)} .out .step{color:#8fa0ff} .out .step b{color:var(--ok);font-weight:400}
+.out .ans{font-family:var(--sans);font-size:clamp(16px,1.45vw,21px);line-height:1.45;color:var(--cream);margin-top:12px;text-wrap:pretty}
 .out .cur{display:inline-block;width:.55em;height:1.05em;background:var(--hot);vertical-align:-.15em;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 .ask{display:flex;border-top:1px solid #2b2b33}
-.ask input{flex:1;background:transparent;border:0;color:var(--cream);font:inherit;font-size:15px;padding:16px 20px;outline:none}
+.ask input{flex:1;min-width:0;background:transparent;border:0;color:var(--cream);font:inherit;font-size:16px;padding:16px 20px;outline:none}
 .ask button{background:var(--hot);border:0;color:var(--ink);font:inherit;font-weight:800;padding:0 22px;cursor:pointer}
 
 /* contact */
 #contact{background:var(--hot);color:var(--ink);justify-content:space-between}
 #contact h2{font-size:min(17vw,30svh);font-weight:900;letter-spacing:-.055em;line-height:.84;margin-top:auto}
+#contact h2{display:flex;flex-wrap:wrap}
+#contact h2 .l{padding-right:.06em}
+.cta{font-size:clamp(18px,2vw,30px);font-weight:600;line-height:1.3;max-width:34ch;margin-top:min(3.4svh,30px);text-wrap:pretty}
 .links{display:flex;gap:clamp(18px,3vw,44px);flex-wrap:wrap;font-size:clamp(18px,2.2vw,32px);font-weight:700;margin-top:min(4svh,36px)}
-#contact .mono{display:flex;justify-content:space-between;border-top:1.5px solid currentColor;padding-top:14px;margin-top:min(4svh,36px)}
+#contact .mono.row{display:flex;justify-content:space-between;border-top:1.5px solid currentColor;padding-top:14px;margin-top:min(4svh,36px)}
 
-[data-in]{opacity:0}
+.js [data-in]{opacity:0}
 
 @media (max-width:820px){
   .bar nav a:nth-child(1){display:none}
   .dots{display:none}
-  .code{columns:1;font-size:10.5px}
-  .hint{display:none}
-  h1{font-size:min(19vw,15svh)}
-  .heroRow{grid-template-columns:1fr;gap:18px}
-  .stats{justify-content:space-between}
-  .proj{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;row-gap:min(2.6svh,22px)}
+  .hint,.glabels{display:none}
+  .eyebrow .loc{display:none}
+  .pill .w{display:none} .pill .s{display:inline}
+  h1{font-size:min(19vw,10.2svh)}
+  .heroRow{grid-template-columns:1fr;gap:min(2.6svh,20px);margin-top:min(2svh,16px)}
+  .lead{font-size:clamp(15px,4.1vw,17px)}
+  .acts{margin-top:12px}
+  .stats{justify-content:space-between;gap:12px}
+  .stats div b{font-size:clamp(22px,6.6vw,30px)}
+  .stats div span{font-size:10px;margin-top:5px}
+  .proj{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;row-gap:min(2.4svh,20px)}
+  .proj .left{align-self:start}
   .proj h2{font-size:min(13vw,8svh)}
-  .proj ul{display:none}
   .proj .idx span:last-child{display:none}
-  .out .ans{font-size:15.5px}
   .proj .hook{margin-top:10px;font-size:17px}
-  .proj .right{text-align:left;align-self:start}
-  .big{font-size:min(30vw,19svh)}
-  .tags{display:none}
+  .proj ul{margin-top:12px;font-size:15px}
+  .proj li{display:none} .proj li.key{display:block}
+  .proj .right{text-align:left;align-self:end;justify-self:start}
+  .big{font-size:min(30vw,17svh)}
+  .bars{gap:8px}
+  .proj .foot{gap:14px 22px;padding-top:6px}
+  .tags{order:-1;width:100%;margin-left:0;flex-wrap:nowrap}
+  .tags span:nth-child(n+4){display:none}
+  .out .ans{font-size:15.5px}
   #agent{grid-template-columns:1fr;gap:16px;align-content:center}
   #agent h2{font-size:min(13vw,7svh)}
-  #agent p.sub{display:none}
+  #agent p.sub{font-size:15px;margin-top:8px}
+  .real{display:none}
   .chips{margin-top:12px;gap:7px}
   .chips button{padding:7px 12px;font-size:12.5px}
-  .term{height:min(46svh,420px)}
+  .chips button:nth-child(n+5){display:none}
+  .term{height:min(50svh,440px)}
+  #contact h2{font-size:min(30vw,15svh);margin-top:auto}
+  #contact h2{flex-direction:column}
+  .links{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+  .cta{font-size:18px}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}[data-in]{opacity:1}}
+@media (max-width:820px) and (min-height:740px){
+  .proj li:nth-child(-n+2){display:block}
+}
+@media (max-width:820px) and (max-height:700px){
+  .lead{font-size:15px;line-height:1.3}
+  #agent p.sub{display:none}
+}
+@media (hover:none){.hint{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pill i,.out .cur{animation:none}}
 </style>
 </head>
 <body>
@@ -139,112 +178,117 @@ h1.lit{position:absolute;left:0;top:0;color:var(--hot);pointer-events:none;
 <div class="bar"><b>Hari K</b><nav class="mono"><a href="#p1">Work</a><a href="#agent">Ask my agent</a><a href="#contact">Contact</a></nav></div>
 <div class="dots" id="dots"></div>
 
-<section id="hero">
-  <canvas id="gl"></canvas>
+<section id="hero" data-bar="cream">
+  <canvas id="gl" aria-hidden="true"></canvas>
   <div class="glow"></div>
-  <pre class="code" id="code" aria-hidden="true"></pre>
+  <div class="glabels mono" id="glabels" aria-hidden="true"></div>
   <div class="hint mono">Move the light<br>to read the code</div>
-  <div class="eyebrow mono"><span class="pill"><i></i>Open to AI engineering roles, 2027</span><span>Chennai, India</span></div>
+  <div class="eyebrow mono"><span class="pill"><i></i><span class="w">Open to full-time AI engineering roles</span><span class="s">Open to AI roles · 2027</span></span><span class="loc">Chennai, India</span></div>
   <div class="heroText">
-    <h1 id="h1" aria-label="I build agents that work."><span class="l">I build agents</span><span class="l">that work.</span></h1>
-    <h1 class="lit" id="h1lit" aria-hidden="true"><span class="l">I build agents</span><span class="l">that work.</span></h1>
+    <h1 id="h1" aria-label="I build agents that work."><span class="l">I build</span><span class="l">agents</span><span class="l">that work.</span></h1>
+    <h1 class="lit" id="h1lit" aria-hidden="true"><span class="l">I build</span><span class="l">agents</span><span class="l">that work.</span></h1>
   </div>
   <div class="heroRow">
-    <p class="lead" data-in>AI engineer. I build LLM agents, fine-tune open models with LoRA and reinforcement learning, and prove every one against a baseline.</p>
+    <div data-in>
+      <p class="lead">AI engineer. I build LLM agents, fine-tune open models with LoRA and reinforcement learning, and measure every one against a baseline.</p>
+      <div class="acts"><a href="mailto:hari.dharmaraj18@gmail.com">Email ↗</a><a href="/Hari-K-Resume.pdf">Résumé ↗</a><a href="https://github.com/HXRIkumar">GitHub ↗</a></div>
+    </div>
     <div class="stats" data-in>
-      <div><b>83.2%</b><span class="mono">Support tasks solved</span></div>
-      <div><b>0 / 953</b><span class="mono">Unsourced numbers</span></div>
-      <div><b>57.1%</b><span class="mono">Exploits caught day one</span></div>
+      <div><b>83.2%</b><span class="mono">Unseen support tasks solved</span></div>
+      <div><b>0 of 953</b><span class="mono">Numbers without a source</span></div>
+      <div><b>57.1%</b><span class="mono">Attacked CVEs flagged day one</span></div>
     </div>
   </div>
 </section>
 
-<section id="p1" class="proj">
+<section id="p1" class="proj" data-bar="cream">
   <div class="idx mono"><span>01 / 03 · Support agent</span><span>τ²-bench · 100 unseen tasks</span></div>
   <div class="left">
     <h2 data-in>Switchboard</h2>
-    <p class="hook" data-in>An agent that checks every policy step before it acts.</p>
+    <p class="hook" data-in>A support agent that finishes the job, every policy step checked.</p>
     <ul>
-      <li data-in>Beats a single agent by 13.2 points on tasks it has never seen.</li>
-      <li data-in>Runs on a 4B open model I fine-tuned with LoRA and GRPO on an NVIDIA A100.</li>
-      <li data-in>Served through Conduit, my own LLM gateway written in Go.</li>
+      <li data-in>Beats a single agent by 13.2 points on 100 tasks it has never seen.</li>
+      <li data-in class="key">I fine-tune Qwen3.5-4B with LoRA and GRPO on an A100 to run it.</li>
+      <li data-in>Conduit, my Go gateway, adds 1.7 ms at p50 with 64 users.</li>
     </ul>
   </div>
   <div class="right">
-    <div class="big"><span data-count="83.2" data-dec="1">0</span><small>%</small></div>
+    <div class="big"><span data-count="83.2" data-dec="1">83.2</span><small>%</small></div>
     <p class="cap" data-in>of unseen customer-support tasks solved</p>
     <div class="bars">
-      <div class="bar2"><div class="t mono"><span>Switchboard</span><span>83.2%</span></div><div class="track"><div class="fill" data-w=".832"></div></div></div>
-      <div class="bar2 dim"><div class="t mono"><span>Single agent</span><span>70.0%</span></div><div class="track"><div class="fill" data-w=".70"></div></div></div>
+      <div class="bar2"><div class="t mono"><span>Switchboard</span><span>83.2%</span></div><div class="track"><div class="fill" style="--w:.832"></div></div></div>
+      <div class="bar2 dim"><div class="t mono"><span>Single agent</span><span>70.0%</span></div><div class="track"><div class="fill" style="--w:.70"></div></div></div>
     </div>
   </div>
-  <div class="foot mono"><a href="https://github.com/HXRIkumar/switchboard">GitHub ↗</a><a href="#">Case study ↗</a><div class="tags"><span>LoRA</span><span>GRPO</span><span>Qwen 4B</span><span>Go</span><span>Python</span></div></div>
+  <div class="foot mono"><a href="https://github.com/HXRIkumar/switchboard">GitHub ↗</a><a href="https://github.com/HXRIkumar/LLM-Gateway">Conduit gateway ↗</a><div class="tags"><span>LangGraph</span><span>Qwen3.5-4B</span><span>GRPO</span><span>LoRA</span><span>Go</span></div></div>
 </section>
 
-<section id="p2" class="proj">
-  <div class="idx mono"><span>02 / 03 · Campaign agent</span><span>126 live answers</span></div>
+<section id="p2" class="proj" data-bar="cream">
+  <div class="idx mono"><span>02 / 03 · CRM agent</span><span>126 live eval runs</span></div>
   <div class="left">
     <h2 data-in>Loopwise</h2>
-    <p class="hook" data-in>A marketing agent that never states a number it cannot source.</p>
+    <p class="hook" data-in>A CRM agent with zero made-up numbers.</p>
     <ul>
-      <li data-in>Every figure in an answer is traced back to the data it came from.</li>
-      <li data-in>953 numbers checked across 126 live answers. Zero without a source.</li>
-      <li data-in>The model's raw drafts had 11. The agent shipped none.</li>
+      <li data-in class="key">Proposes campaigns, checks every number, sends only after a person approves.</li>
+      <li data-in>126 of 126 live eval runs passed, at $0.0019 a request.</li>
+      <li data-in>The model's raw drafts had 11 unsourced numbers. The agent shipped none.</li>
     </ul>
   </div>
   <div class="right">
-    <div class="big"><span data-count="0" data-from="11" data-dec="0">11</span><small> / 953</small></div>
+    <div class="big"><span data-count="0" data-from="11" data-dec="0">0</span><small> of 953</small></div>
     <p class="cap" data-in>numbers shipped without a source</p>
     <div class="bars">
-      <div class="bar2"><div class="t mono"><span>Sourced numbers</span><span>953 of 953</span></div><div class="track"><div class="fill" data-w="1"></div></div></div>
-      <div class="bar2 dim"><div class="t mono"><span>Raw model drafts</span><span>11 unsourced</span></div><div class="track"><div class="fill" data-w=".12"></div></div></div>
+      <div class="bar2"><div class="t mono"><span>Loopwise</span><span>0 <b>✓</b></span></div><div class="track"><div class="fill" style="--w:0"></div></div></div>
+      <div class="bar2 dim"><div class="t mono"><span>Raw model drafts</span><span>11</span></div><div class="track"><div class="fill" style="--w:1"></div></div></div>
     </div>
   </div>
-  <div class="foot mono"><a href="https://github.com/HXRIkumar/loopwise">GitHub ↗</a><a href="#">Case study ↗</a><div class="tags"><span>Agents</span><span>Grounding</span><span>Evals</span><span>TypeScript</span></div></div>
+  <div class="foot mono"><a href="https://github.com/HXRIkumar/loopwise">GitHub ↗</a><div class="tags"><span>TypeScript</span><span>Promptfoo</span><span>MCP</span><span>Postgres</span></div></div>
 </section>
 
-<section id="p3" class="proj">
-  <div class="idx mono"><span>03 / 03 · Security ranking</span><span>CVEs later exploited</span></div>
+<section id="p3" class="proj" data-bar="ink">
+  <div class="idx mono"><span>03 / 03 · Security ranking</span><span>116,709 CVEs · 191 attacked</span></div>
   <div class="left">
     <h2 data-in>Knowing When to Look</h2>
-    <p class="hook" data-in>Ranks new vulnerabilities by who gets attacked first.</p>
+    <p class="hook" data-in>Day-one ranking of the CVEs attackers use.</p>
     <ul>
-      <li data-in>Puts 57.1% of later-exploited CVEs in its top 5% on day one.</li>
-      <li data-in>CVSS manages 39.1%. EPSS manages 25.7%.</li>
-      <li data-in>Runs daily on fresh CVE data.</li>
+      <li data-in>Puts 57.1% of later-attacked CVEs in its top 5% on day one.</li>
+      <li data-in class="key">Beats first-day EPSS by 31.3 points.</li>
+      <li data-in>A scheduled job ranks each day's new CVEs.</li>
     </ul>
   </div>
   <div class="right">
-    <div class="big"><span data-count="57.1" data-dec="1">0</span><small>%</small></div>
-    <p class="cap" data-in>of exploited CVEs caught in the top 5%, on day one</p>
+    <div class="big"><span data-count="57.1" data-dec="1">57.1</span><small>%</small></div>
+    <p class="cap" data-in>of attacked CVEs caught in the top 5%, on day one</p>
     <div class="bars">
-      <div class="bar2"><div class="t mono"><span>Mine</span><span>57.1%</span></div><div class="track"><div class="fill" data-w=".571"></div></div></div>
-      <div class="bar2 dim"><div class="t mono"><span>CVSS</span><span>39.1%</span></div><div class="track"><div class="fill" data-w=".391"></div></div></div>
-      <div class="bar2 dim"><div class="t mono"><span>EPSS</span><span>25.7%</span></div><div class="track"><div class="fill" data-w=".257"></div></div></div>
+      <div class="bar2"><div class="t mono"><span>My ranker</span><span>57.1%</span></div><div class="track"><div class="fill" style="--w:.571"></div></div></div>
+      <div class="bar2 dim"><div class="t mono"><span>CVSS</span><span>39.1%</span></div><div class="track"><div class="fill" style="--w:.391"></div></div></div>
+      <div class="bar2 dim"><div class="t mono"><span>EPSS</span><span>25.7%</span></div><div class="track"><div class="fill" style="--w:.257"></div></div></div>
     </div>
   </div>
-  <div class="foot mono"><a href="https://github.com/HXRIkumar">GitHub ↗</a><a href="#">Case study ↗</a><div class="tags"><span>ML ranking</span><span>Python</span><span>Daily pipeline</span></div></div>
+  <div class="foot mono"><a href="https://github.com/HXRIkumar/knowing-when-to-look">GitHub ↗</a><a href="https://hxrikumar.github.io/knowing-when-to-look/">Live demo ↗</a><div class="tags"><span>scikit-learn</span><span>LangGraph</span><span>Python</span><span>pandas</span></div></div>
 </section>
 
-<section id="agent">
+<section id="agent" data-bar="cream">
   <div>
     <div class="mono" data-in>Don't read. Ask.</div>
     <h2 data-in>Ask my agent.</h2>
-    <p class="sub" data-in>It has read every repo, every result and every decision I made.</p>
+    <p class="sub" data-in>Ask about any project, result or decision.</p>
     <div class="chips" id="chips"></div>
+    <p class="real mono" data-in>Or <a href="mailto:hari.dharmaraj18@gmail.com">email me</a> and talk to the real one.</p>
   </div>
   <div class="term" data-in>
-    <header><i></i><i></i><i></i><span class="mono">hari-agent · live</span></header>
-    <div class="out" id="out"></div>
-    <form class="ask" id="ask"><input id="q" placeholder="Ask anything about Hari…" autocomplete="off"><button>Ask</button></form>
+    <header><i></i><i></i><i></i><span class="mono">hari-agent</span></header>
+    <div class="out" id="out" aria-live="polite"></div>
+    <form class="ask" id="ask"><input id="q" placeholder="Ask anything about my work…" autocomplete="off" aria-label="Ask a question"><button>Ask</button></form>
   </div>
 </section>
 
-<section id="contact">
-  <div class="mono" data-in>Available for full-time AI engineering roles from 2027</div>
-  <h2 data-in>Let's build.</h2>
-  <div class="links" data-in><a href="mailto:hari.dharmaraj18@gmail.com">Email ↗</a><a href="https://github.com/HXRIkumar">GitHub ↗</a><a href="https://www.linkedin.com/in/hari-k-83569a31b/">LinkedIn ↗</a><a href="#">Résumé ↗</a></div>
-  <div class="mono"><span>Hari K · AI Engineer</span><span>Chennai, India</span></div>
+<section id="contact" data-bar="ink">
+  <div class="mono" data-in>Open to full-time AI engineering roles from 2027</div>
+  <h2 class="split" aria-label="Let's build."><span class="l">Let's&nbsp;</span><span class="l">build.</span></h2>
+  <p class="cta" data-in>Send me the agent problem your team is stuck on. I'll come back with a baseline and a number.</p>
+  <div class="links" data-in><a href="mailto:hari.dharmaraj18@gmail.com">Email ↗</a><a href="https://github.com/HXRIkumar">GitHub ↗</a><a href="https://www.linkedin.com/in/hari-k-83569a31b/">LinkedIn ↗</a><a href="/Hari-K-Resume.pdf">Résumé ↗</a></div>
+  <div class="mono row"><span>Hari K · AI Engineer</span><span>Chennai, India</span></div>
 </section>
 
 <script type="module">
@@ -253,174 +297,425 @@ import * as THREE from '../vendor/three.min.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const narrow = () => innerWidth <= 820;
 
-/* ---------- code under the light ---------- */
-const SRC = `# switchboard/gate.py
+/* ---------- code under the light (drawn into a texture, lit per character cell) ---------- */
+const SRC = `# hold the hand-over until the policy list is empty
 class PolicyGate:
-    """No hand-over leaves without passing every check."""
-
     def review(self, convo, action):
-        for rule in self.policy.rules_for(action):
-            verdict = rule.check(convo.state, action)
-            if not verdict.ok:
-                return self.repair(convo, verdict)
+        open_steps = self.policy.steps_left(convo.state)
+        if action.is_handover and open_steps:
+            return self.repair(convo, open_steps)
         return action
 
-# train/lora.py
+# LoRA, rank 32, every linear layer
 lora = LoraConfig(r=32, target_modules="all-linear")
 model = get_peft_model(load("Qwen3.5-4B"), lora)
 
-# train/grpo.py
+# GRPO: score each attempt against its siblings
 def grpo_step(model, tasks, k=4):
     rollouts = [run(model, t) for t in tasks for _ in range(k)]
-    rewards = [db_check(r) for r in rollouts]   # the benchmark's own check
+    rewards = [db_check(r) for r in rollouts]
     adv = group_normalise(rewards, k)
     loss = -(adv * logprob(model, rollouts)).mean()
     loss.backward(); opt.step()
-    return mean(rewards)
 
-# bench/run.py
+# held-out test: 100 tasks, 4 runs each
 for task in held_out(100):
     for attempt in range(4):
-        result = agent.solve(task)
-        log(task.id, attempt, result.passed)
+        log(task.id, attempt, agent.solve(task).passed)
 
-# loopwise/ground.ts
+// a number with no source gets one rewrite
 for (const n of numbersIn(answer)) {
-  const src = trace(n, evidence)
-  if (!src) return rewrite(answer, n)
+  if (!trace(n, evidence)) return rewrite(answer, n)
 }
-`;
-const KW = /^(class|def|for|in|if|not|return|const|of)$/, NM = /^(PolicyGate|LoraConfig|grpo_step|review|get_peft_model|trace|rewrite)$/;
-const esc = t => t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const hl = t => t.replace(/(#.*$|\/\/.*$)|("[^"\n]*")|([A-Za-z_]+)|([^#"\/A-Za-z_]+|.)/gm, (m, c, str, w) =>
-  c ? `<span class="c">${esc(c)}</span>` : str ? `<span class="s">${esc(str)}</span>` :
-  w ? (KW.test(w) ? `<span class="k">${w}</span>` : NM.test(w) ? `<span class="n">${w}</span>` : w) : esc(m));
-$('#code').innerHTML = hl((SRC + '\n').repeat(5));
+`.split('\n');
+const KW = /^(class|def|for|in|if|not|and|return|const|of)$/, NM = /^(PolicyGate|LoraConfig|grpo_step|review|get_peft_model|trace|rewrite|held_out)$/;
+const COL = { base: '#8fa0ff', k: '#ff5a2b', s: '#c9f56a', c: '#6d6f7a', n: '#f3efe4' };
+function tokens(line) {
+  const out = []; line.replace(/(#.*$|\/\/.*$)|("[^"]*")|([A-Za-z_]+)|([^#"\/A-Za-z_]+|.)/g, (m, c, s, w) => {
+    out.push([m, c ? COL.c : s ? COL.s : w ? (KW.test(w) ? COL.k : NM.test(w) ? COL.n : COL.base) : COL.base]); return m; });
+  return out;
+}
 
 /* ---------- pointer light ---------- */
 const hero = $('#hero'), text = $('.heroText');
-const P = { x: innerWidth * .72, y: innerHeight * .34, tx: innerWidth * .72, ty: innerHeight * .34, r: 260, tr: 260, live: false, t: 0 };
-hero.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const b = hero.getBoundingClientRect(); P.tx = e.clientX - b.left; P.ty = e.clientY - b.top; P.live = true; P.t = performance.now(); });
-hero.addEventListener('pointerdown', () => { P.tr = 420; setTimeout(() => P.tr = 260, 420); });
-const baseR = () => Math.max(170, Math.min(innerWidth, innerHeight) * .3);
+const P = { x: innerWidth * .7, y: innerHeight * .4, tx: innerWidth * .7, ty: innerHeight * .4, r: 260, tr: 260, live: false, t: -1e9 };
+const trail = [];
+hero.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const b = hero.getBoundingClientRect(); P.tx = e.clientX - b.left; P.ty = e.clientY - b.top; P.live = true; P.t = performance.now(); if (reduce) still(); });
+hero.addEventListener('pointerdown', e => { const b = hero.getBoundingClientRect(); P.tx = e.clientX - b.left; P.ty = e.clientY - b.top; P.live = true; P.t = performance.now(); if (reduce) return still(); P.tr = P.r * 1.6; setTimeout(() => P.tr = baseR(), 420); });
+const baseR = () => Math.max(150, Math.min(innerWidth, innerHeight) * .28);
 
-/* ---------- three.js: a field of points that turns toward the light ---------- */
+/* ---------- three.js ---------- */
 const canvas = $('#gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-const scene = new THREE.Scene();
-const cam = new THREE.PerspectiveCamera(42, 1, .1, 100); cam.position.z = 7.2;
-const N = innerWidth < 820 ? 1800 : 4200;
-const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
-const cA = new THREE.Color('#f3efe4'), cB = new THREE.Color('#ff5a2b'), cC = new THREE.Color('#5a74ff');
-for (let i = 0; i < N; i++) {
-  const y = 1 - (i / (N - 1)) * 2, rad = Math.sqrt(1 - y * y), th = i * 2.399963;
-  const layer = i % 3 === 0 ? 1.45 : i % 3 === 1 ? 2.05 : 2.6;
-  pos[i*3] = Math.cos(th) * rad * layer; pos[i*3+1] = y * layer; pos[i*3+2] = Math.sin(th) * rad * layer;
-  const c = i % 17 === 0 ? cB : i % 3 === 2 ? cC : cA; col[i*3] = c.r; col[i*3+1] = c.g; col[i*3+2] = c.b;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, premultipliedAlpha: true });
+const DPR = Math.min(devicePixelRatio, 2);
+renderer.setPixelRatio(DPR); renderer.autoClear = false;
+
+// layer 1: code atlas through a shader that lights whole character cells in steps
+const codeScene = new THREE.Scene(), ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const CU = { uTex: { value: null }, uSize: { value: new THREE.Vector2() }, uCell: { value: new THREE.Vector2(8, 18) }, uOff: { value: new THREE.Vector2() },
+  uL: { value: new THREE.Vector2() }, uR: { value: 260 }, uT: { value: 0 }, uRest: { value: .05 }, uTr: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) } };
+const codeMat = new THREE.ShaderMaterial({ uniforms: CU, transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true,
+  vertexShader: `void main(){ gl_Position = vec4(position.xy, 0., 1.); }`,
+  fragmentShader: `
+    uniform sampler2D uTex; uniform vec2 uSize, uCell, uOff, uL; uniform float uR, uT, uRest; uniform vec3 uTr[4];
+    float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    void main(){
+      vec2 px = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
+      vec2 id = floor((px - uOff) / uCell);
+      vec2 c = (id + .5) * uCell + uOff;
+      float lit = 1. - smoothstep(.12, 1., length((c - uL) / vec2(uR, uR * .78)));
+      for (int i = 0; i < 4; i++) lit = max(lit, uTr[i].z * (1. - smoothstep(.1, 1., length(c - uTr[i].xy) / (uR * .5))));
+      float lv = lit > .7 ? 1. : lit > .42 ? .6 : lit > .17 ? .28 : 0.;
+      float edge = step(.17, lit) * step(lit, .7);
+      lv *= mix(1., .45 + .55 * h(id + floor(uT * 8.)), edge);
+      float rest = uRest * (.6 + .9 * step(.9, h(id * 1.37 + floor(uT * .5 + h(id) * 7.))));
+      vec4 tx = texture2D(uTex, gl_FragCoord.xy / uSize);
+      float a = tx.a * max(lv, rest);
+      gl_FragColor = vec4(tx.rgb * a, a);
+    }` });
+codeScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), codeMat));
+const atlas = document.createElement('canvas'), actx = atlas.getContext('2d', { willReadFrequently: true });
+const tex = new THREE.CanvasTexture(atlas); tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false; CU.uTex.value = tex;
+let fontReady = document.fonts ? document.fonts.load('400 14px GeistMono').catch(() => {}) : Promise.resolve();
+async function buildAtlas() {
+  await fontReady;
+  const w = hero.clientWidth, h = hero.clientHeight, small = narrow();
+  atlas.width = Math.round(w * DPR); atlas.height = Math.round(h * DPR);
+  const fs = small ? 10.5 : Math.max(11, Math.min(14, w * .0095));
+  actx.font = `400 ${fs * DPR}px GeistMono, ui-monospace, Menlo, monospace`; actx.textBaseline = 'top';
+  const cw = actx.measureText('M').width, lh = Math.round(fs * 1.75 * DPR);
+  const pad = Math.max(20, Math.min(64, w * .04)) * DPR;
+  const top = (small ? h * .44 : 74) * DPR;
+  const cols = small ? 1 : 3, gapC = Math.round((w * .04 * DPR) / cw);
+  const cpc = Math.floor(((atlas.width - 2 * pad) / cw - gapC * (cols - 1)) / cols);
+  const rows = Math.ceil((atlas.height - top) / lh);
+  actx.clearRect(0, 0, atlas.width, atlas.height);
+  let li = 0;
+  for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+    const line = SRC[li++ % SRC.length].slice(0, cpc); let k = 0;
+    const x0 = pad + c * (cpc + gapC) * cw, y = top + r * lh + (lh - fs * DPR) / 2;
+    for (const [t, col] of tokens(line)) { actx.fillStyle = col; actx.fillText(t, x0 + k * cw, y); k += t.length; }
+  }
+  tex.dispose();
+  CU.uCell.value.set(cw, lh); CU.uOff.value.set(pad, top); CU.uSize.value.set(atlas.width, atlas.height); CU.uRest.value = small ? 0 : .05;
+  tex.needsUpdate = true;
+  if (reduce) still();
 }
-const g = new THREE.BufferGeometry();
-g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: .028, vertexColors: true, transparent: true, opacity: .85, sizeAttenuation: true, depthWrite: false }));
-const wire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.05, 1)), new THREE.LineBasicMaterial({ color: 0xff5a2b, transparent: true, opacity: .55 }));
-const grp = new THREE.Group(); grp.add(pts, wire); scene.add(grp);
-function size() {
-  const w = hero.clientWidth, h = hero.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-  const wide = w > 820; grp.position.set(wide ? 3.1 : 0, wide ? .9 : 1.5, 0); grp.scale.setScalar(wide ? 1 : .62);
+
+// layer 2: the agent's run as a graph. A check pulse walks ask -> policy -> tools -> check -> answer
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(36, 1, .1, 100); cam.position.z = 9;
+const outer = new THREE.Group(), spin = new THREE.Group(); outer.add(spin); scene.add(outer);
+const LAYERS = [1, 5, 7, 5, 1], LABELS = ['ask', 'policy', 'tools', 'check', 'answer'];
+const nodes = [];
+LAYERS.forEach((n, L) => { const x = (L - 2) * 1.3, r = n > 6 ? 1.05 : .78; for (let j = 0; j < n; j++) { const a = j / n * Math.PI * 2 + L * .55; nodes.push({ p: new THREE.Vector3(x, n > 1 ? Math.cos(a) * r : 0, n > 1 ? Math.sin(a) * r : 0), L, glow: 0, pulse: 0 }); } });
+nodes.forEach((n, i) => n.i = i);
+const layer = L => nodes.filter(n => n.L === L), next = new Map(nodes.map(n => [n, []])), edges = [], ekey = new Map();
+const link = (a, b) => { const k = a.i + '-' + b.i; if (ekey.has(k)) return; ekey.set(k, edges.length); edges.push({ a, b, heat: 0 }); next.get(a).push(b); };
+for (let L = 0; L < 4; L++) {
+  const A = layer(L), B = layer(L + 1);
+  A.forEach(a => B.slice().sort((p, q) => p.p.distanceTo(a.p) - q.p.distanceTo(a.p)).slice(0, A.length === 1 || B.length === 1 ? B.length : 2).forEach(b => link(a, b)));
+  B.forEach(b => { if (!edges.some(e => e.b === b)) link(A.slice().sort((p, q) => p.p.distanceTo(b.p) - q.p.distanceTo(b.p))[0], b); });
+}
+const nodeMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, uniforms: { uS: { value: 1 }, uPR: { value: DPR } },
+  vertexShader: `attribute float aGlow, aPulse, aSize; uniform float uS, uPR; varying float vG, vP;
+    void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv; vG = aGlow; vP = aPulse;
+      gl_PointSize = aSize * (1. + .9 * max(aGlow, aPulse)) * uPR * uS * 40. / -mv.z; }`,
+  fragmentShader: `varying float vG, vP;
+    void main(){ float d = length(gl_PointCoord - .5);
+      float core = smoothstep(.5, .34, d * 2.2), halo = smoothstep(.5, 0., d) * .4 * max(vG, vP);
+      vec3 c = mix(mix(vec3(.953,.937,.894), vec3(1.,.353,.169), vG), vec3(.322,.878,.486), vP);
+      float a = max(core * (.6 + .4 * max(vG, vP)), halo); gl_FragColor = vec4(c * a, a); }` });
+const NP = nodes.length, TRAIL = 10;
+const ng = new THREE.BufferGeometry();
+const nPos = new Float32Array((NP + TRAIL * 2) * 3), nG = new Float32Array(NP + TRAIL * 2), nPu = new Float32Array(NP + TRAIL * 2), nSz = new Float32Array(NP + TRAIL * 2);
+nodes.forEach((n, i) => { n.p.toArray(nPos, i * 3); nSz[i] = n.L === 0 || n.L === 4 ? 9 : 6; });
+ng.setAttribute('position', new THREE.BufferAttribute(nPos, 3)); ng.setAttribute('aGlow', new THREE.BufferAttribute(nG, 1));
+ng.setAttribute('aPulse', new THREE.BufferAttribute(nPu, 1)); ng.setAttribute('aSize', new THREE.BufferAttribute(nSz, 1));
+spin.add(new THREE.Points(ng, nodeMat));
+const eg = new THREE.BufferGeometry(), ePos = new Float32Array(edges.length * 6), eCol = new Float32Array(edges.length * 6);
+edges.forEach((e, i) => { e.a.p.toArray(ePos, i * 6); e.b.p.toArray(ePos, i * 6 + 3); });
+eg.setAttribute('position', new THREE.BufferAttribute(ePos, 3)); eg.setAttribute('color', new THREE.BufferAttribute(eCol, 3));
+spin.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+// faint rings so each stage reads as one step
+LAYERS.forEach((n, L) => { if (n < 2) return; const r = n > 6 ? 1.05 : .78, pts = [];
+  for (let k = 0; k <= 96; k++) { const a = k / 96 * Math.PI * 2; pts.push(new THREE.Vector3((L - 2) * 1.3, Math.cos(a) * r, Math.sin(a) * r)); }
+  spin.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x5a74ff, transparent: true, opacity: .22, depthWrite: false }))); });
+
+const labels = LABELS.map(t => { const s = document.createElement('span'); s.textContent = t; $('#glabels').append(s); return s; });
+const pulses = [{ path: null, s: 0, wait: .3 }, { path: null, s: 0, wait: 1.6 }];
+const newPath = () => { let n = nodes[0]; const p = [n]; while (n.L < 4) { const nx = next.get(n); n = nx[Math.random() * nx.length | 0]; p.push(n); } return p; };
+const ease = f => f < .5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2;
+const at = (path, s) => { const i = Math.min(3, Math.floor(s)), f = ease(Math.min(1, s - i)); return path[i].p.clone().lerp(path[i + 1].p, f); };
+let okUntil = 0;
+function stepPulses(dt, now) {
+  pulses.forEach(p => {
+    if (p.wait > 0) { p.wait -= dt; return; }
+    if (!p.path) { p.path = newPath(); p.s = 0; p.path[0].pulse = 1; }
+    const before = Math.floor(p.s); p.s += dt * 1.25; const after = Math.floor(p.s);
+    if (before < 4) edges[ekey.get(p.path[before].i + '-' + p.path[before + 1].i)].heat = 1;
+    if (after > before && p.path[after]) p.path[after].pulse = 1;
+    if (p.s >= 4) { p.path = null; p.wait = .5; okUntil = now + 900; }
+  });
+}
+const v = new THREE.Vector3(), hb = { w: 1, h: 1 };
+function draw(dt, now) {
+  const W = hb.w, H = hb.h;
+  outer.updateMatrixWorld(true);
+  nodes.forEach((n, i) => {
+    v.copy(n.p).applyMatrix4(spin.matrixWorld).project(cam);
+    const d = Math.hypot((v.x * .5 + .5) * W - P.x, (.5 - v.y * .5) * H - P.y);
+    const g = 1 - Math.min(1, d / (P.r * .9));
+    n.glow += (g * g - n.glow) * Math.min(1, dt * 8); n.pulse *= Math.exp(-dt * 2.2);
+    nG[i] = n.glow; nPu[i] = n.pulse;
+  });
+  let k = NP;
+  pulses.forEach(p => { for (let j = 0; j < TRAIL; j++, k++) {
+    if (!p.path || p.wait > 0) { nSz[k] = 0; continue; }
+    at(p.path, Math.max(0, p.s - j * .035)).toArray(nPos, k * 3); nSz[k] = (j ? 4.6 : 7) * (1 - j / TRAIL); nG[k] = 0; nPu[k] = 1;
+  } });
+  ng.attributes.position.needsUpdate = ng.attributes.aGlow.needsUpdate = ng.attributes.aPulse.needsUpdate = ng.attributes.aSize.needsUpdate = true;
+  edges.forEach((e, i) => {
+    e.heat *= Math.exp(-dt * 1.4); const g = (e.a.glow + e.b.glow) * .5;
+    const r = .16 + .75 * g, gg = .2 + .55 * e.heat + .15 * g, b = .42 + .15 * e.heat - .2 * g;
+    for (let q = 0; q < 2; q++) { eCol[i * 6 + q * 3] = r; eCol[i * 6 + q * 3 + 1] = gg; eCol[i * 6 + q * 3 + 2] = b; }
+  });
+  eg.attributes.color.needsUpdate = true;
+  if (!narrow()) LAYERS.forEach((n, L) => {
+    v.set((L - 2) * 1.3, -(n > 6 ? 1.05 : n > 1 ? .78 : .3) - .42, 0).applyMatrix4(outer.matrixWorld).project(cam);
+    const s = labels[L]; s.style.transform = `translate(${((v.x * .5 + .5) * W) | 0}px,${((.5 - v.y * .5) * H) | 0}px) translate(-50%,0)`;
+    if (L === 4) { const ok = now < okUntil; s.classList.toggle('ok', ok); s.textContent = ok ? 'answer ✓' : 'answer'; }
+  });
+  CU.uL.value.set(P.x * DPR, P.y * DPR); CU.uR.value = P.r * DPR;
+  trail.forEach((t, i) => CU.uTr.value[i].set(t.x * DPR, t.y * DPR, t.s));
+  renderer.clear(); renderer.render(codeScene, ortho); renderer.render(scene, cam);
+}
+
+// fit the graph into the free space: right of the headline on desktop, above it on phones
+function layout() {
+  const w = hero.clientWidth, h = hero.clientHeight; hb.w = w; hb.h = h;
+  renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  const upp = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.position.z / h;
+  const r0 = hero.getBoundingClientRect(), hr = $('#h1').getBoundingClientRect(), er = $('.eyebrow').getBoundingClientRect(), rr = $('.heroRow').getBoundingClientRect();
+  let box;
+  if (narrow()) box = { l: 16, r: w - 16, t: 64, b: er.top - r0.top - 14 };
+  else box = { l: Math.max(hr.left - r0.left + Math.max(...$$('#h1 .l').map(l => l.offsetWidth)) + 40, w * .44), r: w - 56, t: 70, b: rr.top - r0.top - 20 };
+  const bw = box.r - box.l, bh = Math.max(60, box.b - box.t);
+  const s = Math.min(bw * upp / 6.4, bh * upp / 2.9);
+  outer.scale.setScalar(s); nodeMat.uniforms.uS.value = s;
+  outer.position.set(((box.l + box.r) / 2 - w / 2) * upp, (h / 2 - (box.t + box.b) / 2) * upp - .15 * s, 0);
   P.tr = P.r = baseR();
 }
-size(); addEventListener('resize', size);
 
-let heroOn = true, t0 = performance.now();
-new IntersectionObserver(([e]) => heroOn = e.isIntersecting, { threshold: .05 }).observe(hero);
+let heroOn = true, last = performance.now(), t0 = last, lastTrail = 0;
+new IntersectionObserver(([e]) => heroOn = e.isIntersecting, { threshold: .02 }).observe(hero);
 function frame(now) {
   requestAnimationFrame(frame);
-  if (!heroOn) return;
-  const t = (now - t0) / 1000;
-  if (!P.live || now - P.t > 2600) { // drift on its own until the pointer takes over (and on touch)
-    const w = hero.clientWidth, h = hero.clientHeight;
-    P.tx = w * (.5 + .34 * Math.sin(t * .55)); P.ty = h * (.42 + .26 * Math.sin(t * .83 + 1));
+  if (!heroOn) { last = now; return; }
+  const dt = Math.min(.064, (now - last) / 1000); last = now;
+  const t = (now - t0) / 1000, w = hb.w, h = hb.h;
+  if (!P.live || now - P.t > 2600) {
+    if (narrow()) { P.tx = w * (.5 + .36 * Math.sin(t * .5)); P.ty = h * (.66 + .1 * Math.sin(t * .77 + 1)); }
+    else { P.tx = w * (.52 + .34 * Math.sin(t * .45)); P.ty = h * (.48 + .24 * Math.sin(t * .71 + 1)); }
   }
   P.x += (P.tx - P.x) * .12; P.y += (P.ty - P.y) * .12; P.r += (P.tr - P.r) * .14;
-  hero.style.setProperty('--mx', P.x + 'px'); hero.style.setProperty('--my', P.y + 'px'); hero.style.setProperty('--r', P.r + 'px');
-  const tb = text.getBoundingClientRect(), hb = hero.getBoundingClientRect();
-  hero.style.setProperty('--hx', (P.x - (tb.left - hb.left)) + 'px'); hero.style.setProperty('--hy', (P.y - (tb.top - hb.top)) + 'px');
-  const nx = P.x / hero.clientWidth - .5, ny = P.y / hero.clientHeight - .5;
-  grp.rotation.y += ((nx * 1.1 + t * .12) - grp.rotation.y) * .06;
-  grp.rotation.x += ((ny * .7) - grp.rotation.x) * .06;
-  wire.rotation.y = -t * .35; wire.rotation.z = t * .2;
-  pts.material.size = .028 + .006 * Math.sin(t * 1.7);
-  renderer.render(scene, cam);
+  if (now - lastTrail > 70) { trail.unshift({ x: P.x, y: P.y, s: 1 }); trail.length = Math.min(trail.length, 4); lastTrail = now; }
+  trail.forEach((p, i) => p.s = Math.max(0, .55 - i * .14));
+  setLight();
+  const nx = P.x / w - .5, ny = P.y / h - .5;
+  outer.rotation.y += ((nx * .5 - .25) - outer.rotation.y) * .05;
+  outer.rotation.x += ((ny * .35 + .12) - outer.rotation.x) * .05;
+  spin.rotation.x = t * .22;
+  CU.uT.value = t;
+  stepPulses(dt, now);
+  draw(dt, now);
 }
-requestAnimationFrame(frame);
+function setLight() {
+  hero.style.setProperty('--mx', P.x + 'px'); hero.style.setProperty('--my', P.y + 'px'); hero.style.setProperty('--r', P.r + 'px');
+  const tb = text.getBoundingClientRect(), r0 = hero.getBoundingClientRect();
+  hero.style.setProperty('--hx', (P.x - (tb.left - r0.left)) + 'px'); hero.style.setProperty('--hy', (P.y - (tb.top - r0.top)) + 'px');
+}
+// reduced motion: one still frame, redrawn only when the pointer moves the light
+function still() {
+  P.x = P.tx; P.y = P.ty; P.r = P.tr; setLight();
+  outer.rotation.set(.12, -.25, 0); spin.rotation.x = .6;
+  const p = pulses[0]; if (!p.path) { p.path = [nodes[0], ...[1, 2, 3, 4].map(L => layer(L)[0])]; }
+  p.s = 3.5; p.wait = 0; pulses[1].wait = 1;
+  p.path.forEach((n, i) => { n.pulse = .9; if (i < 4) edges[ekey.get(n.i + '-' + p.path[i + 1].i)].heat = 1; });
+  draw(.125, 0);
+}
+
+layout(); buildAtlas();
+let rz; addEventListener('resize', () => { layout(); clearTimeout(rz); rz = setTimeout(buildAtlas, 150); if (reduce) still(); });
+if (reduce) { P.tx = innerWidth * .62; P.ty = innerHeight * (narrow() ? .7 : .5); still(); } else requestAnimationFrame(frame);
 
 /* ---------- headline: letters rise ---------- */
 function chars(h) { $$('.l', h).forEach(l => { l.innerHTML = [...l.textContent].map(c => c === ' ' ? ' ' : `<span class="ch">${c}</span>`).join(''); }); return $$('.ch', h); }
-const c1 = chars($('#h1')), c2 = chars($('#h1lit'));
-if (!reduce) {
-  [c1, c2].forEach(cs => animate(cs, { y: ['110%', '0%'], rotate: [8, 0], duration: 1100, delay: stagger(26, { start: 150 }), ease: 'outExpo' }));
-}
+const c1 = chars($('#h1')), c2 = chars($('#h1lit')), c3 = chars($('#contact h2'));
+if (!reduce) [c1, c2].forEach(cs => animate(cs, { y: ['115%', '0%'], rotate: [8, 0], duration: 1100, delay: stagger(30, { start: 150 }), ease: 'outExpo' }));
 
 /* ---------- each screen plays when it lands ---------- */
 const secs = $$('section'), dots = $('#dots');
 secs.forEach((s, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', 'Go to screen ' + (i + 1)); b.onclick = () => s.scrollIntoView(); dots.append(b); });
 function play(s) {
-  const ins = $$('[data-in]', s);
   if (reduce) return;
+  const ins = $$('[data-in]', s);
   if (ins.length) animate(ins, { opacity: [0, 1], y: [46, 0], duration: 900, delay: stagger(70, { start: 80 }), ease: 'outExpo' });
   $$('[data-count]', s).forEach(el => {
-    const to = +el.dataset.count, from = +(el.dataset.from || 0), dec = +el.dataset.dec, o = { v: from };
-    animate(o, { v: to, duration: 1600, ease: 'outExpo', onUpdate: () => el.textContent = o.v.toFixed(dec) });
+    const fin = el.dataset.fin || (el.dataset.fin = el.textContent), to = +el.dataset.count, from = +(el.dataset.from || 0), dec = +el.dataset.dec, o = { v: from };
+    el.textContent = fin; el.style.minWidth = ''; el.style.minWidth = el.getBoundingClientRect().width + 'px';
+    el.textContent = from.toFixed(dec);
+    animate(o, { v: to, duration: 1600, ease: 'outExpo', onUpdate: () => el.textContent = o.v.toFixed(dec), onComplete: () => el.textContent = fin });
   });
-  if ($$('.fill', s).length) animate($$('.fill', s), { scaleX: el => [0, +el.dataset.w], duration: 1300, delay: stagger(140, { start: 250 }), ease: 'outExpo' });
-  if ($$('.big', s).length) animate($$('.big', s), { scale: [.86, 1], opacity: [0, 1], duration: 1000, ease: 'outExpo' });
+  const fills = $$('.fill', s);
+  if (fills.length) animate(fills, { scaleX: el => [0, +getComputedStyle(el).getPropertyValue('--w')], duration: 1300, delay: stagger(140, { start: 250 }), ease: 'outExpo' });
+  const big = $$('.big', s);
+  if (big.length) animate(big, { scale: [.86, 1], opacity: [0, 1], duration: 1000, ease: 'outExpo' });
+  const sc = $$('.split .ch', s);
+  if (sc.length) animate(sc, { y: ['115%', '0%'], rotate: [10, 0], duration: 1000, delay: stagger(34, { start: 60 }), ease: 'outExpo' });
 }
-function rest(s) { if (reduce) return; utils.set($$('[data-in]', s), { opacity: 0 }); utils.set($$('.fill', s), { scaleX: 0 }); }
+function rest(s) {
+  if (reduce) return;
+  const ins = $$('[data-in]', s), fills = $$('.fill', s), sc = $$('.split .ch', s);
+  if (ins.length) utils.set(ins, { opacity: 0 });
+  if (fills.length) utils.set(fills, { scaleX: 0 });
+  if (sc.length) utils.set(sc, { y: '115%' });
+}
+$$('section').forEach(rest);
 const io = new IntersectionObserver(es => es.forEach(e => {
-  const i = secs.indexOf(e.target);
-  if (e.isIntersecting) { play(e.target); [...dots.children].forEach((d, j) => d.classList.toggle('on', i === j)); if (e.target.id === 'agent' && !asked) run(QA[0]); }
+  if (e.isIntersecting) { play(e.target); if (e.target.id === 'agent' && !asked) run(QA[0]); }
   else rest(e.target);
 }), { threshold: .55 });
 secs.forEach(s => io.observe(s));
-if (reduce) $$('.fill').forEach(f => f.style.transform = `scaleX(${f.dataset.w})`);
 
-/* ---------- ask my agent (scripted in this prototype) ---------- */
+/* bar colour and dots follow the screen under the bar */
+let cur = -1;
+function track() {
+  const y = scrollY + 30; let i = 0;
+  secs.forEach((s, j) => { if (s.offsetTop <= y) i = j; });
+  if (i === cur) return; cur = i;
+  document.body.dataset.bar = secs[i].dataset.bar;
+  [...dots.children].forEach((d, j) => d.classList.toggle('on', i === j));
+}
+addEventListener('scroll', () => requestAnimationFrame(track), { passive: true }); track();
+
+/* one wheel gesture moves exactly one screen; CSS snap stays as the fallback */
+let acc = 0, lastWheel = 0, moving = false, quiet = false, lastDir = 0;
+const settle = () => { moving = false; quiet = true; };
+addEventListener('wheel', e => {
+  if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  const box = e.target.closest && e.target.closest('.out');
+  if (box && box.scrollHeight > box.clientHeight + 1) {
+    const up = e.deltaY < 0, top = box.scrollTop <= 0, bot = box.scrollTop + box.clientHeight >= box.scrollHeight - 1;
+    if ((up && !top) || (!up && !bot)) return;
+  }
+  e.preventDefault();
+  const now = performance.now(), gap = now - lastWheel; lastWheel = now;
+  const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1), dir = Math.sign(dy);
+  if (moving) return;
+  if (quiet) { if (gap < 180 && dir === lastDir) return; quiet = false; }
+  if (gap > 220) acc = 0;
+  acc += dy;
+  if (Math.abs(acc) < 30) return;
+  const to = Math.max(0, Math.min(secs.length - 1, cur + Math.sign(acc))); acc = 0; lastDir = dir;
+  if (to === cur) return;
+  moving = true;
+  scrollTo({ top: secs[to].offsetTop, behavior: reduce ? 'auto' : 'smooth' });
+  let done = false; const fin = () => { if (done) return; done = true; removeEventListener('scrollend', fin); settle(); };
+  addEventListener('scrollend', fin); setTimeout(fin, 900);
+}, { passive: false });
+
+/* ---------- ask my agent ---------- */
+const MAIL = 'hari.dharmaraj18@gmail.com';
 const QA = [
-  { q: 'Why should we hire Hari?', k: ['hire', 'why', 'fit', 'role'], steps: ['search projects for "results"', 'open switchboard/bench/results/test.json', 'compare with the single-agent baseline'],
-    a: 'I build agents that do real work, and I prove it. Switchboard solves 83.2% of unseen support tasks against 70.0% for a single agent. I fine-tune the open models behind them myself, and I have shipped production work at Xeno, TalbotIQ and Apollo Tyres.' },
-  { q: 'What have you fine-tuned?', k: ['fine', 'tune', 'lora', 'train', 'gpu', 'rl', 'grpo'], steps: ['open train/lora.py', 'open train/grpo.py', 'read the training config'],
-    a: 'Qwen3.5-4B, with LoRA at rank 32 on every linear layer, on an NVIDIA A100. Then reinforcement learning with GRPO on whole conversations, rewarded by the benchmark\'s own database check. It runs Switchboard\'s tool calls.' },
-  { q: 'How do you know an agent works?', k: ['eval', 'measure', 'test', 'know', 'work', 'baseline'], steps: ['search projects for "baseline"', 'open the three result files', 'check each number has a source'],
-    a: 'Held-out tasks, repeat runs, and a baseline next to every number. 83.2% against 70.0%. Zero unsourced numbers in 953 against 11. 57.1% against 39.1% for CVSS. If I cannot beat the baseline, I do not ship it.' },
-  { q: 'What would you do in week one?', k: ['week', 'first', 'start', 'day', 'ship', 'fast'], steps: ['read the role description', 'match it to shipped work', 'draft a first-week plan'],
-    a: 'Pick the agent your team trusts least, build an eval for it by day three, and have a measured fix in review by Friday. That is how every project on this site started.' },
+  { q: 'Why should we hire you?', k: ['hire', 'why you', 'why hari', 'why should', 'strength', 'best', 'stand out'],
+    steps: ['search projects for "baseline"', 'open switchboard results', 'open loopwise evals', 'compare each result with its baseline'],
+    a: 'I ship agents that beat their baselines, and I show the file that proves it. My support agent solves 83.2% of unseen τ²-bench tasks against 70.0%. Of 953 numbers my CRM agent wrote, 0 lacked a source. I fine-tune Qwen3.5-4B for Switchboard too.' },
+  { q: 'What did you fine-tune, and why?', k: ['fine', 'tun', 'lora', 'grpo', 'train', 'rl\\b', 'reinforcement', 'qwen', 'a100', 'gpu', 'distil', 'weights'],
+    steps: ['open switchboard build notes', 'read the LoRA and GRPO setup', 'compare 98 of 100 with 71'],
+    a: 'I fine-tune Qwen3.5-4B with LoRA on an A100, distilled from an open-weight teacher so the weights stay Apache 2.0. Untuned, it solved 98 of 100 tasks at least once but 71 every time. So I wrote a GRPO loop rewarded by the benchmark\'s database check.' },
+  { q: 'How do you evaluate an agent?', k: ['eval', 'measure', 'test', 'benchmark', 'baseline', 'metric', 'how do you know', 'prove'],
+    steps: ['search projects for "evaluation"', 'open switchboard results', 'compare with baseline', 'open the checks-removed row'],
+    a: 'I use the official split, hold back a dev set and write my targets before the test. The test runs once on a tagged commit, against a single agent with the same model and tools. Removing my code checks dropped Switchboard from 83.2% to 67%.' },
+  { q: 'How do you stop an agent from making things up?', k: ['made up', 'making things up', 'make things up', 'hallucinat', 'invent', 'ground', 'cite', 'citation', 'truth', 'accura', 'source'],
+    steps: ['search projects for "source"', 'open loopwise checker', 'open agentproof results'],
+    a: 'I check it in code. Loopwise traces every number to a tool result or the user\'s words, and gives the agent one rewrite when one fails: 0 of 953 unsourced. AgentProof checks every quotation word for word. Rootline\'s short evidence IDs ended invented citations.' },
+  { q: 'What\'s the hardest bug you\'ve fixed?', k: ['bug', 'hardest', 'debug', 'challenge', 'mistake', 'fail', 'difficult', 'problem you'],
+    steps: ['open rootline', 'read the problem section', 'compare 0 of 6 with 77.8%'],
+    a: 'Rootline\'s first multi-agent version got 0 of 6 incidents right. The agents reasoned well. My tools reported when an edit was noticed instead of when it happened. I fixed the timestamps, and now it names the right root cause in 77.8% of runs.' },
+  { q: 'Can your agents run in production?', k: ['production', 'prod\\b', 'scale', 'deploy', 'latency', 'kubernetes', 'k8s', 'reliab', 'rollout', 'real users'],
+    steps: ['open conduit latency result', 'open kubernetes rollout result', 'open loopwise send path'],
+    a: 'Yes. Conduit, my Go gateway, adds 1.7 ms at p50 with 64 users, against 76.7 ms for my Python version. Switchboard saw 0 of 8,142 requests fail during a Kubernetes rollout. Loopwise locks each campaign, so a retried batch sends each message once.' },
+  { q: 'How would you fit a forward-deployed role?', k: ['forward', 'fde', 'deployed', 'client', 'customer', 'role', 'fit', 'experience', 'intern', 'xeno', 'job', 'worked'],
+    steps: ['open experience', 'search about for "client"', 'open switchboard'],
+    a: 'I\'ve done the forward-deployed job: client integrations and loyalty microsites for retail brands, about 177 PRs across 12 repos. I ask what the client needs, because clients often ask for one thing and need another. I build the agent and put a number on it.' },
+  { q: 'What\'s a decision you would defend?', k: ['decision', 'defend', 'trade', 'choose', 'chose', 'simple', 'logistic', 'opinion'],
+    steps: ['open knowing-when-to-look', 'open models/results/all.txt', 'compare the four models'],
+    a: 'For CVE ranking I kept logistic regression. I tested it against sentence embeddings, gradient-boosted trees and a fine-tuned SecureBERT. At a 5% budget it caught 59.8% of attacks; the next best caught 47.4%. The simplest model won, so it ranks every day\'s new CVEs.' },
+  { q: 'How fast do you ship?', k: ['fast', 'speed', 'ship', 'quick', 'deliver', 'how long', 'velocity', 'deadline'],
+    steps: ['open rootline history', 'open kist history', 'count merged PRs'],
+    a: 'Fast. Rootline and Kist each went from first commit to merged PRs with green CI in one night. Switchboard\'s benchmark run, Go gateway, Kafka loop and Kubernetes setup took three working days.' },
+  { q: 'How do you handle prompt injection and safety?', k: ['inject', 'safety', 'safe', 'secur', 'attack', 'privacy', 'guard', 'jailbreak'],
+    steps: ['open rootline attack results', 'compare before and after', 'open kist privacy result'],
+    a: 'I put the guarantee in code. In Rootline, planted log text changed 9 of 45 answers; with my defence, 0 of 45. Kist\'s model never hears about the loan until the caller proves identity, so 0 of 36 wrong-person calls leaked it.' },
+  // projects by name (weighted above topics)
+  { p: 1, q: 'Tell me about Switchboard', k: ['switchboard', 'support agent', 'τ²', 'tau'], steps: ['open switchboard', 'open bench/results/test.json'],
+    a: 'Switchboard is a support agent that finishes the job: 83.2% of unseen τ²-bench support tasks solved, against 70.0% for a single agent with the same model and tools. Telecom went from 63.1% to 89.4%.' },
+  { p: 1, q: 'Tell me about Loopwise', k: ['loopwise', 'crm', 'marketing', 'campaign'], steps: ['open loopwise', 'open the live eval history'],
+    a: 'Loopwise is a CRM agent with zero made-up numbers. It proposes campaigns, checks every number, and sends only after a person approves. 126 of 126 live eval runs passed, and 0 of 953 numbers lacked a source, against 11 in the model\'s raw drafts.' },
+  { p: 1, q: 'Tell me about Knowing When to Look', k: ['knowing', 'when to look', 'cve', 'vulnerab', 'exploit', 'kwtl', 'epss', 'cvss'], steps: ['open knowing-when-to-look', 'open pilot/results/main.txt'],
+    a: 'Knowing When to Look ranks new CVEs on day one by how likely they are to be attacked. It puts 57.1% of later-attacked CVEs in its top 5%, where CVSS gets 39.1% and EPSS 25.7%. AUC 0.909 against 0.797 for CVSS.' },
+  { p: 1, q: 'Tell me about Rootline', k: ['rootline', 'incident', 'root cause', 'itbench', 'alert'], steps: ['open rootline', 'open results/final/summary.json'],
+    a: 'Rootline is an incident agent that names the cause. It finds the right root cause on 77.8% of ITBench incidents, against 41.7% for a constant guess. 0 of 45 injection attacks worked, and it named 4 of 4 live faults.' },
+  { p: 1, q: 'Tell me about Kist', k: ['kist', 'voice', 'hinglish', 'loan', 'phone call', 'calls'], steps: ['open kist', 'open README results'],
+    a: 'Kist is a Hinglish voice agent for loan reminder calls. It handles 93% of 15 simulated calls, against 73% for a prompt-only agent, and the model hears about the loan only after identity is confirmed: 0 of 36 wrong-person calls revealed the debt.' },
+  { p: 1, q: 'Tell me about AgentProof', k: ['agentproof', 'agent proof', 'local model', 'mlx', 'quotation'], steps: ['open agentproof', 'open reports/ANSWER_FINDINGS.md'],
+    a: 'AgentProof answers support questions with a local Qwen3.5-4B on MLX, and code checks every quote. It gets 50 of 64 QA and extraction cases right, against 38 of 64 for the local model alone.' },
+  { p: 1, q: 'Tell me about Conduit', k: ['conduit', 'gateway', 'go\\b', 'golang'], steps: ['open LLM-Gateway', 'open docs/adr/0009-go-data-plane.md'],
+    a: 'Conduit is my Go gateway in front of Switchboard\'s model. It handles fallback, budgets, streaming and traces, and adds 1.7 ms at p50 with 64 users, against 76.7 ms for my Python version.' },
+  { q: 'Who are you?', k: ['who', 'about you', 'yourself', 'introduce', 'background', 'summary'], steps: ['open about'],
+    a: 'I\'m Hari, an AI engineer in Chennai. I build agents that take actions, and I fine-tune open models for them. My support agent solves 83.2% of unseen τ²-bench tasks, where a single agent solves 70.0%. I\'m open to full-time roles.' },
+  { q: 'What is your stack?', k: ['stack', 'skill', 'language', 'python', 'typescript', 'tech', 'tools', 'framework'], steps: ['open skills'],
+    a: 'Agents in LangGraph and MCP. Fine-tuning Qwen3.5-4B with LoRA and GRPO in PyTorch and PEFT. Evals on τ²-bench and Promptfoo. Under them: Python, TypeScript, Go, FastAPI, Next.js, PostgreSQL, Kafka and Kubernetes.' },
+  { q: 'When can you start?', k: ['notice', 'salary', 'compens', 'pay\\b', 'ctc', 'availab', 'start', 'when can', 'join', 'relocat', 'visa', 'remote', 'contact', 'email', 'reach', 'hire you when'], steps: ['open contact'],
+    a: 'I\'m looking for a full-time AI engineering role from 2027. Email reaches me fastest:', mail: true },
 ];
+const CHIPS = [0, 1, 2, 3, 4, 5];
+const FALLBACK = { q: '', steps: ['search projects, results and decisions'], a: 'I can walk you through any project, result or decision. Try one of these questions, or email me and talk to the real one:', mail: true, nudge: true };
 const out = $('#out'), chips = $('#chips'); let asked = false, token = 0;
-QA.forEach(x => { const b = document.createElement('button'); b.textContent = x.q; b.onclick = () => run(x); chips.append(b); x.b = b; });
+CHIPS.forEach(i => { const x = QA[i], b = document.createElement('button'); b.type = 'button'; b.textContent = x.q; b.onclick = () => run(x); chips.append(b); x.b = b; });
+QA.forEach(x => x.re = x.k.map(k => new RegExp('(^|[^a-z])' + k, 'i')));
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const compact = () => innerWidth <= 820 || innerHeight < 760;
 async function run(x) {
   asked = true; const my = ++token;
-  QA.forEach(y => y.b.classList.toggle('on', y === x));
-  out.innerHTML = `<div class="q">› ${x.q}</div>`;
+  QA.forEach(y => y.b && y.b.classList.toggle('on', y.b === x.b));
+  out.innerHTML = ''; const q = document.createElement('div'); q.className = 'q'; q.textContent = '› ' + x.q; out.append(q);
+  const steps = [];
   for (const s of x.steps) {
     if (my !== token) return;
-    const d = document.createElement('div'); d.className = 'step'; d.innerHTML = `  ⟶ ${s} <b></b>`; out.append(d);
-    animate(d, { opacity: [0, 1], x: [-12, 0], duration: 350, ease: 'outQuad' });
-    await wait(reduce ? 0 : 520); if (my !== token) return; d.querySelector('b').textContent = '✓';
+    const d = document.createElement('div'); d.className = 'step'; d.textContent = '  ⟶ ' + s + ' '; const b = document.createElement('b'); d.append(b); out.append(d); steps.push(d);
+    if (!reduce) animate(d, { opacity: [0, 1], x: [-12, 0], duration: 350, ease: 'outQuad' });
+    await wait(reduce ? 0 : 480); if (my !== token) return; b.textContent = '✓';
   }
+  if (compact() && steps.length > 1) { steps.slice(1).forEach(d => d.remove()); steps[0].firstChild.textContent = `  ⟶ ${steps.length} steps checked `; }
+  if (x.nudge) { chips.classList.remove('nudge'); void chips.offsetWidth; chips.classList.add('nudge'); }
   const a = document.createElement('div'); a.className = 'ans'; out.append(a);
-  const words = x.a.split(' ');
+  const words = x.a.split(' '), cur = document.createElement('span'); cur.className = 'cur';
   for (let i = 0; i < words.length; i++) {
     if (my !== token) return;
-    a.innerHTML = words.slice(0, i + 1).join(' ') + ' <span class="cur"></span>'; out.scrollTop = out.scrollHeight;
-    await wait(reduce ? 0 : 34 + (i % 5) * 9);
+    a.textContent = words.slice(0, i + 1).join(' ') + ' '; a.append(cur); out.scrollTop = out.scrollHeight;
+    if (!reduce) await wait(30 + (i % 5) * 8);
   }
+  if (x.mail) { const l = document.createElement('a'); l.href = 'mailto:' + MAIL; l.textContent = MAIL; a.insertBefore(l, cur); a.insertBefore(document.createTextNode(' '), cur); out.scrollTop = out.scrollHeight; }
 }
 $('#ask').addEventListener('submit', e => {
-  e.preventDefault(); const v = $('#q').value.toLowerCase().trim(); if (!v) return;
-  const hit = QA.map(x => [x.k.filter(k => v.includes(k)).length, x]).sort((a, b) => b[0] - a[0])[0];
-  run({ ...(hit[0] ? hit[1] : QA[0]), q: $('#q').value, b: (hit[0] ? hit[1] : QA[0]).b }); $('#q').value = '';
+  e.preventDefault(); const raw = $('#q').value.trim(), v = raw.toLowerCase(); if (!v) return;
+  let best = null, score = 0;
+  QA.forEach(x => { const s = x.re.filter(r => r.test(v)).length * (x.p ? 3 : 1); if (s > score) { score = s; best = x; } });
+  run({ ...(best || FALLBACK), q: raw, b: best && best.b }); $('#q').value = '';
 });
 </script>
 </body>
