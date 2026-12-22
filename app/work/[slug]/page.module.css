@@ -36,15 +36,36 @@
 .title {
   margin-top: clamp(28px, 4vw, 64px);
   margin-left: -0.05em;
-  font-size: clamp(3rem, 0.9rem + 7.4vw, 8.5rem);
+  /* The display size, held down below 375px so "Switchboard" stays one word. */
+  font-size: min(var(--display), 15vw);
   /* Room for descenders on a wrapped second line. */
   line-height: 0.92;
   overflow-wrap: break-word;
 }
 
-.summary {
-  max-width: 40ch;
+/* The summary, then the headline result, so the claim is on the first screen. */
+.intro {
   margin-top: clamp(28px, 3.2vw, 48px);
+  row-gap: 32px;
+}
+
+.summary {
+  grid-column: 1 / -1;
+  max-width: 40ch;
+}
+
+.headline {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 960px) {
+  .summary {
+    grid-column: 1 / span 6;
+  }
+
+  .headline {
+    grid-column: 8 / -1;
+  }
 }
 
 /* ---------- Body: sidebar + article ---------- */
@@ -133,12 +154,12 @@
   margin-bottom: clamp(16px, 1.6vw, 24px);
 }
 
-.prose p + p {
-  margin-top: 1em;
+.prose p {
+  max-width: 62ch;
 }
 
-.headline {
-  margin-bottom: clamp(32px, 3.4vw, 48px);
+.prose p + p {
+  margin-top: 1em;
 }
 
 .claim {
@@ -151,7 +172,7 @@
   display: block;
   margin-bottom: 0.18em;
   margin-left: -0.04em;
-  font-size: clamp(3.25rem, 1.6rem + 5vw, 6.5rem);
+  font-size: clamp(3.25rem, 1.6rem + 4vw, 5.5rem);
   font-weight: 500;
   /* Schibsted's tabular figures set the point and comma a full digit wide. */
   font-variant-numeric: normal;

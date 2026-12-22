@@ -1,0 +1,82 @@
+.figure {
+  margin-top: clamp(40px, 4.4vw, 64px);
+  padding-top: 20px;
+  border-top: 1px solid var(--ink);
+}
+
+.title {
+  font-size: var(--body);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.opener {
+  margin-top: 12px;
+}
+
+.opener :global(.label) {
+  margin-right: 0.5em;
+}
+
+.runs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px var(--col-gap);
+  margin-top: 28px;
+}
+
+@media (min-width: 760px) {
+  .runs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.run {
+  min-width: 0;
+}
+
+.name {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ink);
+  color: var(--ink);
+}
+
+.turns {
+  list-style: none;
+  padding: 0;
+  font-size: var(--small);
+  line-height: 1.5;
+}
+
+.turn {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 12px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.role {
+  font-size: var(--mono);
+}
+
+.turn[data-role='Held back'] .role {
+  color: var(--accent);
+}
+
+.mono {
+  font-family: var(--monofont);
+  font-size: var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.end {
+  padding-top: 12px;
+  font-weight: 600;
+}
+
+.caption {
+  max-width: 62ch;
+  margin-top: 24px;
+}

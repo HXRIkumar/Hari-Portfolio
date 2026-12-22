@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { getProject, projects } from '@/content/projects'
 import { Arrow } from '@/components/ui/Arrow'
 import { TextLink } from '@/components/ui/TextLink'
+import { ConversationFigure } from '@/components/case/ConversationFigure'
 import { EvidenceTable } from '@/components/case/EvidenceTable'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { pageMetadata } from '@/lib/seo/metadata'
@@ -50,7 +51,20 @@ export default async function CaseStudyPage({ params }: Props) {
           All work
         </Link>
         <h1 className={s.title}>{project.name}</h1>
-        <p className={`lead ${s.summary}`}>{project.summary}</p>
+        <div className={`grid ${s.intro}`}>
+          <p className={`lead ${s.summary}`}>{project.summary}</p>
+          <div className={s.headline}>
+            <p className={s.claim}>
+              <span className={`figure ${s.figure}`}>{evidence.figure}</span> {evidence.claim}
+            </p>
+            <p className={`soft ${s.against}`}>
+              vs {evidence.baseline} · {evidence.sample}
+            </p>
+            <p className="mono soft">
+              src <TextLink href={evidence.source.href}>{evidence.source.label}</TextLink>
+            </p>
+          </div>
+        </div>
       </header>
 
       <div className={`grid ${s.body}`}>
@@ -94,6 +108,9 @@ export default async function CaseStudyPage({ params }: Props) {
                   <p key={t}>{t}</p>
                 ))}
               </div>
+              {id === 'built' && project.conversation ? (
+                <ConversationFigure conversation={project.conversation} />
+              ) : null}
             </section>
           ))}
 
@@ -101,17 +118,6 @@ export default async function CaseStudyPage({ params }: Props) {
             <h2 id="result" className={s.h2}>
               Result
             </h2>
-            <div className={s.headline}>
-              <p className={s.claim}>
-                <span className={`figure ${s.figure}`}>{evidence.figure}</span> {evidence.claim}
-              </p>
-              <p className={`soft ${s.against}`}>
-                vs {evidence.baseline} · {evidence.sample}
-              </p>
-              <p className="mono soft">
-                src <TextLink href={evidence.source.href}>{evidence.source.label}</TextLink>
-              </p>
-            </div>
             <EvidenceTable name={project.name} rows={project.results} />
             {project.resultNote ? <p className={s.note}>{project.resultNote}</p> : null}
           </section>

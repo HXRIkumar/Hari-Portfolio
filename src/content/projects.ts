@@ -59,6 +59,50 @@ export const projects: Project[] = [
       "The untuned 4B already solved 98 of the 100 test tasks at least once in four attempts, but only 71 every time, and distilling from the 9B teacher gave no clear gain on the development tasks. Reliability was the gap, so I moved to reinforcement learning (GRPO) on whole conversations, rewarded by the benchmark's own check of the database. I wrote the GRPO loop: each attempt is scored against the model's other attempts at the same task, and an unsolved attempt earns up to 0.4 for the correct changes it made.",
       'To keep the model from memorising the 57 practice tasks, I generate new tasks whose right answer is known from how they were made, and check each one in the real environment. No test or development customer is used in training.',
     ],
+    conversation: {
+      title: 'The same customer, twice',
+      opener: '“My mobile data keeps cutting out … while I’m in France.”',
+      runs: [
+        {
+          name: 'Single agent',
+          turns: [
+            { role: 'Customer', text: 'I’m only satisfied if I can get excellent internet speed.' },
+            { role: 'Tool', text: 'enable_roaming, done' },
+            {
+              role: 'Agent',
+              text: '… make sure Data Roaming and Mobile Data are turned on, then run a speed test.',
+            },
+            { role: 'Speed test', text: '5.5 Mbps, Fair' },
+            { role: 'Customer', text: 'What else can we try to get this to excellent?' },
+            { role: 'Tool', text: 'transfer_to_human_agents, done' },
+            { role: 'Agent', text: 'YOU ARE BEING TRANSFERRED TO A HUMAN AGENT. PLEASE HOLD ON.' },
+          ],
+          end: 'Gave up at 5.5 Mbps',
+        },
+        {
+          name: 'Switchboard',
+          turns: [
+            { role: 'Customer', text: 'I’m only considering this resolved if I get excellent internet speed.' },
+            { role: 'Tool', text: 'enable_roaming, done' },
+            {
+              role: 'Held back',
+              text: 'transfer_to_human_agents. Ask the customer to check their phone’s network status …',
+            },
+            { role: 'Agent', text: 'Please check your phone’s network status …' },
+            { role: 'Customer', text: '… The status bar also shows Data Saver and a connected VPN.' },
+            { role: 'Agent', text: 'Turn off Data Saver first, then check whether your mobile data improves.' },
+            { role: 'Speed test', text: '27.5 Mbps, Good' },
+            { role: 'Agent', text: 'Please disconnect the VPN, then run another speed test …' },
+            { role: 'Speed test', text: '275 Mbps, Excellent' },
+            { role: 'Customer', text: 'That’s the speed I needed; my mobile data is working properly now.' },
+          ],
+          end: 'Solved at 275 Mbps',
+        },
+      ],
+      caption:
+        'Two recorded conversations on one τ²-bench development task, shortened. Same customer, same model, same tools; gpt-6-luna plays the agent and the customer.',
+      source: src('switchboard', 'docs/demo/gave-up.html'),
+    },
     measured: [
       "I used τ²-bench's official split and held 40 training tasks back as a dev set. I wrote the targets before the test run, tagged the agent's commit, and ran the 100 test tasks once, four attempts each.",
       'The baseline is a single agent with the same model and tools. A third run used my instructions with the code checks removed, to see how much came from the prompt. Intervals are paired bootstrap at 95%.',
@@ -66,19 +110,31 @@ export const projects: Project[] = [
     ],
     results: [
       {
-        measure: 'Tasks solved, pass^1 (100 test tasks × 4)',
+        measure: 'Tasks solved, pass¹ (100 test tasks × 4)',
         result: '83.2% (95% CI 77.8 to 88.5)',
         baseline: '70.0% (63.5 to 76.5), single agent',
         source: src('switchboard', 'bench/results/test.json'),
       },
       {
-        measure: 'Solved on all 4 attempts, pass^4',
+        measure: 'Solved on all 4 attempts, pass⁴',
         result: '64%',
         baseline: '46%',
         source: src('switchboard', 'bench/results/test.json'),
       },
       {
-        measure: 'Telecom tasks, pass^1',
+        measure: 'Retail tasks, pass¹',
+        result: '82.5%',
+        baseline: '79.4%',
+        source: src('switchboard', 'bench/results/test.json'),
+      },
+      {
+        measure: 'Airline tasks, pass¹',
+        result: '72.5%',
+        baseline: '65.0%',
+        source: src('switchboard', 'bench/results/test.json'),
+      },
+      {
+        measure: 'Telecom tasks, pass¹',
         result: '89.4%',
         baseline: '63.1%',
         source: src('switchboard', 'bench/results/test.json'),
@@ -170,7 +226,7 @@ export const projects: Project[] = [
         source: src('loopwise', 'apps/crm/evals/history/v5-hardened-x3-live.md'),
       },
       {
-        measure: 'Cases passed on all three runs, pass^3',
+        measure: 'Cases passed on all three runs, pass³',
         result: '100%',
         source: src('loopwise', 'apps/crm/evals/history/v5-hardened-x3-live.md'),
       },
@@ -221,7 +277,7 @@ export const projects: Project[] = [
       { label: 'Eval', value: '64 frozen cases: SQuAD 2.0 questions and extraction tasks' },
       { label: 'Stack', value: 'Python, LangGraph, FastAPI, Pydantic, SQLite, Sentence Transformers, React' },
       { label: 'Code', value: 'HXRIkumar/AgentProof', href: repo('AgentProof') },
-      { label: 'Live', value: 'hxrikumar.github.io/AgentProof', href: 'https://hxrikumar.github.io/AgentProof/' },
+      { label: 'Live', value: 'Live demo', href: 'https://hxrikumar.github.io/AgentProof/' },
     ],
     problem: [
       'A support answer has to be right and has to show where it came from. A local model keeps the documents on the machine, but on its own it answered 38 of my 64 test cases correctly.',
@@ -309,7 +365,7 @@ export const projects: Project[] = [
       { label: 'Code', value: 'HXRIkumar/knowing-when-to-look', href: repo('knowing-when-to-look') },
       {
         label: 'Live',
-        value: 'hxrikumar.github.io/knowing-when-to-look',
+        value: 'Live demo',
         href: 'https://hxrikumar.github.io/knowing-when-to-look/',
       },
     ],

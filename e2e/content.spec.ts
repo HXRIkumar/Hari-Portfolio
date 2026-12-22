@@ -51,7 +51,9 @@ test.describe('case studies', () => {
       expect(project.results.length).toBeGreaterThan(0)
       for (const [i, row] of project.results.entries()) {
         const tr = rows.nth(i)
-        await expect(tr.locator('th[scope="row"]')).toHaveText(row.measure)
+        // The table sets pass¹ to pass⁴ as <sup> digits.
+        const measure = row.measure.replace(/[¹²³⁴]/g, (c) => String('¹²³⁴'.indexOf(c) + 1))
+        await expect(tr.locator('th[scope="row"]')).toHaveText(measure)
         await expect(tr.locator('td').first()).toHaveText(row.result)
         const link = tr.locator('td').nth(2).getByRole('link')
         await expect(link, `${project.slug} row ${i + 1} has a source link`).toHaveCount(1)

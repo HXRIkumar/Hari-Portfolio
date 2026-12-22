@@ -37,9 +37,25 @@
   font-weight: 400;
 }
 
+.table sup {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: 0.5em;
+}
+
 .result {
   width: 22%;
   font-weight: 500;
+}
+
+.figure {
+  white-space: nowrap;
+}
+
+.interval {
+  display: block;
+  font-weight: 400;
+  color: var(--ink-soft);
 }
 
 .baseline {

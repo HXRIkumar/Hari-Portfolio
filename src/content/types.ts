@@ -34,6 +34,22 @@ export interface MetaItem {
   href?: string
 }
 
+/** A recorded conversation, side by side with another on the same task. */
+export interface Transcript {
+  name: string
+  turns: { role: 'Customer' | 'Agent' | 'Tool' | 'Held back' | 'Speed test'; text: string }[]
+  end: string
+}
+
+/** Two recorded runs of one task, shown in "What I built". */
+export interface Conversation {
+  title: string
+  opener: string
+  runs: [Transcript, Transcript]
+  caption: string
+  source: SourceRef
+}
+
 export type ProjectStatus = 'Public repo' | 'Live demo'
 
 export interface Project {
@@ -54,6 +70,7 @@ export interface Project {
   /** Case-study sections, one string per paragraph. */
   problem: string[]
   built: string[]
+  conversation?: Conversation
   measured: string[]
   results: ResultRow[]
   /** A sentence under the evidence table. */
