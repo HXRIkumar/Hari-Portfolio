@@ -47,3 +47,37 @@ export function metadataUrls(html) {
   }
   return urls.filter(Boolean)
 }
+
+/** Phone numbers, CGPA and the old site's names must never ship. Reports labels, never the matched text. */
+export function forbiddenContent(text) {
+  const found = []
+  const phone = /(?<![\w+-]|\d[.,])(\+\d{1,3}[ -]?)?\d{2,5}(?:[ -]?\d{2,5}){1,4}(?![\w-]|[.,]\d)/g
+  for (const match of text.matchAll(phone)) {
+    const digits = match[0].replace(/\D/g, '')
+    const international = Boolean(match[1]) && digits.length >= 11 && digits.length <= 15
+    const indianMobile = (digits.length === 10 && /^[6-9]/.test(digits)) || (digits.length === 12 && /^91[6-9]/.test(digits))
+    if (international || indianMobile) { found.push('phone number'); break }
+  }
+  if (/\btel:/i.test(text)) found.push('tel: link')
+  if (/\bC\.?G\.?P\.?A\b/i.test(text)) found.push('CGPA')
+  for (const name of ['Bricolage', 'EvalMatrix', 'studio'])
+    if (new RegExp(`\\b${name}`, 'i').test(text)) found.push(`old site name "${name}"`)
+  return found
+}
+
+/** Share metadata every page's built HTML must carry. Returns what is missing. */
+export function missingPageMetadata(html) {
+  const present = new Set()
+  for (const tag of html.matchAll(/<(?:link|meta)\b[^>]*>/gi)) {
+    const attributes = Object.fromEntries([...tag[0].matchAll(/([\w:-]+)="([^"]*)"/g)].map((match) => [match[1], match[2]]))
+    if (attributes.rel === 'canonical' && attributes.href) present.add('canonical')
+    const key = attributes.property ?? attributes.name
+    if (['og:title', 'og:image'].includes(key) && attributes.content) present.add(key)
+  }
+  return ['canonical', 'og:title', 'og:image'].filter((key) => !present.has(key))
+}
+
+/** Count of <h1> elements in HTML. */
+export function h1Count(html) {
+  return (html.match(/<h1[\s>]/gi) ?? []).length
+}

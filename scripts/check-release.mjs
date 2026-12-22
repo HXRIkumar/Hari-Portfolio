@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /** Read-only, offline preflight. It never builds, contacts services or publishes. */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import { resolve, relative, extname, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import nextEnv from '@next/env'
-import { credentialMarkers, metadataUrls, privatePath, validatePublicOrigin } from './release/inspect.mjs'
+import { credentialMarkers, forbiddenContent, h1Count, metadataUrls, missingPageMetadata, privatePath, validatePublicOrigin } from './release/inspect.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const production = process.argv.includes('--production')
@@ -26,6 +27,9 @@ const walk = (path) => !existsSync(path) ? [] : readdirSync(path, { withFileType
   if (entry.isSymbolicLink()) { failures.push(`Symlink must be reviewed: ${relative(root, child)}`); return [] }
   return entry.isDirectory() ? walk(child) : [child]
 })
+const checkContent = (label, text) => {
+  for (const found of forbiddenContent(text)) failures.push(`Must not ship: ${found} in ${label}`)
+}
 const requireFile = (path) => {
   if (!existsSync(resolve(root, path))) { failures.push(`Missing required file: ${path}`); return false }
   return true
@@ -64,11 +68,18 @@ for (const file of publicFiles) {
   if (privatePath(path)) failures.push(`Private/source file is publicly downloadable: public/${path}`)
   if (statSync(file).size > 8 * 1024 * 1024) warnings.push(`Large public asset (> 8 MiB): ${path}; verify its request and transfer budget.`)
   if (['.json', '.svg', '.md', '.txt', '.js', '.html', '.css', '.xml'].includes(extname(path))) {
-    const markers = credentialMarkers(readFileSync(file, 'utf8'))
+    const text = readFileSync(file, 'utf8')
+    const markers = credentialMarkers(text)
     if (markers.length) failures.push(`Possible credential in public/${path} (${markers.join(', ')}); values redacted.`)
+    checkContent(`public/${path}`, text)
+  }
+  if (extname(path) === '.pdf') {
+    const pdf = spawnSync('pdftotext', ['-q', file, '-'], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+    if (pdf.error || pdf.status !== 0) warnings.push(`Could not read the text of public/${path} (install poppler for pdftotext); check it by hand for a phone number, CGPA and old site names.`)
+    else checkContent(`public/${path}`, pdf.stdout)
   }
 }
-passes.push(`Inspected ${publicFiles.length} public files`)
+passes.push(`Inspected ${publicFiles.length} public files for credentials, phone numbers, CGPA and old site names`)
 warnings.push('Source credential patterns are heuristic. This is not a security audit; verify downloadable material for private data.')
 
 const origin = process.env.NEXT_PUBLIC_SITE_URL ||
@@ -86,6 +97,12 @@ if (inspectBuild) {
     let metadataCount = 0
     for (const file of htmlFiles) {
       const html = readFileSync(file, 'utf8')
+      const page = relative(resolve(root, '.next/server/app'), file)
+      checkContent(relative(root, file), html)
+      if (h1Count(html) !== 1) failures.push(`Expected exactly one h1 in ${relative(root, file)}, found ${h1Count(html)}`)
+      // Next's own error shells are never shared or indexed, so they need no canonical or share image.
+      const missing = page.startsWith('_') ? [] : missingPageMetadata(html)
+      if (missing.length) failures.push(`Missing ${missing.join(', ')} in ${relative(root, file)}`)
       const urls = metadataUrls(html)
       metadataCount += urls.length
       for (const value of urls) {
@@ -98,13 +115,18 @@ if (inspectBuild) {
       if (!(process.env.VERCEL === '1' && process.env.VERCEL_ENV === 'production') && /src="[^" ]*\/_vercel\/(?:insights|speed-insights)\//.test(html))
         failures.push(`Unexpected local Vercel script tag in ${relative(root, file)}`)
     }
-    if (production && !metadataCount) failures.push('No canonical/social metadata URLs found in built HTML.')
+    if (!metadataCount) failures.push('No canonical/social metadata URLs found in built HTML.')
     passes.push(`Build ${read('.next/BUILD_ID').trim()}: inspected ${htmlFiles.length} HTML files and ${metadataCount} canonical/social URLs`)
     for (const route of ['index', 'work', 'about', 'resume', 'work/switchboard', '_not-found']) requireFile(`.next/server/app/${route}.html`)
-    for (const route of ['sitemap.xml', 'robots.txt']) {
+    const routes = existsSync(resolve(root, '.next/server/app-paths-manifest.json'))
+      ? Object.keys(JSON.parse(read('.next/server/app-paths-manifest.json'))) : []
+    for (const route of ['/opengraph-image/route', '/work/[slug]/opengraph-image/route', '/llms.txt/route'])
+      if (!routes.includes(route)) failures.push(`Missing built route: ${route.replace(/\/route$/, '')}`)
+    for (const route of ['sitemap.xml', 'robots.txt', 'llms.txt']) {
       const path = `.next/server/app/${route}.body`
       if (!requireFile(path)) continue
-      if (!production) continue
+      checkContent(path, read(path))
+      if (!production || route === 'llms.txt') continue
       const body = read(path)
       const urls = route === 'sitemap.xml'
         ? [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
