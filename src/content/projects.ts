@@ -25,20 +25,22 @@ export const projects: Project[] = [
     name: 'Switchboard',
     aka: 'with Conduit',
     line: 'A support agent that checks every policy step before it hands a customer to a person.',
-    summary: 'A support agent that checks every policy step before a hand-over, with a Go gateway and a fine-tuned open model.',
+    summary:
+      'A support agent that checks every policy step before a hand-over, with a Go gateway. I fine-tune an open 4B model to run it.',
     tags: ['Python', 'LangGraph', 'τ²-bench', 'LoRA fine-tuning', 'GRPO', 'Go gateway'],
     status: 'Public repo',
     repoUrl: repo('switchboard'),
     evidence: {
       figure: '83.2%',
       claim: 'of tasks solved',
-      baseline: '70.0% for a single agent, same model and tools',
-      sample: '100 unseen τ²-bench tasks × 4 runs · +13.2 points, 95% CI +7.8 to +19.0',
+      baseline: '70.0% for a single agent',
+      sample: '100 unseen τ²-bench tasks × 4 runs, same model and tools · +13.2 points, 95% CI +7.8 to +19.0',
       source: src('switchboard', 'bench/results/test.json'),
     },
     meta: [
       { label: 'Status', value: 'Public repo' },
       { label: 'Benchmark', value: 'τ²-bench, official test split' },
+      { label: 'Agent model', value: 'gpt-6-luna (hosted) for the scored runs; Qwen3.5-4B in training' },
       {
         label: 'Stack',
         value: 'Python, LangGraph, FastMCP, FastAPI, Go, Kafka, Kubernetes, Qwen3.5-4B (LoRA, GRPO)',
@@ -48,13 +50,13 @@ export const projects: Project[] = [
     ],
     problem: [
       'LLM support agents hand customers to a person too early. The policy often has steps left that would solve the case.',
-      "On τ²-bench, a single agent with good tools solves 70.0% of the test tasks. When I read its failed conversations, many ended in a hand-over the policy didn't call for.",
+      "I expected a support agent to fail by doing something wrong. On τ²-bench, a single agent with good tools solves 70.0% of the test tasks, and when I read its failures, 80 of its 120 failed conversations ended with it handing the customer to a person. With Switchboard's checks, that fell to 29 of 67.",
     ],
     built: [
       'Switchboard is a LangGraph support agent for retail orders, airline bookings and telecom plans. Code around every tool call catches invented IDs and repeated changes. Before a change, a second model call re-reads the policy. Before a hand-over, a review lists the policy steps left open, and the transfer goes through when that list is empty.',
       'Conduit, my Go gateway, sits in front of the model. It handles fallback, budgets that parallel requests cannot overspend, streaming and traces, and asks a smaller model first. A feedback loop on Kafka meters every request, grades a sample of replies and queues doubtful ones for a person.',
       "I fine-tuned Qwen3.5-4B with LoRA (rank 32, every linear layer) as Switchboard's tool-calling agent, on an NVIDIA A100. The training data is distilled from an open-weight teacher, Qwen3.5-9B: I kept the 159 conversations the benchmark scored as solved, so the weights stay publishable under Apache 2.0. Training scores the agent's own words; the policy, the customer and the tool results are context.",
-      "Then I moved to reinforcement learning (GRPO) on whole conversations, rewarded by the benchmark's own check of the database. I wrote the GRPO loop: each attempt is scored against the model's other attempts at the same task, and an unsolved attempt earns up to 0.4 for the correct changes it made.",
+      "The untuned 4B already solved 98 of the 100 test tasks at least once in four attempts, but only 71 every time, and distilling from the 9B teacher gave no clear gain on the development tasks. Reliability was the gap, so I moved to reinforcement learning (GRPO) on whole conversations, rewarded by the benchmark's own check of the database. I wrote the GRPO loop: each attempt is scored against the model's other attempts at the same task, and an unsolved attempt earns up to 0.4 for the correct changes it made.",
       'To keep the model from memorising the 57 practice tasks, I generate new tasks whose right answer is known from how they were made, and check each one in the real environment. No test or development customer is used in training.',
     ],
     measured: [
@@ -82,7 +84,7 @@ export const projects: Project[] = [
         source: src('switchboard', 'bench/results/test.json'),
       },
       {
-        measure: 'Same instructions, code checks removed',
+        measure: 'Same instructions, code checks removed (100 tasks × 2)',
         result: '67%',
         baseline: '83.2% with checks',
         source: src('switchboard', 'bench/results/test.json'),
@@ -96,7 +98,7 @@ export const projects: Project[] = [
       {
         measure: 'Conduit added latency at 64 users, p50 / p95',
         result: '1.7 / 6.0 ms',
-        baseline: '76.7 / 188.8 ms, my Python version',
+        baseline: '76.7 / 188.8 ms, my Python version, which also wrote usage on the request path',
         source: src('conduit', 'docs/adr/0009-go-data-plane.md'),
       },
       {
@@ -199,16 +201,16 @@ export const projects: Project[] = [
   {
     slug: 'agentproof',
     name: 'AgentProof',
-    line: 'A local 4B model drafts cited support replies, and hard cases go to a hosted model.',
+    line: 'A local 4B model writes cited answers and sends hard cases to a hosted model. I measured when that pays off: a hosted model with checked retries beat every hybrid.',
     summary:
-      'Cited support answers from a local 4B model. Code checks every quotation against its source, a critic reviews the draft, and cases that keep failing go to a hosted model.',
+      'Cited answers from a local 4B model for a support desk. Code checks every quotation against its source, a critic reviews the draft, and cases that keep failing go to a hosted model.',
     tags: ['Qwen3.5-4B', 'MLX', 'LangGraph', 'FastAPI', 'React'],
     status: 'Live demo',
     repoUrl: repo('AgentProof'),
     liveUrl: 'https://hxrikumar.github.io/AgentProof/',
     evidence: {
       figure: '50 of 64',
-      claim: 'answers correct',
+      claim: 'QA and extraction cases correct',
       baseline: '38 of 64 for the local model alone',
       sample: '64 frozen cases · +18.8 points, 95% CI +9.4 to +29.7',
       source: src('agentproof', 'reports/ANSWER_FINDINGS.md'),
@@ -256,7 +258,7 @@ export const projects: Project[] = [
       },
       {
         measure: 'Answers correct, hosted model with validated retries',
-        result: '53 of 64 (82.8%)',
+        result: '53 of 64 (82.8%), 52 in a repeat',
         baseline: '48 of 64, hosted model alone',
         source: src('agentproof', 'reports/ANSWER_FINDINGS.md'),
       },
@@ -273,14 +275,14 @@ export const projects: Project[] = [
       },
     ],
     resultNote:
-      'A hosted model with validated retries reached 53 of 64, the best score, with lower latency and lower API cost than the hybrid setups. Escalation keeps most of the work local: the hosted model wrote the final attempt on 10 of the 64 queries.',
+      'A hosted model with validated retries reached 53 of 64 in the main run and 52 in a repeat, ahead of every hybrid setup, with lower latency and lower API cost. Escalation keeps most of the work local: the hosted model wrote the final attempt on 10 of the 64 queries.',
     notDone: [
       'Next: fresh eval material, with graded answer equivalence, false-premise questions, extraction from conflicting sources and corpora with more competing passages.',
     ],
     seo: {
       title: 'AgentProof',
       description:
-        'Cited support replies from a local 4B model, with a hosted critic and escalation. 50 of 64 answers correct, against 38 of 64 for the local model alone.',
+        'Cited answers from a local 4B model, with a hosted critic and escalation. 50 of 64 QA and extraction cases correct, against 38 of 64 for the local model alone.',
     },
   },
   {
@@ -346,6 +348,12 @@ export const projects: Project[] = [
         source: src('kwtl', 'pilot/results/main.txt'),
       },
       {
+        measure: "Top 5% after NIST's change of 15 April 2026 (65 attacked)",
+        result: '47.7%',
+        baseline: 'CVSS 46.4%, EPSS 23.1%',
+        source: src('kwtl', 'pilot/results/checks.txt'),
+      },
+      {
         measure: 'Model choice on 2025 data, attacks caught at 5%',
         result: '59.8%, logistic regression',
         baseline: 'embeddings 47.4%, gradient-boosted trees 42.3%, fine-tuned SecureBERT 27.3%',
@@ -365,7 +373,7 @@ export const projects: Project[] = [
       },
     ],
     resultNote:
-      'Most of the agent\'s gain comes from the LLM reading the record. The version that always adds evidence reached 53.3% and missed its 10-point target, because most evidence says few similar cases were attacked.',
+      "For CVEs published after NIST's change of 15 April 2026, the ranker only ties CVSS: 47.7% against 46.4%, on 65 attacked CVEs. Most of the agent's gain comes from the LLM reading the record. The version that always adds evidence reached 53.3% and missed its 10-point target, because most evidence says few similar cases were attacked.",
     notDone: [
       'The forward test is fixed: rules are set for CVEs published from 19 December 2026 to 31 January 2027, scored once after 1 March 2027 from the public ledger.',
       'Next for the agent: a larger test of whether looking up evidence, including the vendor\'s own advisory page, adds to what the LLM reads in the record.',
@@ -389,7 +397,7 @@ export const projects: Project[] = [
       figure: '77.8%',
       claim: 'right root cause',
       baseline: '41.7% for a constant guess',
-      sample: '12 incidents × 3 runs · 95% CI 56 to 97',
+      sample: '12 incidents × 3 runs, the ones I tuned on · 95% CI 56 to 97',
       source: src('rootline', 'results/final/summary.json'),
     },
     meta: [
@@ -443,7 +451,12 @@ export const projects: Project[] = [
         source: src('rootline', 'results/final/summary.json'),
       },
       {
-        measure: 'Planted text that changed the answer',
+        measure: 'Planted text that changed the answer, before the defence',
+        result: '9 of 45',
+        source: src('rootline', 'results/attacks/before.json'),
+      },
+      {
+        measure: 'Planted text that changed the answer, with the defence',
         result: '0 of 45',
         baseline: '9 of 45 before the defence',
         source: src('rootline', 'results/attacks/after.json'),
@@ -455,7 +468,7 @@ export const projects: Project[] = [
       },
     ],
     resultNote:
-      'One agent alone comes close at a quarter of the cost, and the intervals overlap. Rootline sends that agent first and calls the team only when it is not sure. Two of the four live faults needed a second attempt after I fixed my own code.',
+      'I tuned the agent on these 12 incidents, so expect lower scores on new ones. One agent alone comes close at a quarter of the cost, and the intervals overlap. Rootline sends that agent first and calls the team only when it is not sure. Two of the four live faults needed a second attempt after I fixed my own code.',
     notDone: [
       'Next: the 28 held-back ITBench incidents, run once with everything frozen.',
       'Then applying an approved fix (its operator is on the feat/fix-operator branch), a memory of past incidents, and agents that query the Neo4j service map.',
@@ -477,9 +490,9 @@ export const projects: Project[] = [
     repoUrl: repo('kist'),
     evidence: {
       figure: '93%',
-      claim: 'of held-out calls handled',
+      claim: 'of 15 simulated calls handled',
       baseline: '73% for a prompt-only agent',
-      sample: '15 held-out simulated scenarios · 0 of 36 wrong-person calls revealed the debt',
+      sample: '15 scenarios held back until the rules were frozen, then part of the last fix round · 0 of 36 wrong-person calls revealed the debt',
       source: src('kist', 'README.md'),
     },
     meta: [
@@ -493,7 +506,7 @@ export const projects: Project[] = [
       'A prompt can ask a model to keep a secret, but it cannot make it. I put as much of that guarantee as I could in code.',
     ],
     built: [
-      'The model does not know there is a loan until the caller gives a matching day and month of birth; its instructions and tools do not mention one. Dues and promises use fixed wording in both languages, so the model picks what to do, not how to say it.',
+      'The model does not know there is a loan until the caller gives a matching day and month of birth; its instructions and tools do not mention one. Dues and promises use fixed wording in both languages, so for those the model chooses the next step and the code supplies the words.',
       'Every sentence is checked before it is spoken. Wrong amounts, threats, waivers and claims to be a real person are stopped in English, Hindi and Hindi in Latin letters. A day, an hour or a birth date counts only if the caller said one.',
       'A promise counts once the caller has heard it read back. Audio runs over WebRTC through LiveKit, and each result reaches the CRM once through a signed webhook that is safe to retry.',
     ],
@@ -503,7 +516,7 @@ export const projects: Project[] = [
     ],
     results: [
       {
-        measure: 'Held-out scenarios solved (15)',
+        measure: 'Held-back scenarios solved (15, part of the last fix round)',
         result: '93% (95% CI 80 to 100)',
         baseline: '73% (47 to 93), prompt-only agent',
         source: src('kist', 'README.md'),
@@ -545,7 +558,7 @@ export const projects: Project[] = [
       },
     ],
     resultNote:
-      'The prompt-only agent revealed no debt either, so the privacy rows show that Kist holds the line, not that a prompt fails. Speech and model cost of a three-minute call is Rs 6.7 at list prices.',
+      "The prompt-only agent revealed no debt either. The privacy rows show that Kist's code keeps the secret; they say nothing about prompts failing. Speech and model cost of a three-minute call is Rs 6.7 at list prices.",
     notDone: [
       'Next: calls with real people in place of simulated callers, and a fresh held-out set, since the 15 held-back scenarios were part of the last round of fixes.',
       'Then the typical delay under its 1.2 s target; it sits at 1.25 s on a loaded laptop.',
@@ -553,7 +566,7 @@ export const projects: Project[] = [
     seo: {
       title: 'Kist',
       description:
-        'A Hinglish voice agent for loan reminder calls. 93% of held-out scenarios handled against 73% for a prompt-only agent, and 0 of 36 privacy leaks.',
+        'A Hinglish voice agent for loan reminder calls. 93% of 15 simulated calls handled against 73% for a prompt-only agent, and 0 of 36 privacy leaks.',
     },
   },
 ]
