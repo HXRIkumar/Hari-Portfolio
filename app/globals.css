@@ -320,6 +320,7 @@ samp {
 /* ---------- Print ---------- */
 @media print {
   html,
+  html[data-theme='light'],
   html[data-theme='dark'] {
     --canvas: #ffffff;
     --surface: #ffffff;

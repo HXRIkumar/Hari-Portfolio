@@ -1,0 +1,314 @@
+/* Résumé: one column of sections, each with its label on the left.
+   On screen it sits inside the site; in print it fills one A4 page. */
+
+.page {
+  padding-block: clamp(40px, 5vw, 72px) var(--section);
+}
+
+/* ---------- Name, contact, summary ---------- */
+.head {
+  row-gap: 0;
+}
+
+.name {
+  grid-column: 1 / span 9;
+  font-size: clamp(3rem, 1.6rem + 4.4vw, 6rem);
+  line-height: 0.92;
+  margin-left: -0.05em;
+  padding-bottom: 0.08em;
+}
+
+.nameLine,
+.role {
+  display: block;
+}
+
+.role {
+  font-weight: 400;
+}
+
+.download {
+  grid-column: 10 / -1;
+  justify-self: end;
+  align-self: start;
+  font-weight: 500;
+}
+
+.contact {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin-top: clamp(28px, 3vw, 40px);
+  color: var(--ink-soft);
+}
+
+.contact li + li::before {
+  content: '\00b7';
+  padding-inline: 0.6em;
+  color: var(--ink-soft);
+}
+
+.contact a {
+  color: var(--ink);
+}
+
+.contact a:hover {
+  color: var(--accent);
+}
+
+.summary {
+  grid-column: 1 / span 9;
+  margin-top: clamp(20px, 2vw, 28px);
+  max-width: 50ch;
+  font-size: var(--lead);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Sections ---------- */
+.block {
+  margin-top: clamp(56px, 6vw, 88px);
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.heading {
+  grid-column: 1 / span 3;
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.625rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.body {
+  grid-column: 4 / -1;
+  min-width: 0;
+}
+
+.entry + .entry {
+  margin-top: 32px;
+}
+
+.entryHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 32px;
+}
+
+.title {
+  font-size: var(--body);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-wrap: wrap;
+}
+
+.titleSoft {
+  font-weight: 400;
+}
+
+.meta {
+  color: var(--ink-soft);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+/* The dot trails each tag, so a wrapped line never starts with one. */
+.tags li:not(:last-child)::after {
+  content: '\00b7';
+  padding-inline: 0.5em;
+}
+
+.text {
+  margin-top: 6px;
+}
+
+.figure {
+  font-weight: 600;
+  /* Proportional digits read better inside a sentence. */
+  font-variant-numeric: proportional-nums;
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.skills {
+  display: grid;
+  gap: 10px;
+}
+
+.skill {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  column-gap: var(--col-gap);
+}
+
+.skillGroup {
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.skill .text {
+  margin: 0;
+}
+
+/* ---------- Phone ---------- */
+@media screen and (max-width: 760px) {
+  .name,
+  .download,
+  .summary,
+  .heading,
+  .body {
+    grid-column: 1 / -1;
+  }
+
+  .download {
+    justify-self: start;
+    margin-top: 24px;
+  }
+
+  .heading {
+    margin-bottom: 16px;
+  }
+
+  .contact {
+    flex-direction: column;
+  }
+
+  .contact li + li::before {
+    content: none;
+  }
+
+  .entryHead {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .skill {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Print: one A4 page, black on white ---------- */
+@page {
+  size: A4;
+  margin: 10mm 13mm;
+}
+
+@media print {
+  .page {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    font-size: 8.5pt;
+    line-height: 1.32;
+  }
+
+  .page a {
+    background: none;
+    padding: 0;
+    color: inherit;
+  }
+
+  /* Name on the left, contact stacked on the right. */
+  .page .head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 6mm;
+  }
+
+  .name {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 21pt;
+    line-height: 1;
+    margin-left: -0.03em;
+    padding: 0;
+  }
+
+  .contact {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    margin: 0;
+    font-size: 7.6pt;
+    line-height: 1.4;
+  }
+
+  .contact li + li::before {
+    content: none;
+  }
+
+  .summary {
+    grid-column: 1 / -1;
+    margin-top: 3mm;
+    max-width: none;
+    font-size: 9.6pt;
+    line-height: 1.35;
+  }
+
+  .page .block {
+    grid-template-columns: 23mm minmax(0, 1fr);
+    column-gap: 4mm;
+    margin-top: 3mm;
+    padding-top: 1.7mm;
+  }
+
+  .heading {
+    grid-column: 1;
+    font-size: 9.2pt;
+    font-weight: 600;
+    line-height: 1.33;
+    letter-spacing: 0;
+  }
+
+  .body {
+    grid-column: 2;
+  }
+
+  .entry + .entry {
+    margin-top: 1.7mm;
+  }
+
+  .title {
+    font-size: 8.9pt;
+    line-height: 1.33;
+  }
+
+  .meta {
+    font-size: 7.4pt;
+  }
+
+  .text {
+    margin-top: 0.3mm;
+    max-width: none;
+    text-wrap: wrap;
+  }
+
+  /* Skills run inline: "Languages  Python, TypeScript, ..." */
+  .skills {
+    gap: 0.4mm;
+  }
+
+  .skill {
+    display: block;
+  }
+
+  .skillGroup,
+  .skill .text {
+    display: inline;
+  }
+
+  .skillGroup {
+    margin-right: 0.6em;
+    line-height: 1.33;
+  }
+}

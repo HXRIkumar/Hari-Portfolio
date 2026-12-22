@@ -52,3 +52,9 @@
     gap: 20px;
   }
 }
+
+@media print {
+  .header {
+    display: none;
+  }
+}

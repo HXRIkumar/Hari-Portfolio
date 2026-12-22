@@ -16,7 +16,8 @@
     "test:e2e:run": "playwright test",
     "analyze": "ANALYZE=true next build",
     "check:release": "node scripts/check-release.mjs",
-    "test:release": "node --test scripts/release/*.test.mjs"
+    "test:release": "node --test scripts/release/*.test.mjs",
+    "resume:pdf": "node scripts/resume-pdf.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
