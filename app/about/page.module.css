@@ -1,0 +1,150 @@
+.page {
+  padding-bottom: var(--section);
+}
+
+/* Same top space and title size as /work. */
+.head {
+  row-gap: clamp(32px, 4vw, 56px);
+  padding-top: clamp(40px, 5vw, 80px);
+  padding-bottom: clamp(48px, 6vw, 96px);
+}
+
+.title {
+  grid-column: 1 / -1;
+  margin-left: -0.055em;
+}
+
+.intro {
+  grid-column: 1 / -1;
+  max-width: 40ch;
+  font-size: var(--lead);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.intro p + p {
+  margin-top: 0.9em;
+}
+
+.section {
+  row-gap: clamp(24px, 3vw, 40px);
+  padding-top: clamp(28px, 3vw, 40px);
+  border-top: 1px solid var(--ink);
+}
+
+.section + .section {
+  margin-top: clamp(72px, 8vw, 128px);
+}
+
+.h2,
+.rules,
+.entries,
+.contactHead,
+.address {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.h2 {
+  font-size: var(--h2);
+}
+
+/* How I work */
+.rule {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px;
+  max-width: var(--measure);
+  padding-block: 20px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--lead);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.rule:first-child {
+  padding-top: 0;
+}
+
+.rule:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.num {
+  font-size: var(--mono);
+  line-height: inherit;
+  letter-spacing: 0;
+}
+
+/* Experience and education */
+.entry + .entry {
+  margin-top: 40px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+
+.entryHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 24px;
+  row-gap: 6px;
+}
+
+.h3 {
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.when {
+  font-size: var(--mono);
+  white-space: nowrap;
+}
+
+.role {
+  margin-top: 8px;
+}
+
+.points {
+  max-width: var(--measure);
+  margin-top: 20px;
+}
+
+.points p + p {
+  margin-top: 1em;
+}
+
+/* Closing line */
+.contactHead {
+  font-size: var(--h2);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.address {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 960px) {
+  .intro {
+    grid-column: 5 / -1;
+  }
+
+  .h2,
+  .contactHead {
+    grid-column: 1 / span 4;
+  }
+
+  .rules,
+  .entries,
+  .address {
+    grid-column: 5 / -1;
+  }
+
+  .address {
+    align-self: end;
+  }
+}
