@@ -6,6 +6,7 @@ const links = [
   { label: 'Email', href: `mailto:${siteConfig.email}`, external: false },
   { label: 'GitHub', href: siteConfig.github, external: true },
   { label: 'LinkedIn', href: siteConfig.linkedin, external: true },
+  { label: 'About', href: '/about', external: false },
   { label: 'Résumé', href: '/resume', external: false },
 ]
 

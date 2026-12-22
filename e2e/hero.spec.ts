@@ -40,8 +40,7 @@ test.describe('hero results', () => {
   test('each result links to its case study, which shows the same figure', async ({ page }) => {
     for (const r of heroResults) {
       await page.goto('/')
-      // Chromium reads the absolutely positioned hidden span as its own block: "Switchboard , case study".
-      await results(page).getByRole('link', { name: new RegExp(`^${r.name} ?, case study$`) }).click()
+      await results(page).getByRole('link', { name: `${r.name}, case study`, exact: true }).click()
       await expect(page).toHaveURL(r.href)
       await expect(h1(page)).toHaveText(r.name)
       await expect(page.getByRole('main')).toContainText(r.figure)

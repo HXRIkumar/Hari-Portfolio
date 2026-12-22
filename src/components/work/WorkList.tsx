@@ -44,7 +44,8 @@ function WorkRow({ project, index, level: Heading }: { project: Project; index: 
 
       <div className={styles.main}>
         <Heading className={styles.name}>
-          <Link href={caseStudy}>
+          {/* Out of the tab order: "Read the case study" below is the keyboard stop for this row. */}
+          <Link href={caseStudy} tabIndex={-1}>
             {name}
             {aka ? <span className={styles.aka}> {aka}</span> : null}
           </Link>

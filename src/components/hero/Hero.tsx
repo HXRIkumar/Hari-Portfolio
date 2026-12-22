@@ -45,9 +45,8 @@ export function Hero() {
             <li key={r.href} className={styles.result}>
               <p className={styles.head}>
                 <span>
-                  <Link href={r.href} className={styles.project}>
+                  <Link href={r.href} className={styles.project} aria-label={`${r.name}, case study`}>
                     {r.name}
-                    <span className="visually-hidden">, case study</span>
                   </Link>
                   <span className={styles.kind}> · {r.kind}</span>
                 </span>

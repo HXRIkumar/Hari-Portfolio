@@ -42,6 +42,11 @@
   color: var(--accent);
 }
 
+/* The current section keeps the site's 1px text-link underline. */
+.nav a[aria-current] {
+  background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.8em) / 100% 1px no-repeat;
+}
+
 @media (max-width: 640px) {
   .wide {
     display: none;

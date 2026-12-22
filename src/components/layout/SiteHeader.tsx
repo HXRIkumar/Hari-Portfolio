@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import { nav, siteConfig } from '@/content/site'
+import { siteConfig } from '@/content/site'
 import { ThemeToggle } from '@/components/theme/ThemeToggle'
+import { NavLinks } from './NavLinks'
 import styles from './SiteHeader.module.css'
 
 export function SiteHeader() {
@@ -12,13 +13,7 @@ export function SiteHeader() {
         </Link>
         <div className={styles.end}>
           <nav aria-label="Main">
-            <ul className={styles.nav}>
-              {nav.map((item) => (
-                <li key={item.href} className={item.onPhone ? undefined : styles.wide}>
-                  <Link href={item.href}>{item.label}</Link>
-                </li>
-              ))}
-            </ul>
+            <NavLinks />
           </nav>
           <ThemeToggle />
         </div>
