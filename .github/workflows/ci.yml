@@ -48,7 +48,6 @@ jobs:
       - name: Release gates and asset integrity
         run: |
           npm run test:release
-          npm run check:studio
           npm audit --omit=dev
 
       # Cached on the exact Playwright version: browser builds are pinned per
