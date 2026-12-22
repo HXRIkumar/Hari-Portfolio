@@ -11,7 +11,10 @@ export function applyTheme(theme: Theme) {
 }
 
 /**
- * Runs in <head> before first paint and does what applyTheme does. Light is the
- * default; a stored 'dark' wins. Inlined as a string, so it needs no request.
+ * Runs in <head> before first paint: sets html[data-theme] and writes the color-scheme
+ * and theme-color metas. Light is the default; a stored 'dark' wins. The metas are made
+ * here, not rendered by React, because React matches head metas by content on hydration
+ * and would add a second, light pair next to a dark one. Inlined as a string, so it
+ * needs no request.
  */
-export const THEME_SCRIPT = `(function(){var t='light';try{if(localStorage.getItem('theme')==='dark')t='dark'}catch(e){}document.documentElement.dataset.theme=t;var c=document.querySelector('meta[name="color-scheme"]'),m=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute('content',t);if(m)m.setAttribute('content',t==='dark'?'${THEME_COLOR.dark}':'${THEME_COLOR.light}')})()`
+export const THEME_SCRIPT = `(function(){var t='light';try{if(localStorage.getItem('theme')==='dark')t='dark'}catch(e){}document.documentElement.dataset.theme=t;[['color-scheme',t],['theme-color',t==='dark'?'${THEME_COLOR.dark}':'${THEME_COLOR.light}']].forEach(function(p){var m=document.createElement('meta');m.name=p[0];m.content=p[1];document.head.appendChild(m)})})()`

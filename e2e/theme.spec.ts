@@ -19,6 +19,8 @@ async function expectTheme(page: Page, theme: Theme) {
  * tree order, so that is the one checked.
  */
 async function expectMetas(page: Page, theme: Theme) {
+  await expect(page.locator('meta[name="color-scheme"]')).toHaveCount(1)
+  await expect(page.locator('meta[name="theme-color"]')).toHaveCount(1)
   await expect(page.locator('meta[name="color-scheme"]').first()).toHaveAttribute('content', theme)
   await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute('content', THEME_COLOR[theme])
 }
@@ -67,9 +69,9 @@ test.describe('theme', () => {
     await expectMetas(page, 'light')
   })
 
-  // Site bug: Next re-renders the viewport metas on client-side navigation with the
-  // layout's light values, so a dark page gets a light theme-color (the phone browser bar).
-  test.fixme('the browser-UI metas follow the chosen theme after client-side navigation', async ({ page }) => {
+  // The metas live in the root layout's head, which client-side navigation never re-renders,
+  // so a dark choice keeps a dark theme-color (the phone browser bar).
+  test('the browser-UI metas follow the chosen theme after client-side navigation', async ({ page }) => {
     await page.goto('/')
     await hydrated(page)
     await toggle(page).click()

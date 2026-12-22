@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from 'next'
+import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
@@ -9,7 +9,7 @@ import { SiteHeader } from '@/components/layout/SiteHeader'
 import { siteConfig } from '@/content/site'
 import { mono, sans } from '@/lib/fonts'
 import { personJsonLd, websiteJsonLd } from '@/lib/seo/jsonld'
-import { THEME_COLOR, THEME_SCRIPT } from '@/lib/theme'
+import { THEME_SCRIPT } from '@/lib/theme'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -27,12 +27,6 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: siteConfig.title, description: siteConfig.description },
 }
 
-// Light is the default theme; the head script swaps both values for a stored dark choice.
-export const viewport: Viewport = {
-  colorScheme: 'light',
-  themeColor: THEME_COLOR.light,
-}
-
 export default function RootLayout({ children }: { children: ReactNode }) {
   // Vercel telemetry only runs on the production deployment.
   const enableVercelTelemetry =
@@ -42,6 +36,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // The head script may change data-theme before hydration, hence suppressHydrationWarning.
     <html lang="en" data-theme="light" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
+        {/* Also writes the color-scheme and theme-color metas. Not the viewport export: Next
+            re-renders that on every client navigation and would reset a dark choice to light. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <JsonLd data={[personJsonLd(), websiteJsonLd()]} />
       </head>
