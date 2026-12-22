@@ -16,7 +16,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: 2,
+  workers: process.env.CI ? 2 : 4,
   reporter: process.env.CI ? [['github'], ['list']] : [['list']],
   timeout: 45_000,
   expect: { timeout: 10_000 },
@@ -26,11 +26,18 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'chromium',
+      name: 'desktop',
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1440, height: 900 },
       },
+    },
+    {
+      // iPhone 14 Plus size, touch and user agent, in Chromium: CI installs one browser.
+      // Only the specs where the phone layout or a coarse pointer changes behaviour.
+      name: 'phone',
+      use: { ...devices['iPhone 14 Plus'], browserName: 'chromium' },
+      testMatch: /(navigation|theme|a11y|hero)\.spec\.ts/,
     },
   ],
   webServer: {
