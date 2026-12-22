@@ -30,7 +30,7 @@ try {
     await document.fonts.ready
   }, title)
 
-  const pdf = await page.pdf({ printBackground: true, preferCSSPageSize: true })
+  const pdf = await page.pdf({ printBackground: true, preferCSSPageSize: true, tagged: true })
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page(?![a-zA-Z])/g) || []).length
   if (pages !== 1) {
     console.error(`resume-pdf: expected 1 page, got ${pages}. Nothing written.`)
