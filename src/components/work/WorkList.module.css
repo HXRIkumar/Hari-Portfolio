@@ -1,0 +1,144 @@
+/* Columns: 1 index, 2 to 7 name and line, 8 to 12 the result and its evidence. */
+
+.list {
+  border-top: 1px solid var(--ink);
+}
+
+.row {
+  align-items: baseline;
+  padding-block: clamp(32px, 3.6vw, 52px);
+  border-bottom: 1px solid var(--line);
+}
+
+.index {
+  grid-column: 1;
+  color: var(--ink-soft);
+}
+
+.main {
+  grid-column: 2 / span 6;
+}
+
+.name {
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.name a {
+  transition: color var(--fast) var(--ease);
+}
+
+.name a:hover {
+  color: var(--accent);
+}
+
+.aka {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.line {
+  max-width: 42ch;
+  margin-top: clamp(14px, 1.4vw, 20px);
+}
+
+.tags {
+  margin-top: 14px;
+}
+
+/* Every tag carries its dot; the strip on the left clips the dot that starts a wrapped line. */
+.row .tags {
+  margin-left: -1.3em;
+  clip-path: inset(0 0 0 1.3em);
+}
+
+.row .tags li::before {
+  content: '\00b7';
+  display: inline-block;
+  width: 1.3em;
+  padding-inline: 0;
+  text-align: center;
+}
+
+.proof {
+  grid-column: 8 / span 5;
+}
+
+.result {
+  max-width: 34ch;
+}
+
+.figure {
+  display: block;
+  font-size: clamp(2.75rem, 1.6rem + 3.2vw, 4.5rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.point {
+  font-variant-numeric: normal;
+}
+
+.claim {
+  display: block;
+  margin-top: clamp(10px, 1vw, 14px);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.vs {
+  max-width: 46ch;
+  margin-top: 6px;
+  font-size: var(--small);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.src {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.srcKey {
+  color: var(--ink-soft);
+}
+
+.actions {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 32px;
+  max-width: none;
+  margin-top: clamp(24px, 2.6vw, 36px);
+  font-weight: 500;
+}
+
+.status {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 899px) {
+  .row {
+    row-gap: 0;
+  }
+
+  .index {
+    grid-column: 1 / -1;
+    margin-bottom: 12px;
+  }
+
+  .main,
+  .proof,
+  .actions {
+    grid-column: 1 / -1;
+  }
+
+  .proof {
+    margin-top: 28px;
+  }
+}

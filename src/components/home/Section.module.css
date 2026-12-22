@@ -1,0 +1,68 @@
+/* Columns shared with the work rows: 1 index, 2 to 7 name, 8 to 12 detail. */
+
+.section {
+  padding-top: var(--section);
+}
+
+.head {
+  align-items: end;
+  row-gap: 16px;
+  padding-bottom: clamp(24px, 2.8vw, 40px);
+}
+
+.title {
+  grid-column: 1 / span 7;
+}
+
+.aside {
+  grid-column: 8 / span 5;
+  color: var(--ink-soft);
+}
+
+.aside p {
+  max-width: 44ch;
+}
+
+.body {
+  border-top: 1px solid var(--ink);
+}
+
+.row {
+  align-items: baseline;
+  row-gap: 6px;
+  padding-block: clamp(20px, 2.2vw, 28px);
+  border-bottom: 1px solid var(--line);
+}
+
+.name {
+  grid-column: 2 / span 6;
+  font-size: var(--lead);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+
+.text {
+  grid-column: 8 / span 5;
+  color: var(--ink-soft);
+}
+
+.after {
+  grid-column: 2 / -1;
+  margin-top: clamp(24px, 2.8vw, 36px);
+  font-weight: 500;
+}
+
+@media (max-width: 899px) {
+  .title,
+  .aside,
+  .name,
+  .text,
+  .after {
+    grid-column: 1 / -1;
+  }
+
+  .head {
+    align-items: start;
+  }
+}

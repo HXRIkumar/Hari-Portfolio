@@ -1,58 +1,90 @@
-import { EvalMatrix } from '@/components/hero/EvalMatrix'
+import { Hero } from '@/components/hero/Hero'
+import { Row, Rows, Section, SectionLink } from '@/components/home/Section'
+import { TextLink } from '@/components/ui/TextLink'
+import { MoreProjects, OpenSource } from '@/components/work/More'
+import { WorkList } from '@/components/work/WorkList'
 import { about } from '@/content/about'
 import { period, roles } from '@/content/experience'
-import { contributions, mentions } from '@/content/more'
-import { projects } from '@/content/projects'
+import { contactLine, workIntro } from '@/content/pages'
 import { siteConfig } from '@/content/site'
-import { TextLink } from '@/components/ui/TextLink'
+import { pageMetadata } from '@/lib/seo/metadata'
+import styles from './page.module.css'
 
-// Stub: renders the data unstyled. The home page builder replaces it.
+export const metadata = pageMetadata({ description: siteConfig.description, path: '/' })
+
 export default function HomePage() {
   return (
-    <div className="wrap">
-      <h1>{siteConfig.title}</h1>
-      <EvalMatrix />
-      <h2>Selected work</h2>
-      <ol>
-        {projects.map((p) => (
-          <li key={p.slug}>
-            <TextLink href={`/work/${p.slug}`}>{p.name}</TextLink>. {p.line} {p.evidence.figure} {p.evidence.claim}, vs{' '}
-            {p.evidence.baseline}.
-          </li>
-        ))}
-      </ol>
-      <h2>More projects</h2>
-      <ul>
-        {mentions.map((m) => (
-          <li key={m.name}>
-            <a href={m.href}>{m.name}</a>. {m.line}
-          </li>
-        ))}
-      </ul>
-      <h2>Open source</h2>
-      <ul>
-        {contributions.map((c) => (
-          <li key={c.href}>
-            <a href={c.href}>{c.repo}</a>. {c.what} {c.state}.
-          </li>
-        ))}
-      </ul>
-      <h2>Experience</h2>
-      <ul>
-        {roles.map((r) => (
-          <li key={r.org}>
-            {r.org}, {r.role}, {period(r)}
-          </li>
-        ))}
-      </ul>
-      <h2>About</h2>
-      {about.intro.map((t) => (
-        <p key={t}>{t}</p>
-      ))}
-      <h2>Contact</h2>
-      <p>
-        <a href={`mailto:${siteConfig.email}`}>Email me</a>
-      </p>
-    </div>
+    <>
+      <Hero />
+
+      <Section
+        id="work"
+        title="Selected work"
+        className={styles.work}
+        aside={
+          <p>{workIntro}</p>
+        }
+      >
+        <WorkList />
+      </Section>
+
+      <MoreProjects />
+      <OpenSource />
+
+      <Section id="experience" title="Experience">
+        <Rows>
+          {roles.map((r) => (
+            <Row
+              key={r.org}
+              name={
+                <>
+                  <p>{r.org}</p>
+                  <p className={styles.role}>{r.role}</p>
+                  <p className={`mono ${styles.period}`}>{period(r)}</p>
+                </>
+              }
+            >
+              <p>{r.summary}</p>
+            </Row>
+          ))}
+        </Rows>
+        <SectionLink href="/about">Full experience and education</SectionLink>
+      </Section>
+
+      <Section id="about" title="About">
+        <div className="grid">
+          <p className={styles.about}>{about.intro[0]}</p>
+        </div>
+        <SectionLink href="/about">More about me</SectionLink>
+      </Section>
+
+      <Section
+        id="contact"
+        title={
+          <TextLink href={`mailto:${siteConfig.email}`} arrow="right">
+            Email me
+          </TextLink>
+        }
+        titleClassName={styles.contactTitle}
+        className={styles.contact}
+        rule={false}
+      >
+        <div className={`grid ${styles.contactBody}`}>
+          <p className={styles.contactLine}>{contactLine}</p>
+          <ul className={styles.contactLinks}>
+            <li>
+              <TextLink href={siteConfig.github} arrow="up-right">
+                GitHub
+              </TextLink>
+            </li>
+            <li>
+              <TextLink href={siteConfig.linkedin} arrow="up-right">
+                LinkedIn
+              </TextLink>
+            </li>
+          </ul>
+        </div>
+      </Section>
+    </>
   )
 }
