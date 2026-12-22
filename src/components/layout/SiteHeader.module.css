@@ -1,0 +1,54 @@
+.header {
+  border-bottom: 1px solid var(--line);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: var(--header-h);
+}
+
+.wordmark {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  transition: color var(--fast) var(--ease);
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.4vw, 36px);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.4vw, 36px);
+  font-size: var(--small);
+}
+
+/* Links keep a 44px tall hit area inside the 64px bar. */
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  transition: color var(--fast) var(--ease);
+}
+
+.nav a:hover,
+.wordmark:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .wide {
+    display: none;
+  }
+
+  .end,
+  .nav {
+    gap: 20px;
+  }
+}

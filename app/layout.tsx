@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Clarity } from '@/components/analytics/Clarity'
+import { SiteFooter } from '@/components/layout/SiteFooter'
+import { SiteHeader } from '@/components/layout/SiteHeader'
 import { siteConfig } from '@/content/site'
 import { mono, sans } from '@/lib/fonts'
 import { THEME_COLOR, THEME_SCRIPT } from '@/lib/theme'
@@ -10,7 +12,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: { default: siteConfig.title, template: `%s | ${siteConfig.name}` },
+  title: { default: siteConfig.title, template: `%s, ${siteConfig.name}` },
   description: siteConfig.description,
 }
 
@@ -35,9 +37,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a className="skip-link" href="#main">
           Skip to content
         </a>
+        <SiteHeader />
         <main id="main" tabIndex={-1}>
           {children}
         </main>
+        <SiteFooter />
         {enableVercelTelemetry ? (
           <>
             <Analytics />

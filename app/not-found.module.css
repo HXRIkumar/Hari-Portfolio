@@ -1,0 +1,18 @@
+.page {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+
+.title {
+  font-size: var(--h2);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+}

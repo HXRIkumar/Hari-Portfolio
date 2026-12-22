@@ -1,25 +1,32 @@
-/** Site-wide configuration: identity and the canonical URL. */
-
-/**
- * Canonical absolute site URL, resolved at build time. Priority:
- *   1. NEXT_PUBLIC_SITE_URL, set in Vercel to the real domain.
- *   2. VERCEL_PROJECT_PRODUCTION_URL, Vercel's production domain.
- *   3. VERCEL_URL, the per-deploy URL on previews.
- *   4. localhost for local builds.
- */
-function resolveSiteUrl(): string {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL
-  if (explicit) return explicit.replace(/\/$/, '')
-  if (process.env.VERCEL_ENV === 'production' && process.env.VERCEL_PROJECT_PRODUCTION_URL)
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`
-  return 'http://localhost:3000'
-}
+/** Site-wide identity, links and navigation. */
 
 export const siteConfig = {
   name: 'Hari K',
   title: 'Hari K, AI Engineer',
+  jobTitle: 'AI Engineer',
   description:
-    'Hari K is an AI engineer in Chennai. He builds LLM agents and the evals that check them.',
-  url: resolveSiteUrl(),
+    'Hari K, AI engineer in Chennai. I build LLM agents and their evals. My support agent solves 83.2% of unseen τ²-bench tasks; a single agent solves 70.0%.',
+  /** Canonical origin. NEXT_PUBLIC_SITE_URL overrides it (read at build time). */
+  url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://hxri.dev').replace(/\/$/, ''),
+  locale: 'en_IN',
+  location: 'Chennai, India',
+  email: 'hari.dharmaraj18@gmail.com',
+  github: 'https://github.com/HXRIkumar',
+  linkedin: 'https://www.linkedin.com/in/hari-k-83569a31b/',
+  sourceRepo: 'https://github.com/HXRIkumar/Hari-Portfolio',
+  /** Web copy of the résumé. It must never contain the phone number. */
+  resumePdf: '/Hari-K-Resume.pdf',
 } as const
+
+export interface NavItem {
+  label: string
+  href: string
+  /** Shown on phones too. The phone header keeps only Work, Résumé and the toggle. */
+  onPhone: boolean
+}
+
+export const nav: NavItem[] = [
+  { label: 'Work', href: '/work', onPhone: true },
+  { label: 'About', href: '/about', onPhone: false },
+  { label: 'Résumé', href: '/resume', onPhone: true },
+]
