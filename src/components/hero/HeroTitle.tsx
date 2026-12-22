@@ -6,9 +6,17 @@ import styles from './Hero.module.css'
 /** Weight steps sampled per letter to find how much wider it gets. */
 const STEPS = 6
 
+interface Line {
+  row: HTMLElement
+  /** Width at rest. */
+  rest: number
+  /** Width the pair estimates miss, measured after each frame and given back. */
+  fix: number
+}
+
 interface Letter {
   el: HTMLElement
-  row: HTMLElement
+  line: Line
   rest: number
   max: number
   cur: number
@@ -16,6 +24,7 @@ interface Letter {
   extra: number[]
   /** Kerning given up on the pair with the next letter when the two weights differ. */
   kern: number
+  want: number
   prev?: Letter
   next?: Letter
   margin: string
@@ -57,17 +66,21 @@ export function HeroTitle({ name, role }: { name: string; role: string }) {
     const hero = h1.closest('section') ?? h1
     const still = matchMedia('(prefers-reduced-motion: reduce)')
 
+    const rows = new Map<Element, Line>()
     const letters: Letter[] = Array.from(h1.querySelectorAll<HTMLElement>('[data-ch]')).map((el) => {
       const line = el.closest<HTMLElement>('[data-rest]')
       const rest = Number(line?.dataset.rest)
+      const row = el.parentElement ?? el
+      if (!rows.has(row)) rows.set(row, { row, rest: 0, fix: 0 })
       return {
         el,
-        row: el.parentElement ?? el,
+        line: rows.get(row)!,
         rest,
         max: Number(line?.dataset.max),
         cur: rest,
         extra: [0],
         kern: 0,
+        want: 0,
         margin: '',
         cx: 0,
         cy: 0,
@@ -103,13 +116,17 @@ export function HeroTitle({ name, role }: { name: string; role: string }) {
       probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre'
       h1!.append(probe)
       const width = () => probe.getBoundingClientRect().width
+      for (const line of rows.values()) {
+        line.rest = line.row.getBoundingClientRect().width
+        line.fix = 0
+      }
       for (const l of letters) {
-        const base = l.row.getBoundingClientRect().width
+        const base = l.line.rest
         l.extra = []
         for (let k = 0; k <= STEPS; k++) {
           const w = k ? l.rest + ((l.max - l.rest) * k) / STEPS : l.rest + 1
           l.el.style.setProperty('--w', String(w))
-          l.extra.push(l.row.getBoundingClientRect().width - base)
+          l.extra.push(l.line.row.getBoundingClientRect().width - base)
         }
         l.el.style.removeProperty('--w')
         l.kern = 0
@@ -168,15 +185,40 @@ export function HeroTitle({ name, role }: { name: string; role: string }) {
           else l.el.style.setProperty('--w', next.toFixed(1))
         }
       }
+      const sum = new Map<Line, number>()
       for (const l of letters) {
-        const extra =
+        l.want =
           l.cur === l.rest
             ? 0
             : extraAt(l, l.cur) - shared(l, l.prev, l.prev?.kern ?? 0) - shared(l, l.next, l.kern)
+        sum.set(l.line, (sum.get(l.line) ?? 0) + Math.abs(l.want))
+      }
+      for (const l of letters) {
+        const total = sum.get(l.line) || 1
+        const extra = l.want && l.want + (l.line.fix * Math.abs(l.want)) / total
         const margin = extra ? `${(-extra / 2).toFixed(2)}px` : ''
         if (margin !== l.margin) {
           l.margin = margin
           l.el.style.marginInline = margin
+        }
+      }
+      // The browser reuses old shaping, so it keeps some kerning the estimates count as
+      // lost and the other way round. Read each line back (layout is due before paint
+      // anyway) and spread what is left over the letters that changed on the next frame.
+      // A line back at rest with a stale kerning pair is reshaped once with kerning off
+      // and on again, before anything paints.
+      for (const line of rows.values()) {
+        const off = line.row.getBoundingClientRect().width - line.rest
+        if (sum.get(line)) {
+          line.fix += off
+          if (Math.abs(off) > 0.05) moving = true
+        } else {
+          line.fix = 0
+          if (Math.abs(off) > 0.05) {
+            line.row.style.fontKerning = 'none'
+            line.row.getBoundingClientRect()
+            line.row.style.fontKerning = ''
+          }
         }
       }
       if (moving) raf = requestAnimationFrame(frame)
