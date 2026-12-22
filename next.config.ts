@@ -20,15 +20,6 @@ const nextConfig: NextConfig = {
       { source: '/resume', destination: '/Hari-K-Resume.pdf', permanent: false },
     ]
   },
-  async headers() {
-    const immutable = [
-      { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-    ]
-    return [
-      { source: '/models/:path*', headers: immutable },
-      { source: '/posters/:path*', headers: immutable },
-    ]
-  },
 }
 
 export default withBundleAnalyzer(nextConfig)

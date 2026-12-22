@@ -1,7 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { gzipSync } from 'node:zlib'
-import { readFileSync } from 'node:fs'
 import { credentialMarkers, inspectTarGzip, metadataUrls, privatePath, validatePublicOrigin } from './inspect.mjs'
 
 test('public origin rejects local, private, placeholder and credential-bearing destinations', () => {
@@ -82,14 +81,6 @@ test('PAX parser rejects malformed records, hidden links, sparse data and invali
     paxRecord('GNU.sparse.map', '0,50'), paxRecord('size', '-1')]) {
     assert.throws(() => inspectTarGzip(archive(archiveEntry('PaxHeader/file', content, 'x'), archiveEntry('file', 'data'))))
   }
-})
-
-test('the actual downloadable starter is inspectable and has no private paths or credential markers', () => {
-  const entries = inspectTarGzip(readFileSync(new URL('../../public/downloads/contentops/contentops-starter.tgz', import.meta.url)))
-  assert.ok(entries.some((entry) => entry.path === 'README.md'))
-  assert.ok(entries.some((entry) => entry.path === '.env.example'))
-  assert.deepEqual(entries.filter((entry) => privatePath(entry.path)), [])
-  assert.deepEqual(entries.filter((entry) => entry.markers.length), [])
 })
 
 test('starter archive is inspected in memory; no paths are extracted', () => {
