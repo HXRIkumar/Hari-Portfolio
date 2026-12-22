@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react'
-import { navSections } from '@/content/site'
+import { navSections, RESUME_URL } from '@/content/site'
 import { cn } from '@/lib/utils/cn'
 
 /** Accessible mobile disclosure menu (the OS menubar on small screens). */
@@ -33,7 +33,7 @@ export function MobileNav() {
   }, [open])
 
   return (
-    <div className="md:hidden">
+    <div className="min-[900px]:hidden">
       <button
         ref={buttonRef}
         type="button"
@@ -41,16 +41,16 @@ export function MobileNav() {
         aria-controls="mobile-menu"
         aria-label={open ? 'Close menu' : 'Open menu'}
         onClick={() => setOpen((v) => !v)}
-        className="grid size-9 place-items-center rounded-[var(--radius-sm)] border border-border bg-surface-2 text-fg-muted transition-colors hover:text-fg"
+        className="grid size-11 place-items-center rounded-[var(--radius-md)] text-fg"
       >
-        {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
+        {open ? <X size={24} aria-hidden /> : <Menu size={24} aria-hidden />}
       </button>
 
       {open && (
         <div
           id="mobile-menu"
           ref={panelRef}
-          className="panel absolute inset-x-4 top-[4.5rem] z-50 rounded-[var(--radius-lg)] p-2"
+          className="site-menu"
         >
           <ul className="flex flex-col">
             {navSections.map((s) => {
@@ -62,11 +62,8 @@ export function MobileNav() {
                     href={s.href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex items-center justify-between rounded-[var(--radius-sm)] px-4 py-3',
-                      'font-mono text-xs uppercase tracking-[0.12em] transition-colors',
-                      active
-                        ? 'bg-surface-2 text-fg'
-                        : 'text-fg-subtle hover:bg-surface-2 hover:text-fg',
+                      'block rounded-[var(--radius-sm)] px-4 py-3 text-lg transition-colors',
+                      active ? 'bg-surface-3 text-fg' : 'text-fg-muted hover:bg-surface-3 hover:text-fg',
                     )}
                   >
                     {s.label}
@@ -74,6 +71,7 @@ export function MobileNav() {
                 </li>
               )
             })}
+            <li><a href={RESUME_URL} className="block rounded-[var(--radius-sm)] px-4 py-3 text-lg text-fg-muted hover:bg-surface-3 hover:text-fg">Résumé</a></li>
           </ul>
         </div>
       )}

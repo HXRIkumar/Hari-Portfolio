@@ -10,11 +10,11 @@ const base = process.argv[2] ?? 'http://localhost:3001'
 const version = process.argv[3] ?? 'v3'
 // progress → crop side: the story frames each subject left or right of its caption.
 const CHAPTERS = [
-  { id: 'work', p: 0.1975, side: 'left' },
-  { id: 'skills', p: 0.56, side: 'right' },
-  { id: 'build', p: 0.74, side: 'right' },
-  { id: 'oss', p: 0.855, side: 'right' },
-  { id: 'production', p: 0.935, side: 'right' },
+  { id: 'work', p: 0.168, side: 'left' },
+  { id: 'skills', p: 0.485, side: 'right' },
+  { id: 'build', p: 0.65, side: 'right' },
+  { id: 'oss', p: 0.795, side: 'right' },
+  { id: 'production', p: 0.915, side: 'right' },
 ]
 const W = 1440
 const H = 900

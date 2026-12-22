@@ -66,6 +66,7 @@ export const ROUTES = [
   '/work/aura-agentic-preprocessor',
   '/work/retailiq',
   '/work/agentproof',
+  '/case-studies/switchboard',
   '/case-studies/xeno',
   '/case-studies/talbotiq',
   '/case-studies/apollo-tyres',

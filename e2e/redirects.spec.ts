@@ -1,14 +1,13 @@
 import { test, expect } from '@playwright/test'
 
 /**
- * The three legacy routes in next.config.ts. Asserted twice: as raw HTTP (so the
+ * The legacy routes in next.config.ts. Asserted twice: as raw HTTP (so the
  * status code and Location header are pinned, which is what search engines read)
  * and through a real navigation (so the destination actually renders).
  */
 const REDIRECTS = [
-  { from: '/research', to: '/', renders: 'Forward Deployed Engineer' },
-  { from: '/experience', to: '/', renders: 'Forward Deployed Engineer' },
-  { from: '/resume', to: '/contact', renders: null },
+  { from: '/research', to: '/', renders: 'AI Engineer' },
+  { from: '/experience', to: '/', renders: 'AI Engineer' },
 ] as const
 
 test.describe('legacy redirects', () => {
@@ -25,8 +24,15 @@ test.describe('legacy redirects', () => {
     test(`${from} navigation lands on ${to}`, async ({ page }) => {
       await page.goto(from)
       await expect(page).toHaveURL(new RegExp(`${to.replace('/', '\\/')}$`))
-      if (renders) await expect(page.getByRole('heading', { level: 1 })).toContainText(renders)
-      else await expect(page.locator('h1')).toHaveCount(1)
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(renders)
     })
   }
+
+  test('/resume serves the current résumé PDF', async ({ request }) => {
+    const hop = await request.get('/resume', { maxRedirects: 0 })
+    // Temporary on purpose: the file behind it will change.
+    expect(hop.status()).toBe(307)
+    const pdf = await request.get('/resume')
+    expect(pdf.headers()['content-type']).toContain('application/pdf')
+  })
 })

@@ -14,7 +14,7 @@
   color-scheme: light;
   color: var(--contact-ink);
   background: var(--contact-cloud);
-  font-family: -apple-system, BlinkMacSystemFont, var(--font-geist-sans), sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, var(--font-instrument), sans-serif;
   font-size: 14px;
   line-height: 1.5;
   text-align: left;

@@ -12,6 +12,7 @@ import { RouteChrome } from '@/components/chrome/RouteChrome'
 import { Providers } from '@/components/providers/Providers'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
+import { PALETTE_SCRIPT, PALETTES } from '@/lib/palettes'
 import { Clarity } from '@/components/analytics/Clarity'
 import type { ReactNode } from 'react'
 
@@ -29,8 +30,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#090d18',
-  colorScheme: 'dark',
+  themeColor: PALETTES[0].themeColor,
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -41,6 +41,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
   return (
     <html lang="en" className={fontVariables} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PALETTE_SCRIPT }} />
+      </head>
       <body className="min-h-dvh antialiased">
         <JsonLd data={personJsonLd()} />
         <JsonLd data={websiteJsonLd()} />

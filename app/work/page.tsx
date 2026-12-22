@@ -8,7 +8,7 @@ import { Reveal } from '@/components/motion/Reveal'
 export const metadata: Metadata = buildMetadata({
   title: 'Work',
   description:
-    'Live products and engineering case studies by Hari K across realtime systems, full-stack applications, AI, integrations and reliable backends.',
+    'Every project by Hari K, AI engineer: LLM agents, retrieval, evals, computer vision and the backends behind them, with live demos and source.',
   path: '/work',
 })
 
@@ -19,25 +19,20 @@ export default function WorkPage() {
   return (
     <>
       <PageHero
-        eyebrow="Work"
-        title="Working products first. Claims with receipts."
+        title="All projects"
         intro={
           <p>
-            Start with the live products, then inspect the architecture, hard decisions,
-            verification and limits behind each build. GitHub is supporting evidence, not the experience.
+            Things you can open and use come first. Each page covers how it was built, what I got
+            wrong, how it was tested and where it stops working.
           </p>
         }
       />
       <div className="page-container pb-24 pt-4">
         <section aria-labelledby="live-projects-title">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="label-mono">Publicly reachable</p>
-              <h2 id="live-projects-title" className="mt-2 text-2xl font-semibold text-fg">Live products</h2>
+              <h2 id="live-projects-title" className="text-3xl font-bold text-fg">Live now</h2>
             </div>
-            <p className="max-w-lg text-sm leading-relaxed text-fg-muted">
-              Verified links, with demo-data and hosting limits stated inside the case study.
-            </p>
           </div>
           <ul className="grid gap-6 lg:grid-cols-2">
             {live.map((project, i) => (
@@ -49,9 +44,8 @@ export default function WorkPage() {
         </section>
 
         <section aria-labelledby="other-projects-title" className="mt-20">
-          <div className="mb-6 border-b border-border pb-5">
-            <p className="label-mono">Additional proof</p>
-            <h2 id="other-projects-title" className="mt-2 text-2xl font-semibold text-fg">Open source, demos and case studies</h2>
+          <div className="mb-6">
+            <h2 id="other-projects-title" className="text-3xl font-bold text-fg">Open source and case studies</h2>
           </div>
           <ul className="grid gap-6 lg:grid-cols-2">
           {other.map((project, i) => (

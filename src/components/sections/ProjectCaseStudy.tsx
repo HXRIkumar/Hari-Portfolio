@@ -18,7 +18,7 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
       {/* summary + inspectable project state */}
       <div className="grid gap-10 lg:grid-cols-[1.4fr_0.6fr]">
         <Reveal>
-          <p className="text-balance text-xl leading-relaxed text-fg-muted">{project.summary}</p>
+          <p className="text-xl leading-snug text-fg-muted">{project.summary}</p>
           {project.description && (
             <p className="mt-5 leading-relaxed text-fg-muted">{project.description}</p>
           )}
@@ -34,7 +34,7 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
             <dl className="space-y-3">
               {project.outcomes.map((o) => (
                 <div key={o.label} className="flex items-baseline justify-between gap-4">
-                  <dt className="text-sm text-fg-subtle">{o.label}</dt>
+                  <dt className="text-fg-subtle">{o.label}</dt>
                   <dd className="text-right font-medium text-fg">{o.value}</dd>
                 </div>
               ))}
@@ -45,12 +45,12 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
 
       {project.proof && project.proof.length > 0 && (
         <Reveal className="mt-12">
-          <div className="rounded-[var(--radius-lg)] border border-success/25 bg-success/[0.055] p-6">
-            <p className="label-mono mb-4 text-success">What you can inspect</p>
+          <div className="rounded-[var(--radius-lg)] bg-surface-1 p-6">
+            <p className="label-mono mb-4">What you can inspect</p>
             <ul className="grid gap-3 md:grid-cols-2">
               {project.proof.map((item) => (
-                <li key={item} className="flex gap-3 text-sm leading-relaxed text-fg-muted">
-                  <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-success" />
+                <li key={item} className="flex gap-3 text-fg-muted">
+                  <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-accent" />
                   {item}
                 </li>
               ))}
@@ -74,11 +74,11 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
       {/* problem / solution */}
       <div className="mt-16 grid gap-10 md:grid-cols-2">
         <Reveal>
-          <h2 className="text-xl font-semibold text-fg">The problem</h2>
+          <h2 className="text-3xl font-bold text-fg">The problem</h2>
           <p className="mt-3 leading-relaxed text-fg-muted">{project.problem}</p>
         </Reveal>
         <Reveal delay={80}>
-          <h2 className="text-xl font-semibold text-fg">The approach</h2>
+          <h2 className="text-3xl font-bold text-fg">The approach</h2>
           <p className="mt-3 leading-relaxed text-fg-muted">{project.solution}</p>
         </Reveal>
       </div>
@@ -87,7 +87,7 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
       {diagram && (
         <Reveal className="mt-16">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-fg">Architecture</h2>
+            <h2 className="text-3xl font-bold text-fg">Architecture</h2>
             {diagram.draft && <Badge tone="warning">Draft · unverified</Badge>}
           </div>
           <figure className="mt-4">
@@ -104,7 +104,7 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
               className="w-full rounded-[var(--radius-lg)] border border-border"
             />
             {diagram.draft && (
-              <figcaption className="mt-3 font-mono text-xs leading-relaxed text-fg-subtle">
+              <figcaption className="mt-3 text-[0.9375rem] text-fg-subtle">
                 Draft — derived from this case study&apos;s own write-up, not yet verified
                 against the running system.
               </figcaption>
@@ -116,21 +116,21 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
       {/* challenges */}
       <div className="mt-16">
         <Reveal>
-          <h2 className="text-xl font-semibold text-fg">Hard parts &amp; how I solved them</h2>
+          <h2 className="text-3xl font-bold text-fg">Hard parts &amp; how I solved them</h2>
         </Reveal>
         <ul className="mt-6 space-y-4">
           {project.challenges.map((c, i) => (
             <Reveal as="li" key={c.title} delay={i * 60}>
               <Card>
-                <h3 className="text-base font-semibold text-fg">{c.title}</h3>
+                <h3 className="text-xl font-bold text-fg">{c.title}</h3>
                 <div className="mt-3 grid gap-4 sm:grid-cols-2">
                   <div>
                     <p className="label-mono mb-1.5">Challenge</p>
-                    <p className="text-sm leading-relaxed text-fg-muted">{c.problem}</p>
+                    <p className="text-fg-muted">{c.problem}</p>
                   </div>
                   <div>
-                    <p className="label-mono mb-1.5 text-accent">Solution</p>
-                    <p className="text-sm leading-relaxed text-fg-muted">{c.solution}</p>
+                    <p className="label-mono mb-1.5">Solution</p>
+                    <p className="text-fg-muted">{c.solution}</p>
                   </div>
                 </div>
               </Card>
@@ -141,11 +141,11 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
 
       {project.limitations && project.limitations.length > 0 && (
         <Reveal className="mt-16">
-          <div className="border-l-2 border-warning/55 pl-6">
-            <h2 className="text-xl font-semibold text-fg">Limits, stated plainly</h2>
+          <div>
+            <h2 className="text-3xl font-bold text-fg">Limits, stated plainly</h2>
             <ul className="mt-4 space-y-3">
               {project.limitations.map((item) => (
-                <li key={item} className="text-sm leading-relaxed text-fg-muted">
+                <li key={item} className="text-fg-muted">
                   {item}
                 </li>
               ))}
@@ -159,7 +159,7 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
         <div className="mt-16">
           <Reveal>
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-fg">Gallery</h2>
+              <h2 className="text-3xl font-bold text-fg">Gallery</h2>
               {project.gallery.some((s) => s.placeholder) && <PlaceholderBadge />}
             </div>
           </Reveal>
@@ -184,7 +184,7 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
       )}
 
       {/* back */}
-      <div className="mt-20 border-t border-border/60 pt-8">
+      <div className="mt-16">
         <Cta href="/work" variant="ghost">
           ← All work
         </Cta>

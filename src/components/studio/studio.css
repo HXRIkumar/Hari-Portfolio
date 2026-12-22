@@ -32,7 +32,7 @@
   overflow: hidden;
   color: var(--studio-ink);
   background: var(--studio-cloud);
-  font-family: -apple-system, BlinkMacSystemFont, var(--font-geist-sans), sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, var(--font-instrument), sans-serif;
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;

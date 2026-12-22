@@ -35,7 +35,7 @@ export default function RouteError({
           again, or head somewhere solid.
         </p>
         {error.digest && (
-          <p className="mt-3 font-mono text-xs text-fg-subtle">ref · {error.digest}</p>
+          <p className="mt-3 text-[0.9375rem] text-fg-subtle">ref · {error.digest}</p>
         )}
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <button type="button" onClick={reset} className={ctaClasses('primary')}>

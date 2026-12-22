@@ -1,5 +1,4 @@
 import { ImageResponse } from 'next/og'
-import { profile } from '@/content/profile'
 import { siteConfig } from '@/content/site'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -9,35 +8,26 @@ export const alt = siteConfig.ogImageAlt
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-/** Share card built from the real hero scene (captured from the runtime), not a mockup. */
+/** Share card: the headline in the site's own typeface over the real hero scene. */
 export default async function OgImage() {
-  const scene = await readFile(join(process.cwd(), `public/posters/ai-scene-share-${SCENE_VERSION}.png`))
+  const [scene, display] = await Promise.all([
+    readFile(join(process.cwd(), `public/posters/ai-scene-share-${SCENE_VERSION}.png`)),
+    readFile(join(process.cwd(), 'src/fonts/bricolage-grotesque-narrow-700.ttf')),
+  ])
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          background: 'radial-gradient(70% 90% at 78% 55%, #16264a 0%, #090d18 70%)',
-          color: '#eef2fb',
-          fontFamily: 'sans-serif',
-        }}
-      >
+      <div style={{ width: '100%', height: '100%', display: 'flex', background: '#0b1c86', color: '#f8f9ff', fontFamily: 'Display' }}>
         <img src={`data:image/png;base64,${scene.toString('base64')}`} alt=""
-          width={900} height={506} style={{ position: 'absolute', right: -90, top: 92 }} />
-        <div style={{ display: 'flex', flexDirection: 'column', position: 'absolute', top: 78, left: 72, width: 520 }}>
-          <div style={{ display: 'flex', fontSize: 22, color: '#8fb4ff', letterSpacing: 1 }}>{profile.roles[0]}</div>
-          <div style={{ display: 'flex', fontSize: 84, fontWeight: 700, letterSpacing: -4, lineHeight: 1, marginTop: 26 }}>Hari K</div>
-          <div style={{ display: 'flex', fontSize: 40, lineHeight: 1.15, marginTop: 22, maxWidth: 470, fontWeight: 700, letterSpacing: -1 }}>
-            {profile.tagline}
+          width={860} height={484} style={{ position: 'absolute', right: -170, top: 168 }} />
+        <div style={{ display: 'flex', flexDirection: 'column', position: 'absolute', top: 64, left: 72 }}>
+          <div style={{ display: 'flex', fontSize: 38, color: '#f5da58', letterSpacing: -0.5 }}>Hari K, AI Engineer</div>
+          <div style={{ display: 'flex', flexDirection: 'column', fontSize: 94, letterSpacing: -3.5, lineHeight: 0.98, marginTop: 20 }}>
+            <span>I build LLM</span><span>products that</span><span>hold up in</span><span>production.</span>
           </div>
         </div>
-        <div style={{ display: 'flex', position: 'absolute', left: 72, bottom: 64, fontSize: 20, color: '#9aa8c4' }}>
-          Case studies · Xeno · TalbotIQ · Apollo Tyres · Open source
-        </div>
+        <div style={{ display: 'flex', position: 'absolute', left: 72, bottom: 52, fontSize: 32, color: '#dfe5ff' }}>hxri.dev</div>
       </div>
     ),
-    { ...size },
+    { ...size, fonts: [{ name: 'Display', data: display, weight: 700, style: 'normal' }] },
   )
 }

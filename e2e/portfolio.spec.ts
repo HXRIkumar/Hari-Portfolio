@@ -20,7 +20,7 @@ test.describe('portfolio content remains reachable outside the studio', () => {
 
     await page.getByRole('link', { name: /Selected work/ }).click()
     await expect(page).toHaveURL(/\/work$/)
-    const liveProducts = page.getByRole('region', { name: 'Live products', exact: true })
+    const liveProducts = page.getByRole('region', { name: 'Live now', exact: true })
     await expect(liveProducts.locator('article')).toHaveCount(3)
     await expect(liveProducts.getByRole('heading', { name: /PulsePoll/ })).toBeVisible()
     await expect(liveProducts.getByRole('heading', { name: /Loop/ })).toBeVisible()

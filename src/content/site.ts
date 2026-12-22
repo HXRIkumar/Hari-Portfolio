@@ -22,20 +22,23 @@ function resolveSiteUrl(): string {
 
 export const siteConfig = {
   name: 'Hari K',
-  title: 'Hari K — AI & Forward Deployed Engineer',
+  title: 'Hari K — AI Engineer · LLMs, agents and GenAI',
   description:
-    'Hari K ships LLM features and customer integrations to production: agents with evals, data pipelines and rollback-safe releases. Case studies from Xeno, TalbotIQ, Apollo Tyres and more.',
+    'Hari K is an AI engineer in Chennai who builds LLM products that hold up in production: agents, retrieval and evals, and the backend underneath them. Open to full-time roles.',
   url: resolveSiteUrl(),
   locale: 'en_US',
-  ogImageAlt: 'Hari K — AI & Forward Deployed Engineer. A 3D diorama of GPU racks, a transformer model and production servers.',
+  ogImageAlt: 'Hari K, AI Engineer. I build LLM products that hold up in production. Beside it, a 3D model of an AI system: server racks, a transformer and production servers.',
 } as const
 
 /** Document-route navigation. The immersive studio has its own menu and dock. */
 export const navSections = [
   { id: 'work', label: 'Work', href: '/#work' },
-  { id: 'open-source', label: 'Open source', href: '/#open-source' },
-  { id: 'contact', label: 'Contact', href: '/#contact' },
+  { id: 'stories', label: 'Stories', href: '/#stories' },
   { id: 'projects', label: 'All projects', href: '/work' },
+  { id: 'contact', label: 'Contact', href: '/#contact' },
 ] as const
+
+/** Web copy of the résumé: no phone number. */
+export const RESUME_URL = '/Hari-K-Resume.pdf'
 
 export type NavSection = (typeof navSections)[number]

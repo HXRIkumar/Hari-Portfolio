@@ -17,8 +17,7 @@ const nextConfig: NextConfig = {
       { source: '/research', destination: '/', permanent: true },
       // Experience was merged into the Journey timeline on the home page.
       { source: '/experience', destination: '/', permanent: true },
-      // Résumé download now lives in Contact.
-      { source: '/resume', destination: '/contact', permanent: true },
+      { source: '/resume', destination: '/Hari-K-Resume.pdf', permanent: false },
     ]
   },
   async headers() {

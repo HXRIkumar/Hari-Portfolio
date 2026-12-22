@@ -49,12 +49,12 @@ export function ProjectGallery({
                 <span
                   className={cn(
                     'px-3 text-center text-fg-subtle',
-                    compact ? 'text-[0.58rem] leading-snug' : 'font-mono text-xs',
+                    compact ? 'text-[0.875rem] leading-snug' : 'text-[0.875rem]',
                   )}
                 >
                   {shot.alt}
                 </span>
-                <span className="absolute left-1.5 top-1.5 rounded-full border border-warning/40 bg-warning/10 px-1.5 py-0.5 font-mono text-[0.48rem] uppercase tracking-[0.1em] text-warning">
+                <span className="absolute left-1.5 top-1.5 rounded-full border border-warning/40 bg-warning/10 px-1.5 py-0.5 text-[0.8125rem] text-warning">
                   Placeholder
                 </span>
               </div>

@@ -7,7 +7,7 @@ import { buildMetadata } from '@/lib/seo/metadata'
 import { PageHero } from '@/components/ui/PageHero'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { breadcrumbJsonLd } from '@/lib/seo/jsonld'
-import { CaseStudyBody, statusTone } from '@/components/home/CaseStudy'
+import { CaseStudyBody } from '@/components/home/CaseStudy'
 
 interface Params {
   params: Promise<{ id: string }>
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params
   const study = studies.find((s) => s.id === id)
   if (!study) return buildMetadata({ title: 'Not found' })
-  return buildMetadata({ title: `${study.title} · ${study.org}`, description: study.summary, path: `/case-studies/${study.id}` })
+  return buildMetadata({ title: study.title, description: study.summary, path: `/case-studies/${study.id}` })
 }
 
 export default async function CaseStudyPage({ params }: Params) {
@@ -51,18 +51,13 @@ export default async function CaseStudyPage({ params }: Params) {
           { label: study.org, href: path },
         ]}
       >
-        <p className="mt-4 font-mono text-xs text-fg-subtle">{study.meta}</p>
-        <p className="status" data-tone={statusTone(study.status)}>
-          <span aria-hidden className="status__dot" />
-          {study.status}
-        </p>
+        <p className="mt-5 text-fg-muted">{study.meta}. {study.status}.</p>
       </PageHero>
       <div className="page-container pb-24">
         <ul className="work__metrics case-page__metrics" aria-label="Results">
-          {study.metrics.map((metric) => (
-            <li key={metric.value + metric.label}>
-              <span className="work__value">{metric.value}</span>
-              <span className="work__label">{metric.label}</span>
+          {study.metrics.map((metric, i) => (
+            <li key={metric.value + metric.label} className={i === 0 ? 'work__lead' : undefined}>
+              <strong>{metric.value}</strong> <span>{metric.label}</span>
             </li>
           ))}
         </ul>

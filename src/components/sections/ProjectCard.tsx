@@ -12,9 +12,9 @@ export function ProjectCard({ project, priority = false }: { project: Project; p
   const primary = project.primaryAction
 
   return (
-    <article className="group panel relative flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] transition-colors duration-200 hover:border-border-strong has-[a:focus-visible]:border-border-strong">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] bg-surface-1">
       <Link href={`/work/${project.slug}`} className="block focus-visible:outline-offset-[-3px]">
-        <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-surface-2">
+        <div className="relative aspect-[16/10] overflow-hidden bg-surface-2">
           <CoverArt project={project} priority={priority} />
           {project.cover.placeholder && (
             <PlaceholderBadge className="absolute left-3 top-3" />
@@ -32,16 +32,16 @@ export function ProjectCard({ project, priority = false }: { project: Project; p
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex-1">
           <div className="flex items-center justify-between gap-3">
-            <p className="font-mono text-xs tracking-wide text-fg-subtle">
+            <p className="text-[0.9375rem] text-fg-subtle">
               {project.year} · {project.role}
             </p>
           </div>
-          <h3 className="mt-2 text-xl font-semibold text-fg">
+          <h3 className="mt-2 text-2xl font-bold leading-tight text-fg">
             <Link href={`/work/${project.slug}`} className="rounded-sm hover:underline hover:underline-offset-4">
               {project.title}
             </Link>
           </h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">{project.tagline}</p>
+          <p className="mt-1.5 text-fg-muted">{project.tagline}</p>
           <ul className="mt-4 flex flex-wrap gap-1.5">
             {project.stack.slice(0, 4).map((tech) => (
               <li key={tech}>
@@ -56,12 +56,12 @@ export function ProjectCard({ project, priority = false }: { project: Project; p
           </ul>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border/70 pt-4">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           {primary && (
             <a
               href={primary.href}
               {...(/^https?:/.test(primary.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-fg px-4 text-sm font-medium text-bg transition-colors hover:bg-fg-muted"
+              className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-sm)] bg-fg px-4 font-semibold whitespace-nowrap text-bg transition-colors hover:bg-fg-muted"
             >
               {primary.label}
               <ArrowUpRight size={15} aria-hidden />
@@ -69,7 +69,7 @@ export function ProjectCard({ project, priority = false }: { project: Project; p
           )}
           <Link
             href={`/work/${project.slug}`}
-            className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-sm font-medium text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
+            className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-sm)] px-3 font-medium whitespace-nowrap text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
           >
             Read case study
             <ArrowRight size={15} aria-hidden />

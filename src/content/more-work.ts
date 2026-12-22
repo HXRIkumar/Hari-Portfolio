@@ -13,29 +13,29 @@ export interface SideProject {
 export const sideProjects: SideProject[] = [
   {
     title: 'AgentProof',
-    kind: 'RAG · evals',
+    kind: 'Retrieval and evals',
     summary:
-      'Cited support-reply drafts from versioned docs: hybrid retrieval, a typed LLM draft, exact-quote checks, a critic and human review.',
+      'Drafts support replies from versioned docs, with an exact quote behind every claim.',
     // reports/ANSWER_FINDINGS.md: 64-case suite, independent offline auditor.
     metric: { value: '+18.8 pts', label: 'correct answers, 38/64 → 50/64 (95% CI +9.4 to +29.7)' },
     stack: ['Python', 'FastAPI', 'sentence-transformers', 'BM25', 'MLX', 'React'],
     href: '/work/agentproof',
   },
   {
-    title: 'LeadScout',
-    kind: 'Grounded extraction · CLI',
+    title: 'CHECKMATE',
+    kind: 'Computer vision',
     summary:
-      'Turns public company pages into cited research briefs, and drops any claim it cannot quote from the fetched page.',
-    // eval/RESULTS.md: 26 hand-labelled pages; tuned on the same pages, so optimistic.
-    metric: { value: '92.3%', label: 'extraction precision on 26 labelled pages, up from 10.5%' },
-    stack: ['Python', 'SQLite', 'BM25', 'pytest'],
-    href: '/work/leadscout',
+      'One camera over a packing table spots an item going into the wrong customer’s bag, even when every barcode scan matches.',
+    // case-studies.ts › checkmate: generated scenarios only, no real packing sessions yet.
+    metric: { value: '9 of 9', label: 'simulated scenarios right, against 5 of 9 using position alone' },
+    stack: ['Python', 'OpenCV', 'PyTorch', 'DINOv2'],
+    href: '/case-studies/checkmate',
   },
   {
     title: 'AETHER',
-    kind: 'Computer vision · benchmarking',
+    kind: 'Computer vision',
     summary:
-      'Adaptive video inference: runs the detector only on tiles that motion and track uncertainty point to, with an audit command that recomputes every metric.',
+      'Runs an object detector only on the parts of a video frame where something is likely to have changed.',
     // runs/comparison.csv, Tesla T4: 1,300 → 452 calls; 4.99 → 8.47 FPS; IDF1 62.4% → 62.1%.
     metric: { value: '~65%', label: 'fewer detector calls than exhaustive tiling, at similar tracking accuracy' },
     stack: ['Python', 'YOLO11', 'Object tracking', 'Tesla T4'],
@@ -50,27 +50,16 @@ export interface SkillGroup {
 
 export const skillGroups: SkillGroup[] = [
   {
-    label: 'AI engineering',
-    items: ['LLM apps', 'Agents & tool calling', 'Human-in-the-loop', 'RAG', 'LangGraph', 'Evals (Promptfoo)',
-      'Tracing (Langfuse, OpenTelemetry)', 'MCP', 'Claude Code agents', 'PyTorch', 'OpenCV', 'Hugging Face'],
+    label: 'AI and LLMs',
+    items: ['LLM agents and tool calling', 'LangGraph', 'MCP', 'retrieval (RAG)', 'evals with Promptfoo and LLM judges',
+      'tracing with Langfuse and OpenTelemetry', 'OpenAI, Anthropic and Gemini APIs', 'PyTorch', 'OpenCV'],
   },
   {
-    label: 'Forward deployed',
-    items: ['Customer integrations', 'POS · SFTP · webhook pipelines', 'Production RCAs', 'On-call', 'Rollback-safe releases',
-      'Privacy & consent tooling'],
+    label: 'Backend and web',
+    items: ['Python', 'FastAPI', 'Django', 'Celery', 'TypeScript', 'Node.js', 'Next.js', 'React', 'Java', 'Go', 'RabbitMQ', 'WebSockets'],
   },
   {
-    label: 'Backend & frontend',
-    items: ['Python', 'FastAPI', 'Django / DRF', 'Celery', 'Java', 'Spring Boot', 'Node.js', 'Express', 'TypeScript',
-      'React', 'Next.js', 'Vite'],
-  },
-  {
-    label: 'Data & infrastructure',
-    items: ['MySQL', 'PostgreSQL', 'Redis', 'MongoDB', 'StarRocks', 'Redshift', 'RabbitMQ', 'Docker', 'Kubernetes (EKS)',
-      'AWS', 'GCP (Cloud Run, Vertex AI)', 'Terraform', 'Jenkins', 'GitHub Actions'],
-  },
-  {
-    label: 'Analytics',
-    items: ['SQL', 'Power BI (DAX, Power Query)', 'Tableau', 'Excel'],
+    label: 'Data and cloud',
+    items: ['PostgreSQL', 'MySQL', 'MongoDB', 'Redis', 'Redshift', 'StarRocks', 'Docker', 'AWS', 'Google Cloud', 'GitHub Actions'],
   },
 ]

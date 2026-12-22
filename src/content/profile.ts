@@ -6,13 +6,13 @@ export const profile: Profile = {
   name: 'Hari K',
   initials: 'HK',
   roles: [
-    'AI & Forward Deployed Engineer',
-    'Software Developer & AI Engineer',
+    'AI Engineer',
+    'LLM & Agent Engineer',
     'Full-stack Product Engineer',
     'AI & Agent Systems Builder',
     'Backend & Integration Engineer',
   ],
-  tagline: 'I ship LLM features and customer integrations to production.',
+  tagline: 'I build LLM products that hold up in production.',
   location: 'India',
   social: {
     github: 'https://github.com/HXRIkumar',
@@ -20,7 +20,7 @@ export const profile: Profile = {
     email: 'hari.dharmaraj18@gmail.com',
   },
   shortBio:
-    'AI and Forward Deployed Engineer: shipped grounded, human-approved LLM features at TalbotIQ and production integrations as an FDE intern at Xeno. Final-year computer science at SRM, open to full-time roles.',
+    'AI engineer working on LLM products, agents, retrieval and evals, and on the backend underneath them. Final-year computer science at SRM, Chennai, open to full-time roles.',
   longBio: [
     'I turn business requirements into working software: real-time applications, AI products, internal tools and integrations. My experience spans end-to-end product delivery across three organisations, from stakeholder discovery and stack selection to implementation, testing and handover.',
     'I work across modern frontend, backend, data and AI systems. The stack changes with the problem; the constant is a clear delivery path, inspectable evidence and an honest account of the limits.',

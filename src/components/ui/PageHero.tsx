@@ -8,7 +8,7 @@ interface Crumb {
 }
 
 interface PageHeroProps {
-  eyebrow: string
+  eyebrow?: string
   title: string
   intro?: ReactNode
   crumbs?: Crumb[]
@@ -21,7 +21,7 @@ export function PageHero({ eyebrow, title, intro, crumbs, children }: PageHeroPr
     <div className="page-container pb-4 pt-32 sm:pt-36">
       {crumbs && crumbs.length > 0 && (
         <nav aria-label="Breadcrumb" className="mb-6">
-          <ol className="flex flex-wrap items-center gap-1.5 font-mono text-xs text-fg-subtle">
+          <ol className="flex flex-wrap items-center gap-1.5 text-[0.9375rem] text-fg-subtle">
             {crumbs.map((c, i) => (
               <li key={c.href} className="flex items-center gap-1.5">
                 {i > 0 && <ChevronRight size={12} aria-hidden className="text-fg-subtle/60" />}
@@ -33,14 +33,14 @@ export function PageHero({ eyebrow, title, intro, crumbs, children }: PageHeroPr
           </ol>
         </nav>
       )}
-      <p className="label-mono mb-4">{eyebrow}</p>
+      {eyebrow && <p className="label-mono mb-4">{eyebrow}</p>}
       <h1
-        className="max-w-3xl font-display font-bold tracking-tight text-fg"
-        style={{ fontSize: 'clamp(2.25rem, 5vw, 3.75rem)', lineHeight: 1.02 }}
+        className="max-w-[18ch] font-display font-bold text-fg"
+        style={{ fontSize: 'clamp(2.5rem, 6.4vw, 4.75rem)', lineHeight: 0.99 }}
       >
         {title}
       </h1>
-      {intro && <div className="mt-5 max-w-2xl text-balance text-lg text-fg-muted">{intro}</div>}
+      {intro && <div className="mt-5 max-w-2xl text-lg text-fg-muted">{intro}</div>}
       {children}
     </div>
   )

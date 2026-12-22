@@ -22,41 +22,37 @@ const POSTER_ALT =
 
 /** Hover copy for the parts of the system, and the chapter each one flies to. */
 const PARTS: Record<string, { title: string; line: string; at: number }> = {
-  rack: { title: 'The rack', line: 'Five projects inside', at: 0.2 },
-  retrieval: { title: 'Retrieval', line: 'The skills I bring', at: 0.56 },
-  model: { title: 'The model', line: 'How I build', at: 0.74 },
-  gate: { title: 'Eval gate', line: 'Open source', at: 0.855 },
-  production: { title: 'Production', line: 'Where I work now', at: 0.935 },
+  rack: { title: 'The rack', line: 'Five projects inside', at: CHAPTERS[0][1] },
+  retrieval: { title: 'Retrieval', line: 'What the model gets to see', at: CHAPTERS[1][1] },
+  model: { title: 'The model', line: 'It proposes, code decides', at: CHAPTERS[2][1] },
+  gate: { title: 'Eval gate', line: 'What has to pass first', at: CHAPTERS[3][1] },
+  production: { title: 'Production', line: 'Shipping, and undoing', at: CHAPTERS[4][1] },
 }
 
-/** Phones and reduced motion get the story as stills captured from the live scene. */
-const STILLS = [
-  { id: 'work', kicker: '01 · Work', title: 'Five projects. One rack.', text: 'From live retail integrations to a CAD tool and a vision prototype.' },
-  { id: 'skills', kicker: '02 · Skills', title: 'What I bring to the context.', text: 'LLM apps and agents, evals, Python and TypeScript, Postgres, Cloud Run.' },
-  { id: 'build', kicker: '03 · How I build', title: 'Grounded. Gated. Measured.', text: 'Agents cite real data. Risky steps wait for a human. Nothing ships without evals.' },
-  { id: 'oss', kicker: '04 · Open source', title: 'Checked before it ships.', text: 'Upstream fixes in Promptfoo and Instructor.' },
-  { id: 'production', kicker: '05 · Production', title: 'Shipped at Xeno.', text: 'Loyalty sites, data pipelines and AI agents for national retail brands, every change with a rollback.' },
-]
+/** The chapters' words: captions over the scene, or a row of stills with reduced motion. */
+const RACK = { title: 'Five systems, each one opened up.', text: 'Two are my own agents. Three were built with companies.' }
+const CAPTIONS = [
+  { beat: 'retrieval', still: 'skills', side: 'left', title: 'It answers from sources, or not at all.',
+    text: 'Keyword and embedding search together, then a check that every quote really is in the page it came from.' },
+  { beat: 'model', still: 'build', side: 'left', title: 'The model proposes. Code decides.',
+    text: 'Permissions, limits and refunds sit in code that a prompt cannot reach. People approve whatever costs money.' },
+  { beat: 'gate', still: 'oss', side: 'left', title: 'Evals run on every change.',
+    text: 'A prompt edit that breaks an old conversation fails in CI. I send fixes to the tools I use for this too, Promptfoo and Instructor.' },
+  { beat: 'prod', still: 'production', side: 'left', title: 'Every release can be undone.',
+    text: 'Migrations, webhooks and consent flows for national retail brands, each with its backup and rollback script.' },
+] as const
 
-export interface StoryCard {
+export interface StoryProject {
   id: string
-  org: string
-  title: string
-  highlight: string
-  status: string
-  problem: string
-  built: string
-  learned: string
+  short: string
 }
 
 /**
  * The home hero. On capable desktops it is a pinned, scroll-driven 3D story:
- * the camera follows one request through the system, and each stop says
- * something about Hari — the rack holds his work, the retrieval store his
- * skills, the model how he builds, the eval gate his open source, production
- * his current role. Everywhere else it is a normal hero with the poster.
+ * the camera follows one request through the system, and each stop says how
+ * Hari builds that part. Everywhere else it is a normal hero with the poster.
  */
-export function ScrollStory({ children, cards, skills }: { children: ReactNode; cards: StoryCard[]; skills: string[] }) {
+export function ScrollStory({ children, projects }: { children: ReactNode; projects: StoryProject[] }) {
   const section = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const chapters = useRef<HTMLDivElement>(null)
@@ -181,22 +177,24 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
       let scrimAll = 0
       beats.current?.querySelectorAll<HTMLElement>('[data-beat]').forEach((el) => {
         const id = el.dataset.beat ?? ''
-        const k = id.startsWith('card-') ? state.cards[Number(id.slice(5))] ?? 0
-          : envelope(p, BEATS[id as keyof typeof BEATS] ?? [0, 0, 0, 0])
+        const k = envelope(p, BEATS[id as keyof typeof BEATS] ?? [0, 0, 0, 0])
         el.style.opacity = k.toFixed(3)
         el.style.transform = `translate3d(0, ${((1 - k) * 22).toFixed(1)}px, 0)`
         el.style.visibility = k < 0.01 ? 'hidden' : 'visible'
         if (el.classList.contains('beat--left')) scrim = Math.max(scrim, k)
-        else if (!el.classList.contains('beat--card')) scrimRight = Math.max(scrimRight, k)
+        else scrimRight = Math.max(scrimRight, k)
         scrimAll = Math.max(scrimAll, k)
       })
+      // The project whose sled is out of the rack is the one marked in the list.
+      const out = state.sleds.findIndex((k) => k > 0.5)
+      beats.current?.querySelectorAll('[data-sled]').forEach((el, i) => el.toggleAttribute('data-out', i === out))
       // A soft shade behind left-hand captions keeps them readable over the scene.
       beats.current?.style.setProperty('--scrim', scrim.toFixed(3))
       beats.current?.style.setProperty('--scrim-right', scrimRight.toFixed(3))
       beats.current?.style.setProperty('--scrim-all', scrimAll.toFixed(3))
       // Progress rail: show once the story starts, mark the current chapter.
       if (rail.current) {
-        const railK = clamp01((p - 0.05) / 0.04) * (1 - clamp01((p - 0.97) / 0.03))
+        const railK = clamp01((p - 0.075) / 0.05) * (1 - clamp01((p - 0.97) / 0.03))
         rail.current.style.opacity = String(railK)
         rail.current.style.visibility = railK < 0.01 ? 'hidden' : 'visible'
         // The skip link appears once the story starts (the hero already has 'See the work').
@@ -205,7 +203,7 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
           skip.current.style.visibility = railK < 0.01 ? 'hidden' : 'visible'
         }
         let current = -1
-        CHAPTERS.forEach(([, at], i) => { if (p >= at - 0.09) current = i })
+        CHAPTERS.forEach(([, at], i) => { if (p >= at - 0.07) current = i })
         rail.current.querySelectorAll('li').forEach((li, i) => li.toggleAttribute('data-current', i === current))
       }
       // Without the live scene, each chapter has its own still (once downloaded); between
@@ -321,48 +319,22 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
           )}
         </div>
 
-        {/* Story captions: short restatements of the sections below (which hold the full text). */}
+        {/* Story captions. Hidden from assistive tech: the sections below hold the full text. */}
         <div ref={beats} className="story__beats" aria-hidden>
           <div className="beat beat--right" data-beat="rack">
-            <p className="beat__kicker">01 · Work</p>
-            <p className="beat__title">Five projects.<br />One rack.</p>
-            <p className="beat__text">Each sled is something I built. Keep scrolling.</p>
+            <p className="beat__title">{RACK.title}</p>
+            <ol className="beat__projects">
+              {projects.map((project) => (
+                <li key={project.id} data-sled>{project.short}</li>
+              ))}
+            </ol>
           </div>
-          {cards.map((card, k) => (
-            <div key={card.id} className="beat beat--right beat--card" data-beat={`card-${k}`}>
-              <p className="beat__kicker">{String(k + 1).padStart(2, '0')} / 05 · {card.org}</p>
-              <p className="beat__title">{card.title}</p>
-              <dl className="beat__rows">
-                <div><dt>Problem</dt><dd>{card.problem}</dd></div>
-                <div><dt>Built</dt><dd>{card.built}</dd></div>
-                <div className="beat__result"><dt>Result</dt><dd>{card.highlight}</dd></div>
-                <div><dt>Learned</dt><dd>{card.learned}</dd></div>
-              </dl>
-              <p className="beat__status">{card.status}</p>
+          {CAPTIONS.map((caption) => (
+            <div key={caption.beat} className={`beat beat--${caption.side}`} data-beat={caption.beat}>
+              <p className="beat__title">{caption.title}</p>
+              <p className="beat__text">{caption.text}</p>
             </div>
           ))}
-          <div className="beat beat--left" data-beat="skills">
-            <p className="beat__kicker">02 · Skills</p>
-            <p className="beat__title">What I bring to the context.</p>
-            <ul className="beat__chips">
-              {skills.map((skill) => <li key={skill}>{skill}</li>)}
-            </ul>
-          </div>
-          <div className="beat beat--left" data-beat="model">
-            <p className="beat__kicker">03 · How I build</p>
-            <p className="beat__title">Grounded. Gated. Measured.</p>
-            <p className="beat__text">Agents read real data and cite it. Risky steps wait for a human. Nothing ships without evals.</p>
-          </div>
-          <div className="beat beat--left" data-beat="gate">
-            <p className="beat__kicker">04 · Open source</p>
-            <p className="beat__title">Checked before it ships.</p>
-            <p className="beat__text">Upstream fixes in Promptfoo and Instructor, the tools that test and structure LLM output.</p>
-          </div>
-          <div className="beat beat--left" data-beat="prod">
-            <p className="beat__kicker">05 · Production</p>
-            <p className="beat__title">Shipped at Xeno.</p>
-            <p className="beat__text">Loyalty sites, data pipelines and AI agents for national retail brands, every change with a rollback.</p>
-          </div>
         </div>
 
         <nav className="story__rail" aria-label="Story chapters">
@@ -391,15 +363,12 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
           {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
           <div className="story__stills-scroller" tabIndex={0} role="region" aria-label="The system, in five stops">
           <ol>
-            {STILLS.map((still) => (
-              <li key={still.id}>
-                <picture>
-                  <img src={`/posters/chapters/${still.id}-${SCENE_VERSION}.webp`} alt="" width={800} height={692}
-                    loading="lazy" decoding="async" />
-                </picture>
-                <p className="beat__kicker">{still.kicker}</p>
-                <h3 className="story__still-title">{still.title}</h3>
-                <p className="story__still-text">{still.text}</p>
+            {[{ still: 'work', ...RACK }, ...CAPTIONS].map((stop) => (
+              <li key={stop.still}>
+                <img src={`/posters/chapters/${stop.still}-${SCENE_VERSION}.webp`} alt="" width={800} height={692}
+                  loading="lazy" decoding="async" />
+                <h3 className="story__still-title">{stop.title}</h3>
+                <p className="story__still-text">{stop.text}</p>
               </li>
             ))}
           </ol>

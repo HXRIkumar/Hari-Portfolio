@@ -4,10 +4,9 @@
  * damps towards the result every frame. Coordinates are three.js (Y up).
  *
  * The camera follows one request through the system, and each stop says
- * something about Hari:
+ * something about how Hari builds:
  *   hero → GPU rack: the work (five project sleds slide out, top to bottom)
- *        → retrieval store: the skills → through the model: how he builds
- *        → eval gate: open source → production: Xeno → pull back
+ *        → retrieval store → through the model → eval gate → production → pull back
  */
 
 export type V3 = [number, number, number]
@@ -39,32 +38,32 @@ const OUTRO: Station = { pos: [-11.2, 12.6, 24.5], target: [0.3, 0.7, -1.0], hfo
 
 const KEYS: { p: number; s: Station; ease: boolean }[] = [
   { p: 0.0, s: HERO, ease: true },
-  { p: 0.12, s: RACK_TOP, ease: true },
-  { p: 0.44, s: RACK_BOTTOM, ease: false },
-  { p: 0.53, s: RAG, ease: true },
-  { p: 0.6, s: RAG, ease: true },
-  { p: 0.66, s: MODEL_APPROACH, ease: true },
-  { p: 0.72, s: MODEL_IN, ease: true },
-  { p: 0.76, s: MODEL_IN, ease: true },
-  { p: 0.79, s: MODEL_EXIT, ease: true },
-  { p: 0.84, s: GATE, ease: true },
-  { p: 0.87, s: GATE, ease: true },
-  { p: 0.92, s: PROD, ease: true },
-  { p: 0.95, s: PROD, ease: true },
+  { p: 0.14, s: RACK_TOP, ease: true },
+  { p: 0.36, s: RACK_BOTTOM, ease: false },
+  { p: 0.45, s: RAG, ease: true },
+  { p: 0.52, s: RAG, ease: true },
+  { p: 0.575, s: MODEL_APPROACH, ease: true },
+  { p: 0.625, s: MODEL_IN, ease: true },
+  { p: 0.68, s: MODEL_IN, ease: true },
+  { p: 0.715, s: MODEL_EXIT, ease: true },
+  { p: 0.77, s: GATE, ease: true },
+  { p: 0.82, s: GATE, ease: true },
+  { p: 0.885, s: PROD, ease: true },
+  { p: 0.94, s: PROD, ease: true },
   { p: 1.0, s: OUTRO, ease: true },
 ]
 
 /** Project sleds slide out one after another inside the rack beat. */
-export const SLED_WINDOW = { start: 0.17, step: 0.055 }
+export const SLED_WINDOW = { start: 0.145, step: 0.042 }
 
 /** Caption beats [fadeInStart, fullyVisible, fadeOutStart, gone]. */
 export const BEATS = {
-  hero: [-1, 0, 0.015, 0.05],
-  rack: [0.04, 0.07, 0.15, 0.168],
-  skills: [0.5, 0.53, 0.6, 0.625],
-  model: [0.68, 0.71, 0.77, 0.795],
-  gate: [0.815, 0.84, 0.875, 0.895],
-  prod: [0.9, 0.925, 0.96, 0.98],
+  hero: [-1, 0, 0.018, 0.065],
+  rack: [0.075, 0.125, 0.355, 0.39],
+  retrieval: [0.41, 0.45, 0.52, 0.55],
+  model: [0.58, 0.62, 0.68, 0.71],
+  gate: [0.735, 0.77, 0.82, 0.85],
+  prod: [0.86, 0.89, 0.945, 0.975],
 } as const
 
 /**
@@ -73,20 +72,20 @@ export const BEATS = {
  * overlap, so one crossfades into the next as the camera would travel.
  */
 export const CHAPTER_STILLS = [
-  { id: 'work', at: 0.1975, window: [0.05, 0.1, 0.465, 0.505] },
-  { id: 'skills', at: 0.56, window: [0.465, 0.505, 0.62, 0.66] },
-  { id: 'build', at: 0.74, window: [0.62, 0.66, 0.785, 0.82] },
-  { id: 'oss', at: 0.855, window: [0.785, 0.82, 0.88, 0.91] },
-  { id: 'production', at: 0.935, window: [0.88, 0.91, 0.965, 0.995] },
+  { id: 'work', at: 0.168, window: [0.055, 0.115, 0.385, 0.42] },
+  { id: 'skills', at: 0.485, window: [0.385, 0.42, 0.545, 0.58] },
+  { id: 'build', at: 0.65, window: [0.545, 0.58, 0.705, 0.74] },
+  { id: 'oss', at: 0.795, window: [0.705, 0.74, 0.835, 0.865] },
+  { id: 'production', at: 0.915, window: [0.835, 0.865, 0.955, 0.99] },
 ] as const
 
 /** Story chapters for the progress rail: [label, progress to jump to]. */
 export const CHAPTERS: [string, number][] = [
-  ['Work', 0.2],
-  ['Skills', 0.56],
-  ['How I build', 0.74],
-  ['Open source', 0.855],
-  ['Production', 0.935],
+  ['Work', 0.168],
+  ['Retrieval', 0.485],
+  ['The model', 0.65],
+  ['Evals', 0.795],
+  ['Production', 0.915],
 ]
 
 export const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
@@ -108,13 +107,6 @@ export function sledOut(p: number, k: number): number {
   return envelope(p, [a, a + w * 0.3, a + w * 0.72, a + w * 1.02])
 }
 
-/** Project card k: fully hands over to the next one (never two cards at once). */
-export function cardIn(p: number, k: number): number {
-  const a = SLED_WINDOW.start + k * SLED_WINDOW.step
-  const w = SLED_WINDOW.step
-  return envelope(p, [a + w * 0.12, a + w * 0.32, a + w * 0.7, a + w * 0.9])
-}
-
 /** Below this width the story uses the compact (phone/portrait) framing. */
 export const COMPACT = 900
 
@@ -122,7 +114,7 @@ export const COMPACT = 900
 const MODEL_BOX = { x0: 0.015, x1: 0.98, y0: 0.11, y1: 0.955 }
 
 /** Hero frame. Desktop: the whole model fits the column between the copy and the
- * page container's right edge (where the nav ends); compact: a wide band at the bottom.
+ * right edge, a little past the page container; compact: a wide band at the bottom.
  * Mirrors `.story__frame` in home.css. */
 export function heroFrame(vw: number, vh: number): FrameRect {
   if (vw < COMPACT) {
@@ -130,10 +122,10 @@ export function heroFrame(vw: number, vh: number): FrameRect {
     const h = (w * 9) / 16
     return { x: -0.125 * vw, y: vh - h - 0.05 * vh, w, h }
   }
-  const page = Math.min(vw, 1200) // --container-page
-  const copy = vw > 1180 ? 448 : 368 // .story__copy > * max-width
-  const left = (vw - page) / 2 + 24 + copy + 48
-  const right = (vw + page) / 2 - 24
+  const page = Math.min(vw, 1280) // --container-page
+  const copy = vw > 1180 ? 544 : 416 // .story__copy > * max-width
+  const left = (vw - page) / 2 + 24 + copy + 16
+  const right = Math.min(vw - 8, (vw + page) / 2 + 48)
   const w = (right - left) / (MODEL_BOX.x1 - MODEL_BOX.x0)
   const h = (w * 9) / 16
   // centred on the copy (which sits 2rem below the middle, under the header)
@@ -189,14 +181,12 @@ export interface StoryState {
   vh: number
   /** 0..1 per project sled, in case-study order */
   sleds: number[]
-  /** 0..1 per project card (narrower than the sled, so cards never overlap) */
-  cards: number[]
   /** 0..1 — how close the camera is to the model beat (boosts the activations) */
   focusModel: number
 }
 
 export function createStoryState(): StoryState {
-  return { story: false, progress: 0, vw: 1440, vh: 900, sleds: [0, 0, 0, 0, 0], cards: [0, 0, 0, 0, 0], focusModel: 0 }
+  return { story: false, progress: 0, vw: 1440, vh: 900, sleds: [0, 0, 0, 0, 0], focusModel: 0 }
 }
 
 export function updateStoryState(state: StoryState, progress: number, vw: number, vh: number) {
@@ -205,7 +195,6 @@ export function updateStoryState(state: StoryState, progress: number, vw: number
   state.vh = vh
   for (let k = 0; k < state.sleds.length; k++) {
     state.sleds[k] = sledOut(progress, k)
-    state.cards[k] = cardIn(progress, k)
   }
-  state.focusModel = envelope(progress, [0.64, 0.7, 0.77, 0.82])
+  state.focusModel = envelope(progress, [0.56, 0.61, 0.68, 0.73])
 }

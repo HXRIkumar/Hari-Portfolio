@@ -19,7 +19,7 @@ export default function Loading() {
       <div className="w-full max-w-xs text-center">
         <p className="label-mono mb-5">Loading</p>
         <div aria-hidden className="loading-track" />
-        <p className="mt-5 font-mono text-xs text-fg-subtle">Opening workspace_</p>
+        <p className="mt-5 text-[0.9375rem] text-fg-subtle">Opening workspace_</p>
         {/* The visible copy above is decorative; this is what a screen reader announces. */}
         <span role="status" className="sr-only">
           Loading page

@@ -1,29 +1,23 @@
 import localFont from 'next/font/local'
-import { GeistSans } from 'geist/font/sans'
+import { Instrument_Sans, JetBrains_Mono } from 'next/font/google'
 
 /**
- * Display face — Satoshi (Fontshare), self-hosted.
- * LICENSE NOTE: the bundled Satoshi weights are under Fontshare's free license
- * (personal + limited commercial). Confirm/replace the license before any broad
- * commercial deployment. See CLAUDE.md › Fonts.
+ * Display: Bricolage Grotesque (OFL), cut down to the one width the site uses
+ * (wdth 87, opsz 60, weights 500 to 700; basic Latin): 131 KB as served by Google, under 40 KB here.
  */
-export const satoshi = localFont({
-  src: [
-    { path: '../fonts/Satoshi-400.woff2', weight: '400', style: 'normal' },
-    { path: '../fonts/Satoshi-500.woff2', weight: '500', style: 'normal' },
-    { path: '../fonts/Satoshi-700.woff2', weight: '700', style: 'normal' },
-    { path: '../fonts/Satoshi-900.woff2', weight: '900', style: 'normal' },
-  ],
-  variable: '--font-satoshi',
+const display = localFont({
+  src: '../fonts/bricolage-grotesque-narrow.woff2',
+  weight: '500 700',
+  variable: '--font-bricolage',
   display: 'swap',
-  preload: false,
-  fallback: ['ui-sans-serif', 'system-ui', 'sans-serif'],
+  adjustFontFallback: 'Arial',
 })
 
-/** UI / body face — Geist Sans (auto self-hosted by the `geist` package). */
-export const geistSans = GeistSans
+/** Text and UI: Instrument Sans (OFL). */
+const text = Instrument_Sans({ subsets: ['latin'], variable: '--font-instrument', display: 'swap' })
 
-/** Mono voice: the system monospace stack in app/globals.css (no web font). */
+/** Code, repositories and file names only: JetBrains Mono (OFL), with slashed zeros (globals.css). */
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap', preload: false })
 
-/** Combined className for <html>; exposes --font-display and --font-sans. */
-export const fontVariables = `${satoshi.variable} ${geistSans.variable}`
+/** Combined className for <html>; exposes --font-display, --font-sans and --font-mono. */
+export const fontVariables = `${display.variable} ${text.variable} ${mono.variable}`

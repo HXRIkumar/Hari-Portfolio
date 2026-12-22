@@ -146,7 +146,7 @@ export function ImageLightbox({
         <figcaption className="max-w-2xl text-balance text-center text-sm text-white/70">
           {shot.alt}
           {count > 1 && (
-            <span className="ml-2 font-mono text-xs text-white/60">
+            <span className="ml-2 text-[0.875rem] text-white/70">
               {index + 1} / {count}
             </span>
           )}

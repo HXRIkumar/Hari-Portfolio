@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { navSections } from '@/content/site'
+import { navSections, RESUME_URL } from '@/content/site'
 import { cn } from '@/lib/utils/cn'
 
 /** Client island: workspace nav with active-route highlighting (aria-current). */
@@ -20,23 +20,14 @@ export function NavLinks() {
             <Link
               href={s.href}
               aria-current={active ? 'page' : undefined}
-              className={cn(
-                'relative inline-flex items-center rounded-[var(--radius-sm)] px-3 py-1.5',
-                'font-mono text-xs uppercase tracking-[0.12em] transition-colors duration-200',
-                active ? 'text-fg' : 'text-fg-subtle hover:text-fg-muted',
-              )}
+              className={cn('site-header__link', active && 'is-current')}
             >
               {s.label}
-              {active && (
-                <span
-                  aria-hidden
-                  className="absolute inset-x-3 -bottom-px h-px bg-accent"
-                />
-              )}
             </Link>
           </li>
         )
       })}
+      <li><a href={RESUME_URL} className="site-header__link">Résumé</a></li>
     </ul>
   )
 }
