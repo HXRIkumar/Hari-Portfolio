@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowDown } from 'lucide-react'
 import { useCanRender3D } from '@/hooks/useCanRender3D'
 import { ErrorBoundary } from '@/components/errors/ErrorBoundary'
-import { POSTER, SCENE_VERSION } from './scene/sceneConfig'
+import { BAKE_URL, MODEL_URL, POSTER, SCENE_VERSION, SLEDS_URL } from './scene/sceneConfig'
 import { BEATS, CHAPTER_STILLS, CHAPTERS, clamp01, createStoryState, envelope, heroFrame, poseAt, updateStoryState } from './scene/story'
 
 // three.js, R3F and the GLB never enter the first-load bundle.
@@ -63,6 +63,7 @@ export function ScrollStory({ children, projects }: { children: ReactNode; proje
   const skip = useRef<HTMLAnchorElement>(null)
   const story = useRef(createStoryState())
   const liveRef = useRef(false)
+  const redraw = useRef(() => {})
 
   const [intent, setIntent] = useState(false)
   // The home story is light enough for modern phones; low-memory, Save-Data,
@@ -78,7 +79,8 @@ export function ScrollStory({ children, projects }: { children: ReactNode; proje
   const [stills, setStills] = useState(false)
 
   // Intent: any interaction, or a quiet moment after load. Never competes with first paint.
-  // The chapter stills are fetched first, so every stop has its picture before the 3D does.
+  // The chapter stills are fetched first, so every stop has its picture before the 3D does;
+  // the 3D itself costs main-thread time, so it waits for a touch or a long pause.
   useEffect(() => {
     let fired = false
     let timer = 0
@@ -96,7 +98,7 @@ export function ScrollStory({ children, projects }: { children: ReactNode; proje
       timer = window.setTimeout(() => {
         if ('requestIdleCallback' in window) window.requestIdleCallback(fire, { timeout: 2000 })
         else fire()
-      }, 1500)
+      }, 5000)
     }
     if (document.readyState === 'complete') onLoad()
     else window.addEventListener('load', onLoad)
@@ -121,6 +123,16 @@ export function ScrollStory({ children, projects }: { children: ReactNode; proje
   }, [])
 
   useEffect(() => { liveRef.current = live && ready }, [live, ready])
+
+  // Fetch the scene's files into the HTTP cache once the stills are requested: network only,
+  // so the 3D is ready soon after the first touch. Skipped where the scene will not run.
+  useEffect(() => {
+    if (!stills || decision !== 'pending') return
+    const timer = window.setTimeout(() => {
+      for (const url of [MODEL_URL, BAKE_URL, SLEDS_URL]) fetch(url, { priority: 'low' }).catch(() => {})
+    }, 1000)
+    return () => window.clearTimeout(timer)
+  }, [stills, decision])
 
   // Start the scene only while the visitor is not mid-scroll. Setting up WebGL is the one
   // heavy main-thread moment; during a scroll it would freeze the captions. The poster
@@ -224,6 +236,7 @@ export function ScrollStory({ children, projects }: { children: ReactNode; proje
       }
     }
     const schedule = () => { if (!raf) raf = requestAnimationFrame(apply) }
+    redraw.current = schedule
     apply()
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
@@ -305,7 +318,7 @@ export function ScrollStory({ children, projects }: { children: ReactNode; proje
               <picture key={id}>
                 <source media="(max-width: 899px)" srcSet={`/posters/chapters/${id}-tall-${SCENE_VERSION}.webp`} type="image/webp" />
                 <img src={`/posters/chapters/${id}-wide-${SCENE_VERSION}.webp`} alt="" decoding="async" fetchPriority="low"
-                  onLoad={() => window.dispatchEvent(new Event('scroll'))} />
+                  onLoad={() => redraw.current()} />
               </picture>
             ))}
           </div>

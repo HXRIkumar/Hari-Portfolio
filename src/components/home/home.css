@@ -470,10 +470,14 @@
   color: var(--color-accent-fg);
 }
 .btn--quiet {
+  background: color-mix(in oklab, var(--color-surface-2) 85%, transparent);
   color: var(--color-fg);
 }
+.nowrap {
+  white-space: nowrap;
+}
 .btn--quiet:hover {
-  background: color-mix(in oklab, var(--color-surface-3) 80%, transparent);
+  background: var(--color-surface-3);
 }
 
 /* ── Sections ─────────────────────────────────────────────────────── */

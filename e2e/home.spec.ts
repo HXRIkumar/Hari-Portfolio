@@ -100,20 +100,22 @@ test.describe('home: content', () => {
 })
 
 test.describe('home: 3D is an enhancement', () => {
-  test('nothing 3D loads before intent; pointer intent upgrades to the live scene', async ({ page }) => {
+  test('nothing 3D runs before intent; pointer intent upgrades to the live scene', async ({ page }) => {
     const errors = collectErrors(page)
     const requested = track(page)
     const chunks = aiSceneChunks()
     expect(chunks.length, 'manifest must list the lazy AI scene').toBeGreaterThan(0)
     await page.goto('/')
-    expect(requested.filter((url) => MODEL.test(url))).toEqual([])
+    // The model files may be cached in the background, but no 3D code runs until intent.
+    await page.waitForTimeout(2500)
+    await expect(page.locator('.hero-stage canvas')).toHaveCount(0)
     expect(requested.filter((url) => chunks.some((c) => url.includes(c)))).toEqual([])
     await page.mouse.move(700, 400)
     await page.mouse.move(760, 420)
     await expect(page.locator('.hero-stage')).toHaveAttribute('data-state', 'live', { timeout: 30_000 })
     await expect(page.locator('.hero-stage canvas')).toHaveCount(1)
     // model + room bake + sled bake
-    expect(requested.filter((url) => MODEL.test(url)).length).toBe(3)
+    expect(new Set(requested.filter((url) => MODEL.test(url))).size).toBe(3)
     expect(errors.page).toEqual([])
     expect(errors.console).toEqual([])
   })

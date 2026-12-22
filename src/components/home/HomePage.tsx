@@ -52,7 +52,7 @@ export function HomePage() {
           </h1>
           <p className="hero__lede">
             Agents, retrieval and evals, and the backend underneath them. I’m a final-year computer
-            science student at SRM in Chennai, open to full-time roles.
+            science student at SRM in Chennai, looking for a <span className="nowrap">full-time</span> role.
           </p>
           <div className="hero__actions">
             <a href="#work" className="btn btn--primary">See the work <ArrowDown size={18} aria-hidden /></a>

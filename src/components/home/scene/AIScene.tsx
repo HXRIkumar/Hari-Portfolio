@@ -592,8 +592,8 @@ export default function AIScene({ active, still, story, onReady, onDegrade, onHo
 }
 
 function decodeBitmaps(loader: THREE.ImageBitmapLoader) {
-  // The bakes are authored for flipY = false; no orientation or alpha rework.
-  loader.setOptions({ imageOrientation: 'none', premultiplyAlpha: 'none' })
+  // The bakes are opaque, carry no EXIF and are authored for flipY = false: decode as they are.
+  loader.setOptions({ premultiplyAlpha: 'none' })
 }
 
 useGLTF.preload(MODEL_URL)
