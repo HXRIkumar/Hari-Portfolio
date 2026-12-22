@@ -378,6 +378,7 @@ export function ScrollStory({ children, projects }: { children: ReactNode; proje
           <ol>
             {[{ still: 'work', ...RACK }, ...CAPTIONS].map((stop) => (
               <li key={stop.still}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/posters/chapters/${stop.still}-${SCENE_VERSION}.webp`} alt="" width={800} height={692}
                   loading="lazy" decoding="async" />
                 <h3 className="story__still-title">{stop.title}</h3>
