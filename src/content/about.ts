@@ -2,7 +2,7 @@
 export const about = {
   intro: [
     "I'm Hari, an AI engineer in Chennai. I finish my B.Tech in computer science at SRM in 2027.",
-    'I build LLM agents that take actions, and I fine-tune small open models with LoRA and reinforcement learning. Each project starts with the eval. I write the targets and fix the test split before the first run.',
+    'I build LLM agents that take actions, and I fine-tune open models with LoRA and reinforcement learning. Each project starts with the eval. I write the targets and fix the test split before the first run.',
     'Over the last year I interned at four companies. Most recently I was a forward deployed engineer intern at Xeno, working between retail clients and the engineering team.',
     "I'm looking for a full-time AI engineering role.",
   ],

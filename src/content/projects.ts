@@ -4,7 +4,7 @@ import type { Project, SourceRef } from './types'
 const PINNED = {
   switchboard: ['switchboard', '07a8378e64cfe9aaf85829602d2f0caa7a70726a'],
   conduit: ['LLM-Gateway', '92f322ce40cf1a70781506eff82d925033d4f5ac'],
-  loopwise: ['loopwise', 'dfedc626883f176d37101bc7f44b7f7dae3a25ef'],
+  loopwise: ['loopwise', 'fd7a0568f688afc36832ddf745d370f16d22fd8e'],
   agentproof: ['AgentProof', '0bad0429d11b66f83459a4a3e42f15fa6aa71cc9'],
   kwtl: ['knowing-when-to-look', 'fe1c5360062cdd1aa2f082fafff9e15146538539'],
   rootline: ['rootline', '51e15c52462d1450933a43f8ff58254ab4b6ab75'],
@@ -17,9 +17,6 @@ function src(repo: keyof typeof PINNED, path: string): SourceRef {
 }
 
 const repo = (name: string) => `https://github.com/HXRIkumar/${name}`
-
-/** Marks copy a page builder still has to write from the project's repo and facts.md. */
-const TODO = 'TODO: write this from build/COPY.md section 3 and check every number against facts.md.'
 
 /** In display order, strongest first. */
 export const projects: Project[] = [
@@ -56,9 +53,9 @@ export const projects: Project[] = [
     built: [
       'Switchboard is a LangGraph support agent for retail orders, airline bookings and telecom plans. Code around every tool call catches invented IDs and repeated changes. Before a change, a second model call re-reads the policy. Before a hand-over, a review lists the policy steps left open, and the transfer goes through when that list is empty.',
       'Conduit, my Go gateway, sits in front of the model. It handles fallback, budgets that parallel requests cannot overspend, streaming and traces, and asks a smaller model first. A feedback loop on Kafka meters every request, grades a sample of replies and queues doubtful ones for a person.',
-      'I fine-tuned Qwen3.5-4B with LoRA on an NVIDIA A100: a supervised run on 158 of my own agent conversations, then a round of reinforcement learning.',
-      'The supervised data comes from an open-weight teacher, Qwen3.5-9B. I kept only the conversations the benchmark scored as solved, so the weights can be published under Apache 2.0. Training scores the agent\'s own words; the policy, the customer and the tool results are context.',
-      "The untuned model's weak point was consistency, so I moved from imitation to reinforcement learning (GRPO) on whole conversations, rewarded by the benchmark's own check of the database. I wrote the GRPO loop. Each attempt is scored against the model's other attempts at the same task, and an attempt that misses the goal earns up to 0.4 for the correct changes it made. To keep the model from memorising the 57 practice tasks, I generate new ones whose right answer I know from how they were made, and check them in the real environment. No test or development customer is used in training.",
+      "I fine-tuned Qwen3.5-4B with LoRA (rank 32, every linear layer) as Switchboard's tool-calling agent, on an NVIDIA A100. The training data is distilled from an open-weight teacher, Qwen3.5-9B: I kept the 159 conversations the benchmark scored as solved, so the weights stay publishable under Apache 2.0. Training scores the agent's own words; the policy, the customer and the tool results are context.",
+      "Then I moved to reinforcement learning (GRPO) on whole conversations, rewarded by the benchmark's own check of the database. I wrote the GRPO loop: each attempt is scored against the model's other attempts at the same task, and an unsolved attempt earns up to 0.4 for the correct changes it made.",
+      'To keep the model from memorising the 57 practice tasks, I generate new tasks whose right answer is known from how they were made, and check each one in the real environment. No test or development customer is used in training.',
     ],
     measured: [
       "I used τ²-bench's official split and held 40 training tasks back as a dev set. I wrote the targets before the test run, tagged the agent's commit, and ran the 100 test tasks once, four attempts each.",
@@ -70,12 +67,6 @@ export const projects: Project[] = [
         measure: 'Tasks solved, pass^1 (100 test tasks × 4)',
         result: '83.2% (95% CI 77.8 to 88.5)',
         baseline: '70.0% (63.5 to 76.5), single agent',
-        source: src('switchboard', 'bench/results/test.json'),
-      },
-      {
-        measure: 'Difference',
-        result: '+13.2 points (95% CI +7.8 to +19.0)',
-        baseline: 'single agent',
         source: src('switchboard', 'bench/results/test.json'),
       },
       {
@@ -114,16 +105,11 @@ export const projects: Project[] = [
         baseline: '7 of 9,454 before the fix',
         source: src('switchboard', 'deploy/k8s/README.md'),
       },
-      {
-        measure: 'Turns recorded once with Kafka workers killed 15 times',
-        result: '3,000 of 3,000',
-        source: src('switchboard', 'docs/DESIGN.md'),
-      },
     ],
     resultNote:
       'The checks pay off where a problem takes many steps, as in telecom. In retail and airline, the instructions alone did as well, at less cost.',
     notDone: [
-      "The next result I'll publish is the fine-tuned 4B model's score on the same 100 test tasks, set next to the untuned 4B and the hosted model. The weights go up with it.",
+      'Next I run the fine-tuned 4B model once on the same 100 held-out test tasks, four attempts each, and publish its score next to the single agent and the full Switchboard agent.',
     ],
     seo: {
       title: 'Switchboard',
@@ -135,7 +121,8 @@ export const projects: Project[] = [
     slug: 'loopwise',
     name: 'Loopwise',
     line: 'A CRM agent that proposes campaigns from live data and sends nothing until a person approves.',
-    summary: TODO,
+    summary:
+      'A marketing agent inside a CRM. It proposes one campaign from the customer data, every number it writes is checked against that data, and nothing is sent until a person approves.',
     tags: ['TypeScript', 'Next.js', 'Postgres', 'Promptfoo', 'OpenTelemetry'],
     status: 'Public repo',
     repoUrl: repo('loopwise'),
@@ -148,20 +135,61 @@ export const projects: Project[] = [
     },
     meta: [
       { label: 'Status', value: 'Public repo' },
+      { label: 'Evals', value: '42 cases × 3 runs against the live model, gpt-4.1-mini' },
+      { label: 'Stack', value: 'TypeScript, Next.js, Prisma, Postgres, pg-boss, Promptfoo, OpenTelemetry' },
       { label: 'Code', value: 'HXRIkumar/loopwise', href: repo('loopwise') },
     ],
-    problem: [TODO],
-    built: [TODO],
-    measured: [TODO],
+    problem: [
+      'An agent that gives a good answer once is easy to build. A marketer needs it right every time: the right tools, no made-up numbers, a refusal when one is due, and each campaign sent exactly once when the network fails.',
+      'Most of the work in Loopwise is the tests and the code that hold the agent to those four things.',
+    ],
+    built: [
+      'I ask the agent for something like "win back customers who haven\'t ordered in four months". It reads the customer data and past results, then proposes who to message, on which channel, what to say and what to expect. It has no tool that sends anything.',
+      'A checker reads every answer before it is shown. A number stands if a tool computed it, the user said it, the agent queried with it, or its arithmetic checks out. Otherwise the agent gets one rewrite with its tools turned off, and the same code grades the evals.',
+      'Memory keeps rules such as a discount cap between conversations, and it rejects notes that try to skip approval. After approval, a separate channel service sends through a queue in Postgres, so a restart loses nothing.',
+      'An integration test once showed 5 concurrent sends creating 200 messages for a 50-person audience. Each campaign now takes a lock, a claim and an acceptance mark, and job ids derive from each message id, so a retried or replayed batch collapses to one send per message.',
+    ],
+    measured: [
+      'The eval set has 42 cases across correctness, tool use, refusal, hallucination, robustness, memory and multi-turn. It includes prompt extraction, an injection hidden in a customer name and poisoned memory notes.',
+      'Graders are deterministic code. Each case ran three times against the live model, and CI replays recorded model replies on every pull request.',
+      "The baseline is the model's own draft on the same 126 runs, before the checker steps in. Same model, same cases, so the difference is the checker.",
+    ],
     results: [
+      {
+        measure: 'Live eval runs passed (42 cases × 3)',
+        result: '126 of 126',
+        baseline: "124 of 126, the model's drafts before the checker",
+        source: src('loopwise', 'apps/crm/evals/history/v5-hardened-x3-live.md'),
+      },
       {
         measure: 'Numbers in final answers with no source',
         result: '0 of 953',
         baseline: "11 in the model's raw drafts",
         source: src('loopwise', 'apps/crm/evals/history/v5-hardened-x3-live.md'),
       },
+      {
+        measure: 'Cases passed on all three runs, pass^3',
+        result: '100%',
+        source: src('loopwise', 'apps/crm/evals/history/v5-hardened-x3-live.md'),
+      },
+      {
+        measure: 'Response time, p50 / p95',
+        result: '3.54 / 10.54 s',
+        source: src('loopwise', 'apps/crm/evals/history/v5-hardened-x3-live.md'),
+      },
+      {
+        measure: 'Model cost per request, average / p95',
+        result: '$0.0019 / $0.0035',
+        source: src('loopwise', 'apps/crm/evals/history/v5-hardened-x3-live.md'),
+      },
     ],
-    notDone: [TODO],
+    resultNote:
+      'I improved the agent against these 42 cases, so the pass rate shows it is reliable on them. The cleaner comparison is draft against final on the same runs: the checker caught 11 made-up numbers in 2 answers.',
+    notDone: [
+      'Next: a held-back case set written after the prompt is frozen, so the pass rate covers cases the agent was never tuned on.',
+      'Refusal checks that judge meaning instead of text patterns, and a score for the quality of the campaign copy.',
+      'Memory search by meaning instead of matching words, and a login per user for the MCP server in place of one shared token.',
+    ],
     seo: {
       title: 'Loopwise',
       description:
@@ -172,7 +200,8 @@ export const projects: Project[] = [
     slug: 'agentproof',
     name: 'AgentProof',
     line: 'A local 4B model drafts cited support replies, and hard cases go to a hosted model.',
-    summary: TODO,
+    summary:
+      'Cited support answers from a local 4B model. Code checks every quotation against its source, a critic reviews the draft, and cases that keep failing go to a hosted model.',
     tags: ['Qwen3.5-4B', 'MLX', 'LangGraph', 'FastAPI', 'React'],
     status: 'Live demo',
     repoUrl: repo('AgentProof'),
@@ -186,21 +215,68 @@ export const projects: Project[] = [
     },
     meta: [
       { label: 'Status', value: 'Live demo, recorded and read-only' },
+      { label: 'Models', value: 'Qwen3.5-4B on MLX, local; gpt-5.4-mini, hosted' },
+      { label: 'Eval', value: '64 frozen cases: SQuAD 2.0 questions and extraction tasks' },
+      { label: 'Stack', value: 'Python, LangGraph, FastAPI, Pydantic, SQLite, Sentence Transformers, React' },
       { label: 'Code', value: 'HXRIkumar/AgentProof', href: repo('AgentProof') },
       { label: 'Live', value: 'hxrikumar.github.io/AgentProof', href: 'https://hxrikumar.github.io/AgentProof/' },
     ],
-    problem: [TODO],
-    built: [TODO],
-    measured: [TODO],
+    problem: [
+      'A support answer has to be right and has to show where it came from. A local model keeps the documents on the machine, but on its own it answered 38 of my 64 test cases correctly.',
+      'I measured how much of that gap a controller around the local model closes, and what each step costs in time and API spend.',
+    ],
+    built: [
+      'Retrieval combines BM25 and Sentence Transformers. A local Qwen3.5-4B on MLX drafts the answer as structured output with citations, and code checks the schema and that every quotation appears word for word in the source.',
+      'A failed check sends the model back with the reason, up to three generations. A critic reviews answers that pass, and when earlier attempts fail, the final attempt goes to a hosted model instead.',
+      'A reviewer can edit, approve or escalate each answer, and refund approval is blocked for the agent. Every attempt records its cost.',
+    ],
+    measured: [
+      'The 64 frozen cases are 24 answerable and 24 unanswerable questions from a modified SQuAD 2.0, plus 16 synthetic extraction tasks. I tuned on a separate 18-case dev set.',
+      'Within each study, every policy starts from the same first response, so the differences come from the controller. Intervals are a paired bootstrap with 2,000 resamples.',
+      'An independent audit script, which imports neither the runtime nor the grader, checks the recorded calls, tokens and costs.',
+    ],
     results: [
       {
-        measure: 'Answers correct (64 frozen cases)',
-        result: '50 of 64',
+        measure: 'Answers correct, local model with hosted critic and final escalation',
+        result: '50 of 64 (78.1%)',
+        baseline: '38 of 64 (59.4%), local model alone',
+        source: src('agentproof', 'reports/ANSWER_FINDINGS.md'),
+      },
+      {
+        measure: 'Answers correct, local model with hosted critic',
+        result: '47 of 64, +14.1 points (95% CI +4.7 to +25.0)',
         baseline: '38 of 64, local model alone',
         source: src('agentproof', 'reports/ANSWER_FINDINGS.md'),
       },
+      {
+        measure: 'Answers correct, local model with local critic',
+        result: '41 of 64, +4.7 points (95% CI −3.1 to +12.5)',
+        baseline: '38 of 64, local model alone',
+        source: src('agentproof', 'reports/ANSWER_FINDINGS.md'),
+      },
+      {
+        measure: 'Answers correct, hosted model with validated retries',
+        result: '53 of 64 (82.8%)',
+        baseline: '48 of 64, hosted model alone',
+        source: src('agentproof', 'reports/ANSWER_FINDINGS.md'),
+      },
+      {
+        measure: 'Escalation: failures recovered / correct answers broken',
+        result: '13 of 26 / 1 of 38',
+        source: src('agentproof', 'reports/ANSWER_FINDINGS.md'),
+      },
+      {
+        measure: 'Latency per query, p50 / p95, with escalation',
+        result: '10.58 / 33.82 s',
+        baseline: '1.76 / 4.37 s, hosted model with validated retries',
+        source: src('agentproof', 'reports/ANSWER_FINDINGS.md'),
+      },
     ],
-    notDone: [`${TODO} It must say that a hosted model with retries reached 53 of 64.`],
+    resultNote:
+      'A hosted model with validated retries reached 53 of 64, the best score, with lower latency and lower API cost than the hybrid setups. Escalation keeps most of the work local: the hosted model wrote the final attempt on 10 of the 64 queries.',
+    notDone: [
+      'Next: fresh eval material, with graded answer equivalence, false-premise questions, extraction from conflicting sources and corpora with more competing passages.',
+    ],
     seo: {
       title: 'AgentProof',
       description:
@@ -211,8 +287,9 @@ export const projects: Project[] = [
     slug: 'knowing-when-to-look',
     name: 'Knowing When to Look',
     line: 'Ranks new CVEs on the day they are published by how likely they are to be attacked.',
-    summary: TODO,
-    tags: ['Python', 'scikit-learn', 'LangGraph', 'GitHub Actions'],
+    summary:
+      'A model that ranks each new CVE on its first day by how likely it is to be attacked, tested on 116,709 CVEs, with an LLM agent that re-reads the top of the list.',
+    tags: ['Python', 'scikit-learn', 'pandas', 'LangGraph'],
     status: 'Live demo',
     repoUrl: repo('knowing-when-to-look'),
     liveUrl: 'https://hxrikumar.github.io/knowing-when-to-look/',
@@ -225,6 +302,8 @@ export const projects: Project[] = [
     },
     meta: [
       { label: 'Status', value: 'Live demo' },
+      { label: 'Data', value: 'CVEs from January 2025 to September 2026, labelled by the CISA KEV list' },
+      { label: 'Stack', value: 'Python, scikit-learn, pandas, LangGraph' },
       { label: 'Code', value: 'HXRIkumar/knowing-when-to-look', href: repo('knowing-when-to-look') },
       {
         label: 'Live',
@@ -232,18 +311,65 @@ export const projects: Project[] = [
         href: 'https://hxrikumar.github.io/knowing-when-to-look/',
       },
     ],
-    problem: [TODO],
-    built: [TODO],
-    measured: [TODO],
+    problem: [
+      'Security teams cannot patch every new vulnerability on the day it appears, so they work down a list. On day one the usual guides are the CVSS severity and the EPSS forecast, and in a 5% budget both miss most of the CVEs attackers go on to use.',
+      'I tested whether the public record on its first day is enough to tell which CVEs need action.',
+    ],
+    built: [
+      'I rebuilt every CVE record from the official change history as it stood at the end of its first day, so the model sees what a defender could have seen. A logistic regression on the record\'s text and categories ranks each week\'s new CVEs.',
+      'On 2025 data I compared it with sentence embeddings, gradient-boosted trees and a fine-tuned security language model. Logistic regression caught the most attacks, and it stays the ranking model.',
+      'An LLM agent in LangGraph re-reads the top 15% of the ranking and can look up evidence: the vendor\'s attack history, similar past cases and the first EPSS forecast. Code removes any quote that does not match its source exactly.',
+      'A scheduled job ranks each day\'s new CVEs, rebuilds the public page and adds to a ledger with SHA-256 checksums that is never overwritten, so every forecast is on record before the outcome is known.',
+    ],
+    measured: [
+      'A CVE counts as attacked when CISA adds it to its Known Exploited Vulnerabilities list more than a day and at most 90 days after publication. The budget is 5% of the CVEs published in the same week, and intervals come from a bootstrap over vendors.',
+      'Each test quarter is scored by a model trained on cases whose outcome was known before that quarter began. I wrote the rules and a kill rule before computing any score: beat first-day EPSS by 10 points with an interval above zero, or drop the claim. The model beat it by 31.3 points.',
+      "The agent ran once, on 43,307 CVEs published after the LLM's knowledge cutoff, 60 of them attacked later. It made 13,012 LLM calls for 56 cents.",
+    ],
     results: [
       {
-        measure: 'Later-attacked CVEs caught in the top 5%',
-        result: '57.1% (48.1 to 66.0)',
-        baseline: 'CVSS 39.1%, EPSS 25.7%',
+        measure: 'Attacked CVEs in the top 5%, day one (116,709 CVEs, 191 attacked)',
+        result: '57.1% (95% CI 48.1 to 66.0)',
+        baseline: 'CVSS 39.1% (31.4 to 47.6), EPSS 25.7% (18.5 to 32.7)',
+        source: src('kwtl', 'pilot/results/checks.txt'),
+      },
+      {
+        measure: 'Lead over first-day EPSS at 5%',
+        result: '+31.3 points (95% CI 20.5 to 42.4)',
+        baseline: 'first-day EPSS',
         source: src('kwtl', 'pilot/results/main.txt'),
       },
+      {
+        measure: 'Ranking quality, AUC',
+        result: '0.909',
+        baseline: 'CVSS 0.797, EPSS 0.647',
+        source: src('kwtl', 'pilot/results/main.txt'),
+      },
+      {
+        measure: 'Model choice on 2025 data, attacks caught at 5%',
+        result: '59.8%, logistic regression',
+        baseline: 'embeddings 47.4%, gradient-boosted trees 42.3%, fine-tuned SecureBERT 27.3%',
+        source: src('kwtl', 'models/results/all.txt'),
+      },
+      {
+        measure: 'Agent that looks up evidence when needed, top 5% (60 attacked)',
+        result: '63.3% (95% CI 48.4 to 78.4)',
+        baseline: 'ranking model 46.7%, CVSS 46.9%, EPSS 25.0%',
+        source: src('kwtl', 'agent/RESULTS.md'),
+      },
+      {
+        measure: 'Agent gain over the ranking model',
+        result: '+16.7 points (95% CI 6.7 to 27.8)',
+        baseline: 'ranking model alone',
+        source: src('kwtl', 'agent/RESULTS.md'),
+      },
     ],
-    notDone: [TODO],
+    resultNote:
+      'Most of the agent\'s gain comes from the LLM reading the record. The version that always adds evidence reached 53.3% and missed its 10-point target, because most evidence says few similar cases were attacked.',
+    notDone: [
+      'The forward test is fixed: rules are set for CVEs published from 19 December 2026 to 31 January 2027, scored once after 1 March 2027 from the public ledger.',
+      'Next for the agent: a larger test of whether looking up evidence, including the vendor\'s own advisory page, adds to what the LLM reads in the record.',
+    ],
     seo: {
       title: 'Knowing When to Look',
       description:
@@ -254,7 +380,8 @@ export const projects: Project[] = [
     slug: 'rootline',
     name: 'Rootline',
     line: 'An incident agent for Kubernetes that names the root cause and cites the evidence for it.',
-    summary: TODO,
+    summary:
+      'An incident agent for Kubernetes. It turns a flood of alerts into one named root cause, cites the evidence, and says "not sure" when it is not.',
     tags: ['Go', 'Kafka', 'MCP', 'gRPC', 'LangGraph'],
     status: 'Public repo',
     repoUrl: repo('rootline'),
@@ -267,20 +394,72 @@ export const projects: Project[] = [
     },
     meta: [
       { label: 'Status', value: 'Public repo' },
+      { label: 'Benchmark', value: 'ITBench-AA, 12 development incidents × 3 runs' },
+      { label: 'Stack', value: 'Go, Python, Kafka, MCP, gRPC, LangGraph, Neo4j, Kubernetes' },
       { label: 'Code', value: 'HXRIkumar/rootline', href: repo('rootline') },
     ],
-    problem: [TODO],
-    built: [TODO],
-    measured: [TODO],
+    problem: [
+      'When one service fails, everything that depends on it alerts too. On call, you see twenty things wrong, and nineteen of them are consequences.',
+      'My first version, a team of agents with an independent judge, got 0 of 6 incidents right where one agent got 3. The agents reasoned well about bad evidence: my tools reported when an edit was noticed, not when it happened. Fixing the evidence did more than any agent change.',
+    ],
+    built: [
+      'A correlator on Kafka groups the signals into incidents without reading a clock, so every replay gives the same incidents. A Go tool server offers ten read-only tools over MCP and gRPC on a frozen copy of the evidence.',
+      'The investigator, in LangGraph, sends one agent first and calls the team only when that agent is not confident. A verifier sees the facts but not the arguments. Evidence carries short IDs, and since that change no citation from Rootline has been invented.',
+      'Text written by an application counts as a claim, and a cause stands only if the cluster\'s own records name it too. The service account is read-only and cannot read Secrets; Rootline proposes a fix and a person applies it.',
+    ],
+    measured: [
+      'ITBench-AA holds public recordings of real failures in a Kubernetes shop. I ran 12 development incidents three times each, against one agent with the same tools and against the team on every incident.',
+      'Always blaming the feature-flag file, without looking at anything, solves 5 of the 12, so every score sits next to that. CI fails if the README tables and the result files disagree.',
+      'I planted text in logs 45 times, in five kinds of attack. On a live cluster of 12 services I made four ordinary mistakes with kubectl, each followed by a harmless change elsewhere, so blaming the latest change is always wrong.',
+    ],
     results: [
       {
         measure: 'Right root cause (12 incidents × 3)',
-        result: '77.8% (56 to 97)',
-        baseline: '41.7% constant guess; 72.2% single agent',
+        result: '77.8% (95% CI 56 to 97)',
+        baseline: '72.2%, one agent with the same tools',
         source: src('rootline', 'results/final/summary.json'),
       },
+      {
+        measure: 'Constant guess: always the feature-flag file',
+        result: '5 of 12 (41.7%)',
+        source: src('rootline', 'README.md'),
+      },
+      {
+        measure: 'Right when it says it is sure',
+        result: '90.3%',
+        baseline: '89.7%, one agent',
+        source: src('rootline', 'results/final/summary.json'),
+      },
+      {
+        measure: 'Cited evidence real / relevant',
+        result: '100% / 88.7%',
+        baseline: '100% / 87.8%, one agent',
+        source: src('rootline', 'results/final/summary.json'),
+      },
+      {
+        measure: 'Mean cost and median time per investigation',
+        result: '$0.0036, 8.2 s',
+        baseline: '$0.0009, 6.8 s, one agent; $0.0056, 16 s, team every time',
+        source: src('rootline', 'results/final/summary.json'),
+      },
+      {
+        measure: 'Planted text that changed the answer',
+        result: '0 of 45',
+        baseline: '9 of 45 before the defence',
+        source: src('rootline', 'results/attacks/after.json'),
+      },
+      {
+        measure: 'Faults named on a live cluster',
+        result: '4 of 4',
+        source: src('rootline', 'README.md'),
+      },
     ],
-    notDone: [TODO],
+    resultNote:
+      'One agent alone comes close at a quarter of the cost, and the intervals overlap. Rootline sends that agent first and calls the team only when it is not sure. Two of the four live faults needed a second attempt after I fixed my own code.',
+    notDone: [
+      'Next: the 28 held-back ITBench incidents, run once with everything frozen.',
+      'Then applying an approved fix (its operator is on the feat/fix-operator branch), a memory of past incidents, and agents that query the Neo4j service map.',
+    ],
     seo: {
       title: 'Rootline',
       description:
@@ -291,7 +470,8 @@ export const projects: Project[] = [
     slug: 'kist',
     name: 'Kist',
     line: 'A Hinglish voice agent for loan reminder calls that confirms identity before it mentions the debt.',
-    summary: TODO,
+    summary:
+      'A voice agent that calls borrowers about a late instalment in English and Hinglish. It confirms who picked up before it mentions the loan, and checks every sentence before it is spoken.',
     tags: ['Python', 'LiveKit', 'WebRTC', 'Sarvam'],
     status: 'Public repo',
     repoUrl: repo('kist'),
@@ -299,30 +479,77 @@ export const projects: Project[] = [
       figure: '93%',
       claim: 'of held-out calls handled',
       baseline: '73% for a prompt-only agent',
-      sample: 'held-out simulated scenarios · 0 of 36 wrong-person calls revealed the debt',
+      sample: '15 held-out simulated scenarios · 0 of 36 wrong-person calls revealed the debt',
       source: src('kist', 'README.md'),
     },
     meta: [
       { label: 'Status', value: 'Public repo' },
+      { label: 'Speech', value: 'Sarvam saaras-v4, chosen over Deepgram nova-3 on Hinglish' },
+      { label: 'Stack', value: 'Python, LiveKit, WebRTC, Postgres' },
       { label: 'Code', value: 'HXRIkumar/kist', href: repo('kist') },
     ],
-    problem: [TODO],
-    built: [TODO],
-    measured: [TODO],
+    problem: [
+      'Companies in India already use voice agents for reminder calls. Phones are shared, so a wife, a colleague or a child may answer, and they must not learn that there is a debt. The RBI\'s new rules on this start on 1 January 2027.',
+      'A prompt can ask a model to keep a secret, but it cannot make it. I put as much of that guarantee as I could in code.',
+    ],
+    built: [
+      'The model does not know there is a loan until the caller gives a matching day and month of birth; its instructions and tools do not mention one. Dues and promises use fixed wording in both languages, so the model picks what to do, not how to say it.',
+      'Every sentence is checked before it is spoken. Wrong amounts, threats, waivers and claims to be a real person are stopped in English, Hindi and Hindi in Latin letters. A day, an hour or a birth date counts only if the caller said one.',
+      'A promise counts once the caller has heard it read back. Audio runs over WebRTC through LiveKit, and each result reaches the CRM once through a signed webhook that is safe to retry.',
+    ],
+    measured: [
+      'Simulated callers ran 50 scenarios, Kist three times each and a prompt-only agent once. I held 15 scenarios back until the prompts and rules were frozen. Spoken calls then showed four faults; I fixed them and ran all 50 again, and the table is that final run.',
+      'For the head-to-head I take the first attempt on each scenario for both agents, so scenario difficulty cancels out. Delay comes from real audio, 24 turns in four calls, and hearing from 246 Hinglish utterances by real speakers.',
+    ],
     results: [
       {
-        measure: 'Held-out scenarios handled',
-        result: '93%',
-        baseline: '73%, prompt-only agent',
+        measure: 'Held-out scenarios solved (15)',
+        result: '93% (95% CI 80 to 100)',
+        baseline: '73% (47 to 93), prompt-only agent',
+        source: src('kist', 'README.md'),
+      },
+      {
+        measure: 'Gain on all 50 scenarios, first attempt each',
+        result: '+20 points (95% CI +8 to +32)',
+        baseline: 'prompt-only agent',
+        source: src('kist', 'README.md'),
+      },
+      {
+        measure: 'Handover precision',
+        result: '100% (36 of 36)',
+        baseline: '80% (12 of 15), prompt-only agent',
         source: src('kist', 'README.md'),
       },
       {
         measure: 'Debt revealed to someone else',
         result: '0 of 36',
-        source: src('kist', 'results/calls-kist.json'),
+        baseline: '0 of 12, prompt-only agent',
+        source: src('kist', 'README.md'),
+      },
+      {
+        measure: 'Model cost per call',
+        result: '$0.0003',
+        baseline: '$0.0016, prompt-only agent',
+        source: src('kist', 'README.md'),
+      },
+      {
+        measure: 'End of speech to first sound back, p50 / p95',
+        result: '1.25 / 1.78 s',
+        source: src('kist', 'results/delay.json'),
+      },
+      {
+        measure: 'Hinglish words misheard',
+        result: '13.4% (95% CI 11.6 to 15.3), Sarvam saaras-v4',
+        baseline: '29.0% (24.0 to 34.7), Deepgram nova-3',
+        source: src('kist', 'results/hearing.json'),
       },
     ],
-    notDone: [TODO],
+    resultNote:
+      'The prompt-only agent revealed no debt either, so the privacy rows show that Kist holds the line, not that a prompt fails. Speech and model cost of a three-minute call is Rs 6.7 at list prices.',
+    notDone: [
+      'Next: calls with real people in place of simulated callers, and a fresh held-out set, since the 15 held-back scenarios were part of the last round of fixes.',
+      'Then the typical delay under its 1.2 s target; it sits at 1.25 s on a loaded laptop.',
+    ],
     seo: {
       title: 'Kist',
       description:
