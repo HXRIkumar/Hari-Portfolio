@@ -5,7 +5,7 @@ export const siteConfig = {
   title: 'Hari K, AI Engineer',
   jobTitle: 'AI Engineer',
   description:
-    'Hari K, AI engineer in Chennai. I build LLM agents and their evals. My support agent solves 83.2% of unseen τ²-bench tasks; a single agent solves 70.0%.',
+    'Hari K builds LLM agents and fine-tunes open models. His support agent solves 83.2% of 100 unseen τ²-bench tasks; a single agent solves 70.0%.',
   /** Canonical origin. NEXT_PUBLIC_SITE_URL overrides it (read at build time). */
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://hxri.dev').replace(/\/$/, ''),
   locale: 'en_IN',

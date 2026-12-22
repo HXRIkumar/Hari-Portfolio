@@ -19,7 +19,7 @@ function src(repo: keyof typeof PINNED, path: string): SourceRef {
 const repo = (name: string) => `https://github.com/HXRIkumar/${name}`
 
 /** Marks copy a page builder still has to write from the project's repo and facts.md. */
-const TODO = 'TODO: write this section from the repo and the verified facts.'
+const TODO = 'TODO: write this from build/COPY.md section 3 and check every number against facts.md.'
 
 /** In display order, strongest first. */
 export const projects: Project[] = [
@@ -27,8 +27,9 @@ export const projects: Project[] = [
     slug: 'switchboard',
     name: 'Switchboard',
     aka: 'with Conduit',
-    line: 'A support agent that changes orders and checks every policy step before calling a human.',
-    tags: ['LangGraph', 'τ²-bench', 'Go', 'LoRA fine-tuning'],
+    line: 'A support agent that checks every policy step before it hands a customer to a person.',
+    summary: 'A support agent that checks every policy step before a hand-over, with a Go gateway and a fine-tuned open model.',
+    tags: ['Python', 'LangGraph', 'τ²-bench', 'LoRA fine-tuning', 'GRPO', 'Go gateway'],
     status: 'Public repo',
     repoUrl: repo('switchboard'),
     evidence: {
@@ -40,38 +41,47 @@ export const projects: Project[] = [
     },
     meta: [
       { label: 'Status', value: 'Public repo' },
-      { label: 'Benchmark', value: 'τ²-bench, 100 test tasks in retail, airline and telecom' },
-      { label: 'Stack', value: 'Python, LangGraph, FastAPI, MCP, Go, Kafka, Kubernetes' },
-      { label: 'Fine-tuning', value: 'Qwen3.5-4B, LoRA, NVIDIA A100' },
+      { label: 'Benchmark', value: 'τ²-bench, official test split' },
+      {
+        label: 'Stack',
+        value: 'Python, LangGraph, FastMCP, FastAPI, Go, Kafka, Kubernetes, Qwen3.5-4B (LoRA, GRPO)',
+      },
       { label: 'Code', value: 'HXRIkumar/switchboard', href: repo('switchboard') },
       { label: 'Gateway', value: 'HXRIkumar/LLM-Gateway', href: repo('LLM-Gateway') },
     ],
     problem: [
-      'AI support agents give up too early. They hand the customer to a person while the policy still has steps left to try.',
-      'On the 40 tasks I develop on, 40 of the 41 failed telecom conversations ended the same way: the agent handed the customer to a person.',
+      'LLM support agents hand customers to a person too early. The policy often has steps left that would solve the case.',
+      "On τ²-bench, a single agent with good tools solves 70.0% of the test tasks. When I read its failed conversations, many ended in a hand-over the policy didn't call for.",
     ],
     built: [
-      'Switchboard is a support agent that looks up and changes orders, flights and phone plans. Code checks every change for invented IDs and repeated changes, and a second reading of the policy judges the rest. Before any hand-over, a review lists the policy steps that are left. The agent can only transfer once nothing is left.',
-      'My first version only checked changes, and it did not help: 56.2% against 58.8% for a single agent on the dev tasks. I read the failed conversations and saw that the hand-overs were the real problem, so I added the hand-over review. In the third round it solved 82.5% of the dev tasks against 65.0% for the single agent.',
-      'Conduit, my gateway in Go, sits in front of the model. It handles fallback, budgets that parallel requests cannot overspend, streaming and traces, and asks a smaller model first, then a larger one if that answer is not good enough. A feedback loop on Kafka meters every request, grades a sample of replies and queues doubtful ones for a person. With its workers killed 15 times, it recorded 3,000 of 3,000 turns exactly once.',
+      'Switchboard is a LangGraph support agent for retail orders, airline bookings and telecom plans. Code around every tool call catches invented IDs and repeated changes. Before a change, a second model call re-reads the policy. Before a hand-over, a review lists the policy steps left open, and the transfer goes through when that list is empty.',
+      'Conduit, my Go gateway, sits in front of the model. It handles fallback, budgets that parallel requests cannot overspend, streaming and traces, and asks a smaller model first. A feedback loop on Kafka meters every request, grades a sample of replies and queues doubtful ones for a person.',
       'I fine-tuned Qwen3.5-4B with LoRA on an NVIDIA A100: a supervised run on 158 of my own agent conversations, then a round of reinforcement learning.',
+      'The supervised data comes from an open-weight teacher, Qwen3.5-9B. I kept only the conversations the benchmark scored as solved, so the weights can be published under Apache 2.0. Training scores the agent\'s own words; the policy, the customer and the tool results are context.',
+      "The untuned model's weak point was consistency, so I moved from imitation to reinforcement learning (GRPO) on whole conversations, rewarded by the benchmark's own check of the database. I wrote the GRPO loop. Each attempt is scored against the model's other attempts at the same task, and an attempt that misses the goal earns up to 0.4 for the correct changes it made. To keep the model from memorising the 57 practice tasks, I generate new ones whose right answer I know from how they were made, and check them in the real environment. No test or development customer is used in training.",
     ],
     measured: [
-      'τ²-bench plays the customer, gives the agent real tools and a written policy, and checks the database afterwards. I did not write its tasks.',
-      "I used the benchmark's own split and tuned on 40 of its training tasks. I wrote the targets down before the test run, tagged the agent's commit, and ran the 100 test tasks once, four attempts each. The baseline is a single agent with the same model and tools. Ranges are 95% intervals.",
-      "To see how much came from the prompt, I also ran Switchboard's instructions without its checks. The simulated customer is a cheaper model than the leaderboard's, so these numbers compare the two agents with each other, not with the public leaderboard.",
+      "I used τ²-bench's official split and held 40 training tasks back as a dev set. I wrote the targets before the test run, tagged the agent's commit, and ran the 100 test tasks once, four attempts each.",
+      'The baseline is a single agent with the same model and tools. A third run used my instructions with the code checks removed, to see how much came from the prompt. Intervals are paired bootstrap at 95%.',
+      'The simulated customer is a cheaper model than the public leaderboard uses, so these numbers compare the agents with each other, not with the leaderboard. For the fine-tuned model, I pick the version to publish on development tasks. The test set is not used to choose it.',
     ],
     results: [
       {
         measure: 'Tasks solved, pass^1 (100 test tasks × 4)',
-        result: '83.2% (78 to 88)',
-        baseline: '70.0% (64 to 76), single agent',
+        result: '83.2% (95% CI 77.8 to 88.5)',
+        baseline: '70.0% (63.5 to 76.5), single agent',
         source: src('switchboard', 'bench/results/test.json'),
       },
       {
-        measure: 'Solved 4 times out of 4, pass^4',
-        result: '64.0%',
-        baseline: '46.0%',
+        measure: 'Difference',
+        result: '+13.2 points (95% CI +7.8 to +19.0)',
+        baseline: 'single agent',
+        source: src('switchboard', 'bench/results/test.json'),
+      },
+      {
+        measure: 'Solved on all 4 attempts, pass^4',
+        result: '64%',
+        baseline: '46%',
         source: src('switchboard', 'bench/results/test.json'),
       },
       {
@@ -81,46 +91,52 @@ export const projects: Project[] = [
         source: src('switchboard', 'bench/results/test.json'),
       },
       {
-        measure: 'Same instructions without the checks, pass^1',
-        result: '67.0%',
-        baseline: '70.0%, single agent',
+        measure: 'Same instructions, code checks removed',
+        result: '67%',
+        baseline: '83.2% with checks',
         source: src('switchboard', 'bench/results/test.json'),
       },
       {
-        measure: 'Failures that were a hand-over to a person',
-        result: '29 of 67',
-        baseline: '80 of 120, single agent',
-        source: src('switchboard', 'bench/results/test.json'),
-      },
-      {
-        measure: 'Model cost of the agent per conversation',
+        measure: 'Cost per conversation',
         result: '$0.0028',
         baseline: '$0.0013, single agent',
         source: src('switchboard', 'bench/results/test.json'),
       },
       {
-        measure: 'Conduit: added time to first token, p50 / p95, 64 users',
+        measure: 'Conduit added latency at 64 users, p50 / p95',
         result: '1.7 / 6.0 ms',
-        baseline: '76.7 / 188.8 ms, Python version',
-        source: src('conduit', 'README.md'),
+        baseline: '76.7 / 188.8 ms, my Python version',
+        source: src('conduit', 'docs/adr/0009-go-data-plane.md'),
+      },
+      {
+        measure: 'Failed requests during a Kubernetes rollout',
+        result: '0 of 8,142',
+        baseline: '7 of 9,454 before the fix',
+        source: src('switchboard', 'deploy/k8s/README.md'),
+      },
+      {
+        measure: 'Turns recorded once with Kafka workers killed 15 times',
+        result: '3,000 of 3,000',
+        source: src('switchboard', 'docs/DESIGN.md'),
       },
     ],
     resultNote:
-      'The checks pay off where a problem takes many steps. In retail and airline, the instructions alone did as well, at less cost.',
+      'The checks pay off where a problem takes many steps, as in telecom. In retail and airline, the instructions alone did as well, at less cost.',
     notDone: [
-      "The fine-tuned model's score on the test split is the next result to publish. I have not run it on the 100 test tasks yet, so no score from it appears on this page.",
+      "The next result I'll publish is the fine-tuned 4B model's score on the same 100 test tasks, set next to the untuned 4B and the hosted model. The weights go up with it.",
     ],
     seo: {
       title: 'Switchboard',
       description:
-        'A support agent that checks every policy step before handing over. 83.2% of 100 unseen τ²-bench tasks solved, against 70.0% for a single agent.',
+        'A support agent that checks every policy step before a hand-over. 83.2% of 100 unseen τ²-bench tasks solved, against 70.0% for a single agent.',
     },
   },
   {
     slug: 'loopwise',
     name: 'Loopwise',
-    line: 'A campaign agent that checks every number against the data and waits for approval.',
-    tags: ['TypeScript', 'Next.js', 'Promptfoo', 'OpenTelemetry'],
+    line: 'A CRM agent that proposes campaigns from live data and sends nothing until a person approves.',
+    summary: TODO,
+    tags: ['TypeScript', 'Next.js', 'Postgres', 'Promptfoo', 'OpenTelemetry'],
     status: 'Public repo',
     repoUrl: repo('loopwise'),
     evidence: {
@@ -149,14 +165,15 @@ export const projects: Project[] = [
     seo: {
       title: 'Loopwise',
       description:
-        'A marketing agent that proposes campaigns from live data and waits for approval. 126/126 live eval runs passed; 0 of 953 numbers without a source.',
+        'A CRM agent that proposes campaigns from live data and waits for approval. 126 of 126 live eval runs passed; 0 of 953 numbers without a source.',
     },
   },
   {
     slug: 'agentproof',
     name: 'AgentProof',
-    line: 'A local 4B model drafts cited support replies. A hosted model steps in on hard cases.',
-    tags: ['Qwen3.5-4B', 'MLX', 'FastAPI', 'RAG'],
+    line: 'A local 4B model drafts cited support replies, and hard cases go to a hosted model.',
+    summary: TODO,
+    tags: ['Qwen3.5-4B', 'MLX', 'LangGraph', 'FastAPI', 'React'],
     status: 'Live demo',
     repoUrl: repo('AgentProof'),
     liveUrl: 'https://hxrikumar.github.io/AgentProof/',
@@ -164,7 +181,7 @@ export const projects: Project[] = [
       figure: '50 of 64',
       claim: 'answers correct',
       baseline: '38 of 64 for the local model alone',
-      sample: '+18.8 points, 95% CI +9.4 to +29.7',
+      sample: '64 frozen cases · +18.8 points, 95% CI +9.4 to +29.7',
       source: src('agentproof', 'reports/ANSWER_FINDINGS.md'),
     },
     meta: [
@@ -187,14 +204,15 @@ export const projects: Project[] = [
     seo: {
       title: 'AgentProof',
       description:
-        'Cited support replies from a local 4B model, with a hosted critic and escalation. 50/64 tasks correct, up from 38/64 for the local model alone.',
+        'Cited support replies from a local 4B model, with a hosted critic and escalation. 50 of 64 answers correct, against 38 of 64 for the local model alone.',
     },
   },
   {
     slug: 'knowing-when-to-look',
     name: 'Knowing When to Look',
-    line: "Ranks each day's new CVEs on day one and tests when an agent should read more.",
-    tags: ['LangGraph', 'scikit-learn', 'llama.cpp'],
+    line: 'Ranks new CVEs on the day they are published by how likely they are to be attacked.',
+    summary: TODO,
+    tags: ['Python', 'scikit-learn', 'LangGraph', 'GitHub Actions'],
     status: 'Live demo',
     repoUrl: repo('knowing-when-to-look'),
     liveUrl: 'https://hxrikumar.github.io/knowing-when-to-look/',
@@ -229,14 +247,15 @@ export const projects: Project[] = [
     seo: {
       title: 'Knowing When to Look',
       description:
-        'Ranking new CVEs on day one. Catches 57.1% of later-exploited CVEs in the top 5%, against 39.1% for CVSS and 25.7% for EPSS.',
+        'Ranking new CVEs on day one. 57.1% of later-attacked CVEs land in the top 5%, against 39.1% for CVSS and 25.7% for EPSS.',
     },
   },
   {
     slug: 'rootline',
     name: 'Rootline',
-    line: 'An incident agent for Kubernetes that names the root cause with its evidence.',
-    tags: ['Go', 'Kafka', 'MCP', 'LangGraph'],
+    line: 'An incident agent for Kubernetes that names the root cause and cites the evidence for it.',
+    summary: TODO,
+    tags: ['Go', 'Kafka', 'MCP', 'gRPC', 'LangGraph'],
     status: 'Public repo',
     repoUrl: repo('rootline'),
     evidence: {
@@ -265,21 +284,22 @@ export const projects: Project[] = [
     seo: {
       title: 'Rootline',
       description:
-        'An incident agent for Kubernetes in Go and LangGraph. Names the right root cause in 77.8% of 12 ITBench incidents; a constant guess gets 41.7%.',
+        'An incident agent for Kubernetes in Go and LangGraph. Right root cause in 77.8% of runs on 12 ITBench incidents; a constant guess gets 41.7%.',
     },
   },
   {
     slug: 'kist',
     name: 'Kist',
-    line: "A Hinglish voice agent for loan calls that won't mention the debt until identity is confirmed.",
-    tags: ['LiveKit', 'Sarvam', 'Python', 'WebRTC'],
+    line: 'A Hinglish voice agent for loan reminder calls that confirms identity before it mentions the debt.',
+    summary: TODO,
+    tags: ['Python', 'LiveKit', 'WebRTC', 'Sarvam'],
     status: 'Public repo',
     repoUrl: repo('kist'),
     evidence: {
       figure: '93%',
       claim: 'of held-out calls handled',
       baseline: '73% for a prompt-only agent',
-      sample: 'held-out scenarios · 0 of 36 wrong-person calls revealed the debt',
+      sample: 'held-out simulated scenarios · 0 of 36 wrong-person calls revealed the debt',
       source: src('kist', 'README.md'),
     },
     meta: [
@@ -306,7 +326,7 @@ export const projects: Project[] = [
     seo: {
       title: 'Kist',
       description:
-        'A Hinglish voice agent for loan repayment calls. 93% of held-out calls handled against 73% for a prompt-only agent, and 0 of 36 privacy leaks.',
+        'A Hinglish voice agent for loan reminder calls. 93% of held-out scenarios handled against 73% for a prompt-only agent, and 0 of 36 privacy leaks.',
     },
   },
 ]

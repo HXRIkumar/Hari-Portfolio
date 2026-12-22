@@ -41,8 +41,10 @@ export interface Project {
   name: string
   /** Shown after the name, e.g. "with Conduit". */
   aka?: string
-  /** One sentence for the work row and the case-study summary. */
+  /** One sentence for the work row. */
   line: string
+  /** One sentence under the case-study h1. */
+  summary: string
   tags: string[]
   status: ProjectStatus
   repoUrl: string

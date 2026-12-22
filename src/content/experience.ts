@@ -8,10 +8,10 @@ export const roles: Role[] = [
     start: 'Jul 2026',
     end: 'Dec 2026',
     place: 'New Delhi',
-    summary: 'Worked between retail clients and the engineering team. About 177 PRs across 12 repos.',
+    summary: 'Worked between retail clients and the engineering team. About 177 PRs across 12 repositories.',
     points: [
-      'I worked between retail clients and the engineering team. I shipped loyalty microsites and data integrations (POS migrations, SFTP, webhooks), about 177 PRs across 12 repos.',
-      'I fixed a race condition that created duplicate product hierarchies, using Redis locks tested under 100 concurrent operations. I also built Claude Code agents for read-only data investigations and did SQL root-cause analysis on the data-health on-call.',
+      'I worked between retail clients and the engineering team, and shipped loyalty microsites and customer-data integrations (POS migrations, SFTP ingestion, webhook and upload pipelines): about 177 PRs across 12 repositories.',
+      'I fixed a race condition that created duplicate product hierarchies with Redis distributed locks, verified under 100 concurrent operations. I shipped a call-consent channel across a 13-file Java subsystem with 5 zero-downtime schema migrations. I built Claude Code agents for read-only data investigations and ran SQL root-cause analyses on the data-health on-call.',
     ],
   },
   {
@@ -22,8 +22,7 @@ export const roles: Role[] = [
     place: 'Remote',
     summary: 'Owned an AI-assisted performance review platform, from client requirements to deployment on GCP Cloud Run.',
     points: [
-      'I owned an AI-assisted performance review platform alone, from client requirements to deployment on GCP Cloud Run.',
-      'Every AI draft waits for a person to approve it, and every change goes to an insert-only audit log. 39/39 replay-eval cases stayed in scope; 18/18 pre-deployment checks passed, including a prompt-injection role override.',
+      'I owned an AI-assisted performance review platform, from client requirements to deployment on GCP Cloud Run. Every AI output waits for a person to approve it and goes to an insert-only audit log. All 39 replay-eval cases stayed in scope, and 18 of 18 pre-deployment checks passed, including a prompt-injection role override.',
     ],
   },
   {
