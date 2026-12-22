@@ -13,7 +13,7 @@ export const resume = {
   },
   /** Two sentences under the name. */
   summary:
-    'I build LLM agents that take actions and fine-tune the open models behind them, with LoRA and reinforcement learning. Final-year B.Tech CSE at SRM, Chennai, open to full-time AI engineering roles from 2027.',
+    'I build LLM agents that take actions, and I fine-tune open models for them with LoRA and reinforcement learning. Final-year B.Tech CSE at SRM, Chennai, open to full-time AI engineering roles from 2027.',
   /** Only tools that appear in my repos or my résumé. */
   skills: [
     { group: 'Languages', items: ['Python', 'TypeScript', 'Go', 'Java', 'SQL'] },

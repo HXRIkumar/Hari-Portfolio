@@ -53,7 +53,7 @@ export default function HomePage() {
 
       <Section id="about" title="About">
         <div className="grid">
-          <p className={styles.about}>{about.intro[0]}</p>
+          <p className={styles.about}>{about.home}</p>
         </div>
         <SectionLink href="/about">More about me</SectionLink>
       </Section>

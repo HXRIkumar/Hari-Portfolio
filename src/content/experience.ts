@@ -8,10 +8,11 @@ export const roles: Role[] = [
     start: 'Jul 2026',
     end: 'Dec 2026',
     place: 'New Delhi',
-    summary: 'Worked between retail clients and the engineering team. About 177 PRs across 12 repositories.',
+    summary:
+      'Shipped client integrations and loyalty microsites for retail brands, about 177 PRs across 12 repositories, and fixed a race condition with Redis locks tested under 100 concurrent operations.',
     points: [
-      'I worked between retail clients and the engineering team, and shipped loyalty microsites and customer-data integrations (POS migrations, SFTP ingestion, webhook and upload pipelines): about 177 PRs across 12 repositories.',
-      'I fixed a race condition that created duplicate product hierarchies with Redis distributed locks, verified under 100 concurrent operations. I shipped a call-consent channel across a 13-file Java subsystem with 5 zero-downtime schema migrations. I built Claude Code agents for read-only data investigations and ran SQL root-cause analyses on the data-health on-call.',
+      'I shipped loyalty microsites and customer-data integrations for retail clients (POS migrations, SFTP ingestion, webhook and upload pipelines): about 177 PRs across 12 repositories.',
+      'I fixed a race condition that created duplicate product hierarchies with Redis distributed locks, verified under 100 concurrent operations. I shipped a call-consent channel across a 13-file Java subsystem with 5 zero-downtime schema migrations. I built LLM agents for read-only data investigations and ran SQL root-cause analyses on the data-health on-call.',
     ],
   },
   {

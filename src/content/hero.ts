@@ -19,7 +19,7 @@ export const heroMeta = {
   open: 'Open to full-time AI engineering roles',
 }
 
-export const heroLead = 'I build LLM agents and fine-tune the open models that run them.'
+export const heroLead = 'I build LLM agents, and I fine-tune open models for them.'
 
 export const heroLinks = [
   { label: 'Selected work', href: '#work' },
@@ -36,7 +36,7 @@ function result(slug: string, kind: string, label: string): HeroResult {
 }
 
 export const heroResults: HeroResult[] = [
-  result('switchboard', 'Support agent', 'of 100 unseen τ²-bench tasks solved'),
-  result('loopwise', 'Campaign agent', 'numbers in final answers without a source'),
-  result('knowing-when-to-look', 'CVE ranking', 'of later-attacked CVEs in its day-one top\u00a05%'),
+  result('switchboard', 'Support agent', 'of 100 unseen customer-support tasks solved (τ²-bench)'),
+  result('loopwise', 'Campaign agent', 'numbers in 126 live answers without a source'),
+  result('knowing-when-to-look', 'CVE ranking', 'of the CVEs later exploited were in its top\u00a05% on day one'),
 ]

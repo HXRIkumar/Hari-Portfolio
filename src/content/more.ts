@@ -19,7 +19,7 @@ export const mentions: Mention[] = [
   },
   {
     name: 'Leadscout',
-    line: "A command-line tool that reads a company's public pages and writes a research brief. Any claim it can't quote word for word is dropped.",
+    line: "A command-line tool that reads a company's public pages and writes a research brief. Any claim it can't quote word for word is dropped. On the 26 hand-labelled pages I tuned it on, precision went from 10.5% to 92.3%.",
     href: 'https://github.com/HXRIkumar/Leadscout',
   },
 ]
