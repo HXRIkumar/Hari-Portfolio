@@ -97,7 +97,7 @@ export const projects: Project[] = [
         source: src('switchboard', 'bench/results/test.json'),
       },
       {
-        measure: 'Cost per conversation',
+        measure: 'Agent model cost per conversation',
         result: '$0.0028',
         baseline: '$0.0013, single agent',
         source: src('switchboard', 'bench/results/test.json'),
