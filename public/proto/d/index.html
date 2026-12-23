@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hari K · AI engineer</title>
+<meta name="description" content="Hari K builds AI agents and fine-tunes open models for them. Six projects, each scored against a baseline.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f1ec">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('hxri-theme');
+    if (t === 'dark') {
+      document.documentElement.dataset.theme = 'dark';
+      document.querySelector('meta[name="theme-color"]').content = '#101114';
+    }
+  } catch (e) {}
+})();
+</script>
+<link rel="preload" href="../fonts/roboto-serif-display-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/roboto-serif-display-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="d.css">
+<noscript><style>.projects{display:block}.detail[hidden]{display:flex}.ask,.theme,.hint,.top nav a[href="#ask"],.onward a[href="#ask"]{display:none}</style></noscript>
+</head>
+<body>
+
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <symbol id="ne" viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.25"/></symbol>
+  <symbol id="dn" viewBox="0 0 16 16"><path d="M8 3v10M3.5 8.5L8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.25"/></symbol>
+</svg>
+
+<a class="skip" href="#work">Skip to the work</a>
+
+<main>
+<!-- 1. Hero -->
+<div class="hero" id="top">
+  <canvas class="logs" aria-hidden="true"></canvas>
+  <canvas class="veil" aria-hidden="true"></canvas>
+  <div class="frame">
+    <header class="top">
+      <a class="mark" href="#top" aria-label="Hari K, back to top">Hari K</a>
+      <nav aria-label="Sections">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="#ask">Ask</a>
+        <a href="#contact">Contact</a>
+        <a href="/Hari-K-Resume.pdf">Résumé<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
+      </nav>
+      <button class="theme" type="button">Dark</button>
+    </header>
+
+    <div class="lead">
+      <h1>I build AI agents <br class="wide">that <em>finish</em> the job.</h1>
+      <div class="under">
+        <p class="intro">I'm Hari, an AI engineer in Chennai. My support agent
+          <a href="https://github.com/HXRIkumar/switchboard">solves 83.2% of unseen τ²-bench tasks</a>;
+          a single agent on the same model solves 70.0%. I build the agents,
+          <a href="#about">fine-tune open models for them</a>, and score every agent against a baseline.</p>
+        <p class="hint"><span class="fine">Move your cursor. </span>The eval logs are under the page.</p>
+      </div>
+    </div>
+
+    <nav class="onward" aria-label="On this page">
+      <a href="#work"><span class="lg">See the work</span><span class="sm">Work</span><svg class="i" aria-hidden="true" focusable="false"><use href="#dn"/></svg></a>
+      <a href="#ask">Ask my agent<svg class="i" aria-hidden="true" focusable="false"><use href="#dn"/></svg></a>
+      <a href="#contact"><span class="lg">Get in touch</span><span class="sm">Contact</span><svg class="i" aria-hidden="true" focusable="false"><use href="#dn"/></svg></a>
+    </nav>
+  </div>
+</div>
+
+<!-- 2. Work -->
+<section class="screen work" id="work" aria-labelledby="work-h">
+  <div class="head">
+    <h2 id="work-h">Six projects. Six baselines beaten.</h2>
+    <p>Every result links to the repository it came from.</p>
+  </div>
+
+  <div class="projects">
+
+    <button class="pj" type="button" aria-expanded="true" aria-controls="p-switchboard">
+      <span class="pj-name">Switchboard</span><span class="pj-fig">83.2%</span>
+    </button>
+    <article class="detail" id="p-switchboard">
+      <h3>A support agent that checks every policy step before a hand-over.</h3>
+      <figure class="score">
+        <div class="row mine"><span class="who">Switchboard</span><span class="bar" style="--v:.832"></span><span class="num">83.2%</span></div>
+        <div class="row"><span class="who">Single agent, same model and tools</span><span class="bar" style="--v:.70"></span><span class="num">70.0%</span></div>
+        <figcaption>Unseen τ²-bench support tasks solved</figcaption>
+      </figure>
+      <p>A LangGraph agent with policy checks in code and a Go gateway. I fine-tune Qwen3.5-4B with LoRA and GRPO to run it. In telecom it solves 89.4% of tasks, against 63.1% for the single agent, and the gateway adds 1.7 ms at p50 with 64 users.</p>
+      <p class="stack">Python · LangGraph · FastMCP · Go · Kafka · Kubernetes · LoRA · GRPO</p>
+      <p class="links"><a href="https://github.com/HXRIkumar/switchboard">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://github.com/HXRIkumar/LLM-Gateway">See the gateway<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+    </article>
+
+    <button class="pj" type="button" aria-expanded="false" aria-controls="p-loopwise">
+      <span class="pj-name">Loopwise</span><span class="pj-fig">0 of 953</span>
+    </button>
+    <article class="detail" id="p-loopwise" hidden>
+      <h3>A CRM agent with zero made-up numbers.</h3>
+      <figure class="score">
+        <div class="row mine"><span class="who">Loopwise, after its checks</span><span class="bar" style="--v:0"></span><span class="num">0</span></div>
+        <div class="row"><span class="who">The model's raw drafts</span><span class="bar" style="--v:1"></span><span class="num">11</span></div>
+        <figcaption>Numbers with no source across 126 live runs (953 in final answers). Lower is better.</figcaption>
+      </figure>
+      <p>It proposes campaigns, traces every number to a tool result, and sends only after a person approves. 126 of 126 live eval runs passed, at $0.0019 a request.</p>
+      <p class="stack">TypeScript · Next.js · Prisma · Postgres · pg-boss · Promptfoo · OpenTelemetry · MCP</p>
+      <p class="links"><a href="https://github.com/HXRIkumar/loopwise">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+    </article>
+
+    <button class="pj" type="button" aria-expanded="false" aria-controls="p-kwtl">
+      <span class="pj-name">Knowing When to Look</span><span class="pj-fig">57.1%</span>
+    </button>
+    <article class="detail" id="p-kwtl" hidden>
+      <h3>Day-one ranking of the CVEs attackers go on to use.</h3>
+      <figure class="score">
+        <div class="row mine"><span class="who">My ranker</span><span class="bar" style="--v:.571"></span><span class="num">57.1%</span></div>
+        <div class="row"><span class="who">CVSS</span><span class="bar" style="--v:.391"></span><span class="num">39.1%</span></div>
+        <div class="row"><span class="who">EPSS</span><span class="bar" style="--v:.257"></span><span class="num">25.7%</span></div>
+        <figcaption>Later-attacked CVEs placed in the top 5% on day one</figcaption>
+      </figure>
+      <p>A day-one ranker plus an LLM agent that re-reads the top of the list. AUC 0.909, against 0.797 for CVSS.</p>
+      <p class="stack">Python · scikit-learn · pandas · LangGraph</p>
+      <p class="links"><a href="https://github.com/HXRIkumar/knowing-when-to-look">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://hxrikumar.github.io/knowing-when-to-look/">Open it live<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+    </article>
+
+    <button class="pj" type="button" aria-expanded="false" aria-controls="p-rootline">
+      <span class="pj-name">Rootline</span><span class="pj-fig">77.8%</span>
+    </button>
+    <article class="detail" id="p-rootline" hidden>
+      <h3>An incident agent that names the cause.</h3>
+      <figure class="score">
+        <div class="row mine"><span class="who">Rootline</span><span class="bar" style="--v:.778"></span><span class="num">77.8%</span></div>
+        <div class="row"><span class="who">Constant guess</span><span class="bar" style="--v:.417"></span><span class="num">41.7%</span></div>
+        <figcaption>Right root cause on ITBench incidents</figcaption>
+      </figure>
+      <p>One failure fires twenty alerts, and nineteen are consequences. A Go tool server over MCP and gRPC, a Kafka correlator and a LangGraph investigator find the one that matters. 0 of 45 injection attacks worked, and 4 of 4 live faults were named.</p>
+      <p class="stack">Go · Python · Kafka · MCP · gRPC · LangGraph · Neo4j · Kubernetes</p>
+      <p class="links"><a href="https://github.com/HXRIkumar/rootline">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+    </article>
+
+    <button class="pj" type="button" aria-expanded="false" aria-controls="p-kist">
+      <span class="pj-name">Kist</span><span class="pj-fig">93%</span>
+    </button>
+    <article class="detail" id="p-kist" hidden>
+      <h3>Hinglish loan calls with zero debt leaks.</h3>
+      <figure class="score">
+        <div class="row mine"><span class="who">Kist</span><span class="bar" style="--v:.93"></span><span class="num">93%</span></div>
+        <div class="row"><span class="who">Prompt-only agent</span><span class="bar" style="--v:.73"></span><span class="num">73%</span></div>
+        <figcaption>15 held-back simulated calls handled</figcaption>
+      </figure>
+      <p>On a shared phone a spouse may answer a reminder call, so the model hears about the loan only after the caller's identity is confirmed. 0 of 36 wrong-person calls leaked the debt.</p>
+      <p class="stack">Python · LiveKit · WebRTC · Sarvam · Postgres · OpenTelemetry</p>
+      <p class="links"><a href="https://github.com/HXRIkumar/kist">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+    </article>
+
+    <button class="pj" type="button" aria-expanded="false" aria-controls="p-agentproof">
+      <span class="pj-name">AgentProof</span><span class="pj-fig">50 of 64</span>
+    </button>
+    <article class="detail" id="p-agentproof" hidden>
+      <h3>A local model answers, and every quote is checked.</h3>
+      <figure class="score">
+        <div class="row mine"><span class="who">AgentProof</span><span class="bar" style="--v:.781"></span><span class="num">50 of 64</span></div>
+        <div class="row"><span class="who">The local model alone</span><span class="bar" style="--v:.594"></span><span class="num">38 of 64</span></div>
+        <figcaption>QA and extraction cases answered correctly</figcaption>
+      </figure>
+      <p>Qwen3.5-4B on MLX drafts the answer, code checks every quotation word for word, and the hard cases escalate to a hosted model.</p>
+      <p class="stack">Qwen3.5-4B · MLX · LangGraph · FastAPI · Pydantic · Sentence Transformers · React</p>
+      <p class="links"><a href="https://github.com/HXRIkumar/AgentProof">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://hxrikumar.github.io/AgentProof/">Open it live<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+    </article>
+
+  </div>
+</section>
+
+<!-- 3. About -->
+<section class="screen about" id="about" aria-labelledby="about-h">
+  <div class="about-grid">
+    <div class="bio">
+      <h2 id="about-h">I build agents for support desks, CRMs, Kubernetes clusters and phone calls, and I fine-tune open models for them.</h2>
+      <p>I fine-tune Qwen3.5-4B with LoRA and GRPO on an A100, distilled from an open-weight teacher so the weights stay Apache 2.0. Before any of it ships I hold back a test set, write the target down first and run the test once.</p>
+      <p>I've worked at four companies, and I'm open to full-time AI engineering roles.</p>
+    </div>
+
+    <ol class="jobs" aria-label="Experience">
+      <li><span class="co">Xeno</span><span class="role">Forward Deployed Engineer Intern</span><span class="when">Jul–Dec 2026</span><span class="did">Client integrations and loyalty microsites for retail brands, and LLM agents for read-only data investigations.</span></li>
+      <li><span class="co">TalbotIQ</span><span class="role">Software Engineering Intern (AI / Full&#8209;Stack)</span><span class="when">May–Nov 2026</span><span class="did">Owned an AI-assisted performance review platform from client requirements to GCP Cloud Run. 18 of 18 pre-deployment checks passed.</span></li>
+      <li><span class="co">Apollo Tyres</span><span class="role">R&amp;D Intern</span><span class="when">Apr–Oct 2026</span><span class="did">Built a Python CAD workbench for designing tyre tread patterns.</span></li>
+      <li><span class="co">Tata Electronics</span><span class="role">Data Analyst Intern</span><span class="when">Dec 2025–Jan 2026</span><span class="did">Automated the weekly procurement report and built its dashboards.</span></li>
+    </ol>
+  </div>
+
+  <dl class="skills">
+    <div><dt>Agents</dt><dd>LangGraph, MCP, tool calling, RAG, multi-agent with a verifier, human approval before actions, voice on LiveKit, injection defence in code</dd></div>
+    <div><dt>Fine-tuning and RL</dt><dd>Qwen3.5-4B, LoRA, distillation, GRPO on whole conversations, PyTorch, PEFT, vLLM, MLX</dd></div>
+    <div><dt>Evaluation</dt><dd>τ²-bench, ITBench, Promptfoo, pass^k, bootstrap intervals, held-back test sets, ablations, LLM judges</dd></div>
+    <div><dt>Engineering</dt><dd>Python, TypeScript, Go, FastAPI, Next.js, Postgres, Kafka, gRPC, Docker, Kubernetes, GCP</dd></div>
+  </dl>
+</section>
+
+<!-- 4. Ask -->
+<section class="screen ask" id="ask" aria-labelledby="ask-h">
+  <div class="head">
+    <h2 id="ask-h">Ask my agent.</h2>
+    <p>Ten questions hiring managers ask me. Pick one and watch it look the answer up.</p>
+  </div>
+  <div class="ask-grid">
+    <ul class="qs" aria-label="Questions"></ul>
+    <div class="answer">
+      <ol class="trace" aria-hidden="true"></ol>
+      <p class="say" aria-hidden="true"></p>
+      <p class="sr" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Contact -->
+<section class="screen contact" id="contact" aria-labelledby="contact-h">
+  <div class="pitch">
+    <h2 id="contact-h">Send me the agent problem your team is stuck on.</h2>
+    <p>I'll come back with a baseline and a number.</p>
+  </div>
+  <div class="reach">
+    <a class="mail" href="mailto:hari.dharmaraj18@gmail.com">hari.dharmaraj18@gmail.com</a>
+    <button class="copy" type="button" data-copy="hari.dharmaraj18@gmail.com">Copy address</button>
+  </div>
+  <footer class="end">
+    <span>Hari K · AI engineer · Chennai</span>
+    <span class="socials">
+      <a href="https://github.com/HXRIkumar">GitHub<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
+      <a href="https://www.linkedin.com/in/hari-k-83569a31b/">LinkedIn<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
+      <a href="/Hari-K-Resume.pdf">Résumé<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
+    </span>
+  </footer>
+</section>
+
+</main>
+
+<script src="d.js" defer></script>
+</body>
+</html>
