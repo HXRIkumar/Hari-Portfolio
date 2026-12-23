@@ -89,7 +89,7 @@
         <div class="row"><span class="who">Single agent, same model and tools</span><span class="bar" style="--v:.70"></span><span class="num">70.0%</span></div>
         <figcaption>Unseen τ²-bench support tasks solved</figcaption>
       </figure>
-      <p>A LangGraph agent with policy checks in code and a Go gateway. I fine-tune Qwen3.5-4B with LoRA and GRPO to run it. In telecom it solves 89.4% of tasks, against 63.1% for the single agent, and the gateway adds 1.7 ms at p50 with 64 users.</p>
+      <p>Policy checks in code, and a Go gateway that adds 1.7 ms at p50. In telecom it solves 89.4% of tasks, against 63.1% for the single agent. My fine-tuned Qwen3.5-2B picks the human agent’s action in 83.3% of unseen support chats; GPT-6 Luna gets 72.0%.</p>
       <p class="stack">Python · LangGraph · FastMCP · Go · Kafka · Kubernetes · LoRA · GRPO</p>
       <p class="links"><a href="https://github.com/HXRIkumar/switchboard">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://github.com/HXRIkumar/LLM-Gateway">See the gateway<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
     </article>
@@ -178,7 +178,7 @@
   <div class="about-grid">
     <div class="bio">
       <h2 id="about-h">I build agents for support desks, CRMs, Kubernetes clusters and phone calls, and I fine-tune open models for them.</h2>
-      <p>I fine-tune Qwen3.5-4B with LoRA and GRPO on an A100, distilled from an open-weight teacher so the weights stay Apache 2.0. Before any of it ships I hold back a test set, write the target down first and run the test once.</p>
+      <p>I fine-tune Qwen3.5 models with LoRA on an A100. My 2B, trained for 20 minutes on 4,000 real support chats, beats GPT-6 Luna at choosing the agent’s next action and runs on a MacBook in 1.3 GB. On benchmarks I hold back a test set, write the target down first and run the test once.</p>
       <p>I've worked at four companies, and I'm open to full-time AI engineering roles.</p>
     </div>
 
@@ -192,7 +192,7 @@
 
   <dl class="skills">
     <div><dt>Agents</dt><dd>LangGraph, MCP, tool calling, RAG, multi-agent with a verifier, human approval before actions, voice on LiveKit, injection defence in code</dd></div>
-    <div><dt>Fine-tuning and RL</dt><dd>Qwen3.5-4B, LoRA, distillation, GRPO on whole conversations, PyTorch, PEFT, vLLM, MLX</dd></div>
+    <div><dt>Fine-tuning and RL</dt><dd>Qwen3.5-2B and 4B, LoRA, distillation, GRPO, PyTorch, PEFT, vLLM, MLX</dd></div>
     <div><dt>Evaluation</dt><dd>τ²-bench, ITBench, Promptfoo, pass^k, bootstrap intervals, held-back test sets, ablations, LLM judges</dd></div>
     <div><dt>Engineering</dt><dd>Python, TypeScript, Go, FastAPI, Next.js, Postgres, Kafka, gRPC, Docker, Kubernetes, GCP</dd></div>
   </dl>

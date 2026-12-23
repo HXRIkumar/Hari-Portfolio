@@ -206,7 +206,7 @@ h1 em{font-style:italic;letter-spacing:-.055em;padding-right:.02em}
   .qs .answer{border-top:0;padding:0 0 22px}
   .say{font-size:18px}
 
-  .contact{padding-top:72px}
+  .contact{padding-top:72px;padding-bottom:0}
   .pitch h2{font-size:clamp(40px,12.4vw,96px)}
   .end{height:auto;padding:22px 0 26px;flex-direction:column;align-items:flex-start}
 }
