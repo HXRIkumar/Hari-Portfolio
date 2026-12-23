@@ -310,7 +310,7 @@
     // idle light stays low behind the headline; all light stays low behind the small text
     const hb = hero.getBoundingClientRect();
     const head = cells(hero.querySelector('h1'), hb, 0);
-    const quiet = ['.intro', '.hint', '.onward'].map((q) => cells(hero.querySelector(q), hb, 0));
+    const quiet = ['.intro', '.onward'].map((q) => cells(hero.querySelector(q), hb, 0));
     damp = new Float32Array(cols * rows);
     hush = new Float32Array(cols * rows);
     const outside = (z, c, r) => Math.max((z.c0 - c) / 3, (c - z.c1) / 3, (z.r0 - r) / 2, (r - z.r1) / 2, 0);

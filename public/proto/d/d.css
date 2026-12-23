@@ -58,7 +58,6 @@ h1{font:300 clamp(46px,min(13.3vw,21.5svh),236px)/.9 var(--serif);letter-spacing
 h1 em{font-style:italic;letter-spacing:-.055em;padding-right:.02em}
 .under{display:flex;align-items:flex-end;justify-content:space-between;gap:32px}
 .intro{font-size:clamp(17px,1.45vw,25px);line-height:1.45;max-width:31em;text-wrap:pretty}
-.hint{font:400 12px/1.5 var(--mono);color:var(--soft);text-align:right;white-space:nowrap}
 
 .onward{height:clamp(64px,11svh,124px);border-top:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;font-size:clamp(15px,1.25vw,19px)}
 
@@ -167,10 +166,9 @@ h1 em{font-style:italic;letter-spacing:-.055em;padding-right:.02em}
 }
 
 /* ───────── narrow and tall ───────── */
-.touch,.sm{display:none}
+.sm{display:none}
 @media (max-width:420px){.lg{display:none}.sm{display:inline}}
 @media (pointer:coarse){.onward a,.top nav a{display:inline-flex;align-items:center;min-height:44px}}
-@media (hover:none),(pointer:coarse){.fine{display:none}.touch{display:inline}}
 
 @media (max-width:820px),(max-aspect-ratio:4/5),(max-height:500px){
   .wide{display:none}
@@ -179,7 +177,6 @@ h1 em{font-style:italic;letter-spacing:-.055em;padding-right:.02em}
   .lead{justify-content:space-evenly;gap:20px;padding:0 0 8px}
   h1{font-size:clamp(44px,min(16.2vw,11.4svh),150px);line-height:.92}
   .under{flex-direction:column;align-items:flex-start;gap:14px}
-  .hint{text-align:left;white-space:normal}
   .onward{height:max(60px,9svh);font-size:15px}
 
   .screen{padding-top:56px;padding-bottom:44px}
