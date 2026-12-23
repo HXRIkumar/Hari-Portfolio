@@ -160,6 +160,9 @@ h1 em{font-style:italic;letter-spacing:-.055em;padding-right:.02em}
   .top a:hover .i,.links a:hover .i,.socials a:hover .i{transform:translate(2px,-2px)}
   .socials a:hover{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:.24em}
 }
+/* one screen at a time: the page settles on a screen, never between two */
+html{scroll-snap-type:y mandatory}
+.hero,.screen{scroll-snap-align:start;scroll-snap-stop:always}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -171,6 +174,8 @@ h1 em{font-style:italic;letter-spacing:-.055em;padding-right:.02em}
 @media (pointer:coarse){.onward a,.top nav a{display:inline-flex;align-items:center;min-height:44px}}
 
 @media (max-width:820px),(max-aspect-ratio:4/5),(max-height:500px){
+  /* screens here run longer than the window: settle on a screen top only when one is near */
+  html{scroll-snap-type:y proximity}
   .wide{display:none}
   .top{height:max(60px,9svh)}
   .top nav a:not(:last-child){display:none}

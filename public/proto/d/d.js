@@ -237,6 +237,94 @@
     '',
   ];
 
+  /* ── one screen at a time ──
+     CSS scroll snapping does this for touch and keys. A wheel or trackpad
+     gets the same: a short pull moves one screen, then the page rests. */
+  const screens = [document.querySelector('.hero'), ...document.querySelectorAll('.screen')];
+  const view = window.visualViewport;
+  const zoomed = () => !!view && view.scale > 1.01;
+  let gliding = 0, cooling = false, way = 0, pull = 0, rise = 0, lastWheel = 0, lastSize = 0, lone = 0;
+
+  // a zoomed-in reader pans freely
+  const snap = () => { root.style.scrollSnapType = zoomed() ? 'none' : ''; };
+  if (view) view.addEventListener('resize', snap);
+
+  function glide(to) {
+    const from = window.scrollY, dist = to - from;
+    if (Math.abs(dist) < 1) return;
+    way = Math.sign(dist);
+    root.style.scrollSnapType = 'none';
+    const dur = still.matches ? 0 : Math.min(900, 520 + Math.abs(dist) * 0.3);
+    const t0 = performance.now();
+    const step = (now) => {
+      const p = dur ? Math.min(1, (now - t0) / dur) : 1;
+      const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      window.scrollTo({ top: from + dist * e, behavior: 'instant' });
+      if (p < 1) { gliding = requestAnimationFrame(step); return; }
+      gliding = 0;
+      cooling = true;
+      snap();
+    };
+    gliding = requestAnimationFrame(step);
+  }
+
+  // a key, a link or a resize takes over from a glide in progress
+  function halt() {
+    if (!gliding) return;
+    cancelAnimationFrame(gliding);
+    gliding = 0;
+    cooling = true;
+    snap();
+  }
+  window.addEventListener('keydown', halt);
+  window.addEventListener('resize', halt);
+  window.addEventListener('click', halt, true);
+  window.addEventListener('touchstart', halt, { passive: true });
+
+  // where one step in this direction lands, or null when the screen in view still has more to show
+  function target(down) {
+    const vh = innerHeight, slack = vh * 0.06;
+    let i = screens.length - 1;
+    while (i > 0 && screens[i].getBoundingClientRect().top > vh / 2) i--;
+    const box = screens[i].getBoundingClientRect();
+    if (down ? box.bottom > vh + slack : box.top < -slack) return null;
+    const next = screens[i + (down ? 1 : -1)];
+    if (!next) return window.scrollY;
+    const nb = next.getBoundingClientRect();
+    return window.scrollY + (down || nb.height - vh <= slack ? nb.top : nb.bottom - vh);
+  }
+
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.metaKey || zoomed() || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const now = performance.now();
+    const gap = now - lastWheel;
+    const dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+    const size = Math.abs(dy);
+    const down = dy > 0;
+    // a mouse wheel sends single large steps; a trackpad sends a stream that fades out
+    const notch = e.deltaMode !== 0 || (size >= 50 && gap > 60);
+    rise = size > lastSize + 6 ? rise + 1 : 0;
+    lastWheel = now;
+    lastSize = size;
+    clearTimeout(lone);
+    if (gliding) { e.preventDefault(); return; }
+    // the tail of a trackpad swipe keeps arriving after the page has landed
+    if (cooling) {
+      if (gap <= 140 && !notch && rise < 2 && Math.sign(dy) === way) { e.preventDefault(); return; }
+      cooling = false;
+      pull = 0;
+    }
+    const to = target(down);
+    // inside a screen taller than the window, scroll as usual until its edge
+    if (to === null) { pull = 0; return; }
+    e.preventDefault();
+    if (gap > 220 || Math.sign(pull) !== Math.sign(dy)) pull = 0;
+    pull += dy;
+    if (Math.abs(pull) >= 36) { pull = 0; glide(to); return; }
+    // one small step with nothing after it is a slow mouse wheel: it still moves a screen
+    if (gap > 220 && size >= 3) lone = setTimeout(() => { pull = 0; const t = target(down); if (t !== null) glide(t); }, 90);
+  }, { passive: false });
+
   const hero = document.querySelector('.hero');
   const canvas = hero.querySelector('.logs');
   const veil = hero.querySelector('.veil');
