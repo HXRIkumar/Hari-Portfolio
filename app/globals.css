@@ -144,24 +144,14 @@
     color: var(--color-fg-subtle);
   }
 
-  /* route-transition loading bar (app/loading.tsx) — indeterminate: there is no
-     real progress to report, so it must not pretend to have one. */
-  .loading-track {
-    position: relative;
-    height: 2px;
-    overflow: hidden;
-    border-radius: 999px;
-    background-color: var(--color-surface-2);
+  /* route-transition mark (app/loading.tsx): the HK strokes draw in, then fade */
+  .loader-mark {
+    color: var(--color-fg);
   }
-  .loading-track::after {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    left: 0;
-    width: 40%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
-    animation: loading-sweep 1.15s ease-in-out infinite;
+  .loader-mark path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: loader-draw 1.4s ease-in-out infinite;
   }
 
   /* the workstation panel material (subtle inner highlight + soft drop) */
@@ -174,23 +164,26 @@
   }
 }
 
-@keyframes loading-sweep {
-  from {
-    transform: translateX(-100%);
+@keyframes loader-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
   }
-  to {
-    transform: translateX(350%);
+  60% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.25;
   }
 }
 
-/* Reduced motion: keep the bar (it is the "still working" signal) but stop it
-   moving — a static, dimmed accent rail instead of a sweep. */
+/* Reduced motion: the whole mark, still. */
 @media (prefers-reduced-motion: reduce) {
-  .loading-track::after {
+  .loader-mark path {
     animation: none;
-    width: 100%;
-    background: var(--color-accent);
-    opacity: 0.55;
+    stroke-dashoffset: 0;
   }
 }
 

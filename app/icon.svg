@@ -1,5 +1,6 @@
 <svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
   <rect width="32" height="32" rx="7" fill="#0b0b0c"/>
-  <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="none" stroke="#3a3a3d"/>
-  <text x="16" y="22" text-anchor="middle" font-family="Geist, Arial, sans-serif" font-size="15" font-weight="800" fill="#ededed">HK</text>
+  <g transform="translate(5.2 6.4) scale(0.6)" fill="none" stroke="#ededed" stroke-width="3.6" stroke-linejoin="miter">
+    <path d="M5 3v26M19 3v26M5 16h14M31 3 19 16l12 13"/>
+  </g>
 </svg>
