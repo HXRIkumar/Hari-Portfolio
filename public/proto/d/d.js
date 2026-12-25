@@ -407,67 +407,21 @@
     if (!runBox.dataset.ready) { runBox.dataset.go = '1'; loadRun(); }
   });
 
-  /* ── the bot: one element that walks the lines as the page scrolls ── */
-  var live = false, dirty = true, raf = 0, lastT = 0, idleTimer = 0;
-  var B = 40, VH = 0, top0 = 0, segs = [], seg = null, shown = false, endSeg = null;
-  var X = { x: 0, v: 0 }, Ls = { x: 0, v: 0 }, lut = [], L = 0, dots = [], lastOff = -1;
-  var rx = 0, rf = 0, dist = 0, still = 9, hop = null, drop = null, leave = null;
-  var drawn = false, thinking = false, ptr = null, glance = 0, eyeKey = '', legKey = '';
-  var uline = $('.uline'), ground = $('.ground', runBox), game = { vis: false, half: false, handed: false };
-
-  var bot = document.createElement('div');
-  bot.className = 'bot gone';
-  bot.setAttribute('aria-hidden', 'true');
-  bot.innerHTML = '<div class="bot-in"><svg class="bot-fx" viewBox="0 0 32 32" focusable="false">' +
-    '<rect class="bf" x="6" y="6" width="20" height="17"/>' +
-    '<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M10 6H6v17h4M22 6h4v17h-4"/>' +
-    '<g class="be-look"><g class="be-think"><path class="be" d="M13 12.5v4M19 12.5v4" stroke-width="2.8"/></g></g>' +
-    '<path class="legs" d="M11 23v5M21 23v5"/></g></svg></div>';
-  document.body.appendChild(bot);
-  var botIn = $('.bot-in', bot), fx = $('.bot-fx', bot), eyes = $('.be-look', bot), legs = $('.legs', bot);
+  /* ── the experience line and the closing underline, drawn as the page scrolls ── */
+  var live = false, dirty = true, raf = 0, lastT = 0;
+  var VH = 0, Ls = { x: 0 }, lut = [], L = 0, dots = [], lastOff = -1, endY = 0;
+  var drawn = false, uline = $('.uline');
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function remeasure() { dirty = true; wake(); }
   function wake() { if (live && !raf) { lastT = 0; raf = requestAnimationFrame(frame); } }
-  function restart(c) { fx.classList.remove('pop', 'nod', 'land'); void fx.getBoundingClientRect(); fx.classList.add(c); }
   function setDrawn(on) { drawn = on; uline.classList.toggle('drawn', on); }
-  // critically damped, in two half steps so a slow frame cannot overshoot
-  function spring(s, to, dt, w) {
-    for (var i = 0; i < 2; i++) { s.v += (w * w * (to - s.x) - 2 * w * s.v) * dt / 2; s.x += s.v * dt / 2; }
-    if (Math.abs(to - s.x) < 0.25 && Math.abs(s.v) < 4) { s.x = to; s.v = 0; return false; }
-    return true;
-  }
 
-  /* where every line is, in page coordinates (layout offsets, so fades in progress do not count) */
+  /* where the line is, in page coordinates (layout offsets, so fades in progress do not count) */
   function measure() {
     dirty = false;
-    B = parseFloat(getComputedStyle(root).getPropertyValue('--bot')) || 40;
     VH = innerHeight;
-    top0 = 56 + 0.91 * B;                       // a line higher than this would put the bot under the bar
-    segs = []; endSeg = null;
-    var dir = -1;
-    $$('[data-rail]').forEach(function (el) {
-      var o, sg = null, cl = el.classList;
-      if (cl.contains('sec-head')) {
-        // a rule across the column; the bot walks it one way, the next one back
-        o = offsetIn(el, null); dir = -dir;
-        sg = { k: 'rail', y: o[1], x0: o[0] - 0.19 * B, x1: o[0] + el.offsetWidth - 0.81 * B, dir: dir };
-        sg.a = sg.y - 0.94 * VH;
-      } else if (cl.contains('panel')) {
-        o = offsetIn($('.on-panel', el), null);
-        sg = { k: 'ask', x0: o[0], y: o[1] + 0.91 * B };
-        sg.a = sg.y - 0.94 * VH;
-      } else if (cl.contains('uline')) {
-        o = offsetIn($('.on-line'), null);
-        sg = endSeg = { k: 'end', x0: o[0], y: o[1] + 0.91 * B };
-        sg.a = sg.y - 0.8 * VH;
-      }
-      if (!sg) return;                          // the ground belongs to the game's own bot
-      sg.el = el; sg.b = sg.y - top0;
-      segs.push(sg);
-    });
-    // the experience path: a table of points along it, found again by height
+    endY = offsetIn(uline.parentNode, null)[1] + uline.parentNode.offsetHeight;
     lut = []; dots = []; lastOff = -1; L = 0;
     try { L = line.getTotalLength(); } catch (e) {}
     if (L > 0) {
@@ -481,19 +435,8 @@
         var o = offsetIn(d, null);
         dots.push({ el: d, l: lAt(o[1] + d.offsetHeight / 2) });
       });
-      segs.push({ k: 'path', el: path, y: lut[0].y, a: lut[0].y - 0.62 * VH, b: lut[n].y - top0 });
       line.style.strokeDasharray = L.toFixed(1) + ' ' + (L + 4).toFixed(1);
     }
-    // neighbours that are both in view hand over halfway; the path takes over as soon as it starts
-    segs.sort(function (p, q) { return p.y - q.y; });
-    segs.forEach(function (sg) { sg.a2 = sg.a; sg.b2 = sg.b; });
-    for (var j = 0; j + 1 < segs.length; j++) {
-      var p = segs[j], q = segs[j + 1];
-      if (p.b2 > q.a2) { var m = q.k === 'path' ? q.a : (p.b2 + q.a2) / 2; p.b2 = m; q.a2 = m; }
-    }
-    var was = seg && seg.el;
-    seg = was ? segs.filter(function (sg) { return sg.el === was; })[0] || null : null;
-    if (!seg && shown) hide();
   }
   function lAt(y) {
     var n = lut.length - 1;
@@ -509,192 +452,49 @@
     var A = lut[i], C = lut[i + 1], dx = C.x - A.x, dy = C.y - A.y, ds = Math.sqrt(dx * dx + dy * dy) || 1;
     return { x: A.x + dx * t, y: A.y + dy * t, sx: dx / ds };
   }
-  function pick(y) {
-    for (var i = 0; i < segs.length; i++) if (y >= segs[i].a2 && y < segs[i].b2) return segs[i];
-    return null;
-  }
-  // where the bot should stand on a line for this scroll position
-  function target(sg, y) {
-    if (sg.k === 'rail') {
-      var from = sg.a2, span = sg.b2 - from, p = span > 0 ? clamp((y - from) / span, 0, 1) : 1;
-      if (sg.dir < 0) p = 1 - p;
-      return { x: sg.x0 + (sg.x1 - sg.x0) * p, f: sg.y, tilt: 0 };
-    }
-    if (sg.k === 'path') { var pt = ptAt(Ls.x); return { x: pt.x - B / 2, f: pt.y, tilt: clamp(pt.sx * 16, -12, 12), sx: pt.sx }; }
-    return { x: sg.x0, f: sg.y, tilt: 0 };
-  }
-  function gameHidden() {
-    var st = runBox.dataset.state;
-    return st === 'play' || st === 'pause' || st === 'over' || game.half || (game.handed && game.vis);
-  }
-  // the next line is close enough on screen to hop down to; otherwise it walks off and pops up there
-  function isNear(sg, y) { return shown && seg && Math.abs(target(sg, y).f - rf) < 3.2 * B && rf - y > 0 && rf - y < VH; }
-  function enter(sg, y) {
-    var t = target(sg, y), near = isNear(sg, y);
-    if (sg.k === 'path') { Ls.x = lAt(y + 0.62 * VH); Ls.v = 0; t = target(sg, y); }
-    X.x = t.x; X.v = 0; hop = drop = null;
-    bot.classList.toggle('deep', sg.k === 'end');
-    bot.classList.toggle('on-path', sg.k === 'path');
-    if (near) hop = { t: 0, x: rx, f: rf };
-    else restart('pop');
-    bot.classList.remove('gone');
-    if (sg.k === 'end' && !drawn) drop = { h: -0.9 * B, v: 0, n: 0 };
-    seg = sg; shown = true;
-  }
-  function hide() { shown = false; seg = null; hop = drop = leave = null; bot.classList.add('gone'); }
 
   function frame(ts) {
     raf = 0;
-    var dt = lastT ? Math.min((ts - lastT) / 1000, 1 / 30) : 1 / 60;
+    var dt = lastT ? Math.min(ts - lastT, 50) : 16;
     lastT = ts;
     if (dirty) measure();
-    var y = window.scrollY || window.pageYOffset || 0, sg = pick(y), busy = false;
-
-    // the path draws down to the reading line; the bot rides its tip
+    var y = window.scrollY || window.pageYOffset || 0, busy = false;
+    // the path draws down to the reading line, eased so a flick does not jump it
     if (L) {
-      var lt = lAt(y + 0.62 * VH);
-      if (sg && sg === seg && sg.k === 'path') {
-        busy = spring(Ls, lt, dt, 14);
-        // a fast flick must not leave the rider off screen
-        var lo = lAt(y + top0), hi = lAt(y + VH - 0.2 * B);
-        if (Ls.x < lo || Ls.x > hi) { Ls.x = clamp(Ls.x, lo, hi); Ls.v = 0; }
-      } else if (!(shown && seg && seg.k === 'path')) { Ls.x = lt; Ls.v = 0; }   // walking off the path: it stays put
+      var lt = lAt(y + 0.62 * VH), d = lt - Ls.x;
+      if (Math.abs(d) < 0.42 || Math.abs(d) > VH) Ls.x = lt;
+      else { Ls.x += d * (1 - Math.exp(-dt / 53)); busy = true; }
       var off = Math.max(0, L - Ls.x), reached = y + 0.62 * VH >= lut[0].y;
       if (Math.abs(off - lastOff) > 0.2) { lastOff = off; line.style.strokeDashoffset = off.toFixed(1); }
-      dots.forEach(function (d) {
-        var on = reached && Ls.x >= d.l - 1;
-        if (on !== d.on) { d.on = on; d.el.classList.toggle('lit', on); }
+      dots.forEach(function (dt2) {
+        var on = reached && Ls.x >= dt2.l - 1;
+        if (on !== dt2.on) { dt2.on = on; dt2.el.classList.toggle('lit', on); }
       });
     }
-
-    // at the footer the game's own bot takes over: this one walks off
-    var want = !!sg && !(sg.k === 'end' && gameHidden());
-    // a line that leaves: the bot walks off it and fades, riding the line so text never slides under it
-    if (want) {
-      if (leave && sg === seg) { leave = null; bot.classList.remove('gone'); restart('pop'); }
-      else if (!leave && shown && seg && sg !== seg && !isNear(sg, y)) leave = { t: 0 };
-      if (!leave && (!shown || sg !== seg)) enter(sg, y);
-    } else if (shown && !leave) {
-      if (seg) leave = { t: 0 };
-      else hide();
-    }
-
-    if (shown && seg) {
-      var cur = seg, t = target(cur, y), x = t.x, f = t.f, lift = 0;
-      if (cur.k === 'rail') { if (spring(X, t.x, dt, 16)) busy = true; x = X.x; }
-      if (hop) {                                   // a small hop down to the next line
-        hop.t = Math.min(1, hop.t + dt / 0.36);
-        var k = hop.t, sm = k * k * (3 - 2 * k);
-        x = hop.x + (x - hop.x) * sm; f = hop.f + (f - hop.f) * k; lift = -Math.sin(Math.PI * k) * 0.6 * B;
-        if (k >= 1) { hop = null; restart('land'); }
-        busy = true;
-      }
-      if (drop) {                                  // drops onto the underline; landing draws it
-        drop.v += 40 * B * dt; drop.h += drop.v * dt;
-        if (drop.h >= 0) {
-          drop.h = 0; drop.n++;
-          if (drop.n === 1) { setDrawn(true); restart('land'); drop.v *= -0.22; } else drop = null;
-        }
-        if (drop) { lift += drop.h; busy = true; }
-      }
-      if (leave) {
-        leave.t = Math.min(1, leave.t + dt / 0.5);
-        x += (cur.k === 'path' ? 0 : cur.dir < 0 ? -1.3 : 1.3) * B * leave.t * leave.t;
-        if (leave.t > 0.3 || f - 0.91 * B - y < 60) bot.classList.add('gone');   // at the top it is gone before the bar
-        if (leave.t >= 1) { leave = null; shown = false; seg = null; }
-        busy = true;
-      }
-      var dx = x - rx, moved = Math.abs(dx) + Math.abs(f - rf);
-      if (moved < 3 * B) dist += moved;            // a jump to another line is not a walk
-      rx = x; rf = f;
-      still = moved > 0.05 ? 0 : still + 1;
-      if (still < 4) busy = true;
-
-      var u = B / 32, ph = dist / (1.1 * B), air = !!hop || !!(drop && drop.h < -1), walk = still < 4 && !air;
-      var bob = walk ? -Math.abs(Math.sin(ph * Math.PI)) * 0.8 * u : 0;
-      bot.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (f + lift - 0.91 * B - y).toFixed(1) + 'px,0)';
-      botIn.style.transform = 'translateY(' + bob.toFixed(2) + 'px) rotate(' + t.tilt.toFixed(2) + 'deg)';
-      var a = walk ? Math.sin(ph * Math.PI * 2) : 0;
-      var lk = air ? 'M11 23l-1.4 3.6M21 23l1.4 3.6' :
-        'M11 23L' + (11 + 2.6 * a).toFixed(1) + ' ' + (28 - 1.8 * Math.max(0, a)).toFixed(1) +
-        'M21 23L' + (21 - 2.6 * a).toFixed(1) + ' ' + (28 - 1.8 * Math.max(0, -a)).toFixed(1);
-      if (lk !== legKey) { legKey = lk; legs.setAttribute('d', lk); }
-
-      // eyes: where it walks, else at the pointer, else an idle glance
-      var lx = 0, ly = 0;
-      if (thinking) lx = 0;
-      else if (walk && cur.k === 'path') { lx = clamp(t.sx * 2, -1.3, 1.3); ly = 0.8; }
-      else if (walk && Math.abs(dx) > 0.05) lx = dx > 0 ? 1.3 : -1.3;
-      else if (ptr) {
-        lx = clamp((ptr.x - x - B / 2) / 260, -1, 1) * 1.4;
-        ly = clamp((ptr.y - (f - 0.5 * B - y)) / 260, -1, 1) * 0.9;
-      } else lx = glance;
-      var ek = lx.toFixed(2) + ' ' + ly.toFixed(2);
-      if (ek !== eyeKey) { eyeKey = ek; eyes.setAttribute('transform', 'translate(' + ek + ')'); }
-    }
-
-    // the underline: drawn when the bot lands on it, at once when the bot is not there to land
-    if (endSeg) {
-      if (endSeg.y - y > VH + 30) { if (drawn) setDrawn(false); }
-      else if (!drawn && y >= endSeg.a2 && !(shown && seg === endSeg && drop)) setDrawn(true);
-    }
+    // the underline draws once it is well in view, and undraws when the reader goes back up
+    if (endY - y > VH + 30) { if (drawn) setDrawn(false); }
+    else if (!drawn && endY - y < 0.8 * VH) setDrawn(true);
     if (busy) raf = requestAnimationFrame(frame);
   }
 
-  // idle life: a blink or a glance now and then
-  function idle() {
-    clearTimeout(idleTimer);
-    if (!live) return;
-    idleTimer = setTimeout(function () {
-      if (shown && !thinking && !document.hidden) {
-        if (Math.random() < 0.55) { bot.classList.add('blink'); setTimeout(function () { bot.classList.remove('blink'); }, 140); }
-        else { glance = Math.random() < 0.5 ? -1.4 : 1.4; wake(); setTimeout(function () { glance = 0; wake(); }, 900); }
-      }
-      idle();
-    }, 2200 + Math.random() * 2600);
-  }
-  // the Ask panel: eyes move while it reads, a nod when the answer is in
-  function botReact(kind) {
-    if (!live) return;
-    thinking = kind === 'think';
-    bot.classList.toggle('think', thinking);
-    if (kind === 'nod') restart('nod');
-    wake();
-  }
+  // the Ask panel calls this when it starts reading and when the answer is in
+  function botReact(kind) { }
   function setLive(on) {
     if (on === live) return;
     live = on;
     root.classList.toggle('bot-live', on);
-    if (on) { dirty = true; shown = false; seg = null; bot.classList.add('gone'); idle(); wake(); return; }
+    if (on) { dirty = true; wake(); return; }
     if (raf) cancelAnimationFrame(raf);
-    raf = 0; clearTimeout(idleTimer); hop = drop = leave = null; thinking = false;
+    raf = 0;
     line.style.strokeDasharray = line.style.strokeDashoffset = '';
     dots.forEach(function (d) { d.el.classList.remove('lit'); d.on = undefined; });
-    setDrawn(false); bot.classList.remove('think');
+    setDrawn(false);
   }
 
-  if (IO) new IntersectionObserver(function (es) {
-    var e = es[es.length - 1];
-    game.vis = e.isIntersecting; game.half = e.isIntersecting && e.intersectionRatio >= 0.5;
-    if (game.half) game.handed = true;
-    wake();
-  }, { threshold: [0, 0.5] }).observe(ground);
-  if ('MutationObserver' in window) new MutationObserver(wake).observe(runBox, { attributes: true, attributeFilter: ['data-state'] });
   if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(document.body);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
   addEventListener('resize', remeasure);
   addEventListener('scroll', wake, { passive: true });
-  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
-    addEventListener('pointermove', function (e) { ptr = { x: e.clientX, y: e.clientY }; if (shown) wake(); }, { passive: true });
-    root.addEventListener('mouseleave', function () { ptr = null; wake(); });
-  }
-  // a tap or click on the bot makes it hop
-  addEventListener('pointerdown', function (e) {
-    if (!live || !shown || hop || drop || leave) return;
-    var top = rf - 0.91 * B - (window.scrollY || 0);
-    if (e.clientX < rx - 8 || e.clientX > rx + B + 8 || e.clientY < top - 8 || e.clientY > top + B + 8) return;
-    hop = { t: 0, x: rx, f: rf }; wake();
-  }, { passive: true });
   setLive(IO && !reduced.matches);
   onChange(reduced, function () { setLive(IO && !reduced.matches); });
 
