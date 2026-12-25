@@ -237,7 +237,6 @@
     var text = input.value.trim();
     if (!text) { input.focus(); return; }
     var it = match(text);
-    if (it && !it.btn) showMore(false);
     press(it ? it.btn : null);
     ask(it || FALLBACK);
   });
