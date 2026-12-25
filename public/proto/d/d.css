@@ -275,18 +275,24 @@ html:not(.js) .run-bar{display:none}
 .run-btn{min-height:48px;min-width:120px;padding:0 24px;border-radius:999px;border:1px solid var(--ink);font-size:15.5px;font-weight:500;color:var(--ink)}
 .run[data-state="play"] .run-btn{background:var(--ink);border-color:var(--ink);color:var(--deep)}
 .run-note{font-size:16px;color:var(--soft)}
-.js .ground{position:relative;height:136px;margin-top:16px}
+.js .ground{position:relative;height:180px;margin-top:16px}
 .ground canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .run[data-state] .ground{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .run[data-state="play"] .ground{touch-action:none}
 .ground:focus-visible{outline-offset:8px}
 .run-score{position:absolute;right:0;top:14px;font:400 13px/1.4 var(--mono);color:var(--soft);font-variant-numeric:tabular-nums;pointer-events:none}
+/* the start, pause and result lines, in the middle of the strip, clear of the runner on the left */
+.run-msg{position:absolute;left:28%;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;pointer-events:none}
+.run-msg[hidden]{display:none}
+.run-msg span{font:400 13px/1.4 var(--mono);color:var(--soft)}
+.run-msg .run-big{font:500 22px/1.2 var(--sans);letter-spacing:-.01em;color:var(--ink);font-variant-numeric:tabular-nums}
+.run-msg .run-big:empty{display:none}
 .tiny{padding:16px 0 calc(28px + env(safe-area-inset-bottom));font:400 12.5px/1.5 var(--mono);color:var(--soft)}
 
 /* the Star Agent (d.js places it): a fixed layer that moves, a page layer for the poses where it waits */
 .agent,.agent-chair,.agent-ring{position:absolute;left:0;top:0;pointer-events:none;user-select:none;-webkit-user-select:none}
 .agent-box{position:absolute;left:0;top:0;width:100%;overflow:clip;pointer-events:none;z-index:12}
-.agent{z-index:12;width:0;height:0;transform-origin:0 0;visibility:hidden}
+.agent{z-index:12;width:0;height:0;transform-origin:0 0;visibility:hidden;transition:opacity .25s}
 .agent.on{visibility:visible}
 .agent-fly{position:fixed;z-index:13;will-change:transform}
 .agent-nod{position:absolute;left:0;top:0;transform-origin:0 0;filter:drop-shadow(0 2px 0 rgb(20 21 26 / 12%))}
@@ -294,6 +300,8 @@ html:not(.js) .run-bar{display:none}
 .agent-chair{z-index:11;max-width:none;transform-origin:0 0;visibility:hidden;filter:drop-shadow(0 2px 0 rgb(20 21 26 / 12%))}
 :root[data-theme="dark"] .agent-nod,:root[data-theme="dark"] .agent-chair,.agent.on-deep .agent-nod{filter:drop-shadow(1px 1px 0 rgb(237 236 231 / 50%)) drop-shadow(-1px -1px 0 rgb(237 236 231 / 50%))}
 .agent-chair.on{visibility:visible}
+/* while the footer game runs, the agent is down in the strip, so the one by the Contact heading steps aside */
+.run-on .agent.on-deep,.run-on .agent-ring{opacity:0}
 .agent-ring{z-index:11;width:0;height:0;color:var(--deep-text)}
 .agent-ring i{position:absolute;left:0;top:0;width:var(--d,160px);height:calc(var(--d,160px) * .28);margin:calc(var(--d,160px) * -.14) 0 0 calc(var(--d,160px) / -2);border:2px solid;border-radius:50%;opacity:0}
 
@@ -400,8 +408,10 @@ html:not(.js) .run-bar{display:none}
   .foot{margin-top:44px}
   .run{padding-top:24px}
   .ground{height:64px}
-  .js .ground{height:124px;margin-top:12px}
+  .js .ground{height:136px;margin-top:12px}
   .run-score{font-size:13.5px;top:12px}
+  .run-msg{left:30%}
+  .run-msg .run-big{font-size:19px}
 }
 @media (max-width:440px){.lg{display:none}.sm{display:inline}}
 @media (max-width:400px){.onward{gap:16px}}
