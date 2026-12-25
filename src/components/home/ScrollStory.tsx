@@ -254,9 +254,10 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
         <div className="story__stage hero-stage" data-state={live ? (ready ? 'live' : 'loading') : 'poster'}>
           <div ref={frame} className="story__frame">
             <picture>
-              <source media="(max-width: 767px)" srcSet={POSTER.small} type="image/webp" />
               <img
                 src={POSTER.src}
+                srcSet={POSTER.srcSet}
+                sizes={POSTER.sizes}
                 alt={POSTER_ALT}
                 width={POSTER.width}
                 height={POSTER.height}

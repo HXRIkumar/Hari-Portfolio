@@ -13,6 +13,14 @@ export const POSTER = {
   small: `/posters/ai-scene-${SCENE_VERSION}-sm.webp`,
   width: 1600,
   height: 900,
+  /** Sharp on 3x phones: the phone frame is 125vw wide, the desktop frame about half the window. */
+  srcSet: [
+    `/posters/ai-scene-${SCENE_VERSION}-sm.webp 640w`,
+    `/posters/ai-scene-${SCENE_VERSION}-828.webp 828w`,
+    `/posters/ai-scene-${SCENE_VERSION}-1284.webp 1284w`,
+    `/posters/ai-scene-${SCENE_VERSION}.webp 1600w`,
+  ].join(', '),
+  sizes: '(max-width: 899px) 125vw, 50vw',
 } as const
 
 /** 16:9 stage, identical for the WebGL canvas and the poster that precedes it. */
