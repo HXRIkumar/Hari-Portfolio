@@ -283,6 +283,20 @@ html:not(.js) .run-bar{display:none}
 .run-score{position:absolute;right:0;top:14px;font:400 13px/1.4 var(--mono);color:var(--soft);font-variant-numeric:tabular-nums;pointer-events:none}
 .tiny{padding:16px 0 calc(28px + env(safe-area-inset-bottom));font:400 12.5px/1.5 var(--mono);color:var(--soft)}
 
+/* the Star Agent (d.js places it): a fixed layer that moves, a page layer for the poses where it waits */
+.agent,.agent-chair,.agent-ring{position:absolute;left:0;top:0;pointer-events:none;user-select:none;-webkit-user-select:none}
+.agent-box{position:absolute;left:0;top:0;width:100%;overflow:clip;pointer-events:none;z-index:12}
+.agent{z-index:12;width:0;height:0;transform-origin:0 0;visibility:hidden}
+.agent.on{visibility:visible}
+.agent-fly{position:fixed;z-index:13;will-change:transform}
+.agent-nod{position:absolute;left:0;top:0;transform-origin:0 0;filter:drop-shadow(0 2px 0 rgb(20 21 26 / 12%))}
+.agent-art{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;opacity:0}
+.agent-chair{z-index:11;max-width:none;transform-origin:0 0;visibility:hidden;filter:drop-shadow(0 2px 0 rgb(20 21 26 / 12%))}
+:root[data-theme="dark"] .agent-nod,:root[data-theme="dark"] .agent-chair,.agent.on-deep .agent-nod{filter:drop-shadow(1px 1px 0 rgb(237 236 231 / 50%)) drop-shadow(-1px -1px 0 rgb(237 236 231 / 50%))}
+.agent-chair.on{visibility:visible}
+.agent-ring{z-index:11;width:0;height:0;color:var(--deep-text)}
+.agent-ring i{position:absolute;left:0;top:0;width:var(--d,160px);height:calc(var(--d,160px) * .28);margin:calc(var(--d,160px) * -.14) 0 0 calc(var(--d,160px) / -2);border:2px solid;border-radius:50%;opacity:0}
+
 /* ───────── motion ───────── */
 @media (prefers-reduced-motion:no-preference){
   .js .rv{transition:opacity .8s var(--ease),transform .8s var(--ease)}
