@@ -2,9 +2,9 @@ import { test, expect, type Page } from '@playwright/test'
 
 /**
  * The motion contract of the route loading state (`app/loading.tsx` +
- * `.loading-track` in `app/globals.css`): the sweep animates normally, and under
- * `prefers-reduced-motion: reduce` it FREEZES rather than disappearing — the bar is
- * the "still working" signal and has to survive.
+ * `.loader-mark` in `app/globals.css`): the HK mark draws itself normally, and under
+ * `prefers-reduced-motion: reduce` it is shown WHOLE and still rather than disappearing —
+ * the mark is the "still working" signal and has to survive.
  *
  * ── Why this tests the CSS and not the router ────────────────────────────────
  * `app/loading.tsx` cannot be deterministically observed through a real navigation
@@ -33,20 +33,20 @@ import { test, expect, type Page } from '@playwright/test'
  * prefetching a visitor may rarely see it at all.
  */
 
-/** Injects the loading markup so the real stylesheet styles it, and reads the sweep. */
-async function readSweep(page: Page) {
+/** Injects the loading markup so the real stylesheet styles it, and reads the stroke. */
+async function readMark(page: Page) {
   return page.evaluate(() => {
     const host = document.createElement('div')
     host.setAttribute('data-test-loading', '')
-    host.innerHTML = '<div class="loading-track"></div>'
+    host.innerHTML =
+      '<svg class="loader-mark" viewBox="0 0 36 32" width="44" height="40"><path d="M5 3v26" pathLength="1" stroke="currentColor"/></svg>'
     document.body.appendChild(host)
-    const track = host.firstElementChild as HTMLElement
-    const after = getComputedStyle(track, '::after')
+    const path = host.querySelector('path') as SVGPathElement
+    const style = getComputedStyle(path)
     const result = {
-      animationName: after.animationName,
-      width: after.width,
-      trackHeight: getComputedStyle(track).height,
-      present: after.content !== 'none',
+      animationName: style.animationName,
+      dashOffset: style.strokeDashoffset,
+      opacity: style.opacity,
     }
     host.remove()
     return result
@@ -54,26 +54,20 @@ async function readSweep(page: Page) {
 }
 
 test.describe('route loading state — motion contract', () => {
-  test('the sweep animates when motion is allowed', async ({ page }) => {
+  test('the mark draws itself when motion is allowed', async ({ page }) => {
     await page.goto('/contact', { waitUntil: 'load' })
-    const sweep = await readSweep(page)
+    const mark = await readMark(page)
 
-    expect(sweep.present, 'the ::after sweep element must exist').toBe(true)
-    expect(sweep.animationName).toBe('loading-sweep')
-    // A 2px rail with a partial-width sweep: indeterminate by construction, because
-    // there is no real progress figure to report.
-    expect(sweep.trackHeight).toBe('2px')
-    expect(sweep.width).not.toBe(sweep.trackHeight)
+    expect(mark.animationName).toBe('loader-draw')
   })
 
-  test('the sweep freezes — and the bar stays — under reduced motion', async ({ page }) => {
+  test('the mark is whole and still under reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/contact', { waitUntil: 'load' })
-    const sweep = await readSweep(page)
+    const mark = await readMark(page)
 
-    expect(sweep.animationName, 'the sweep must not animate under reduced motion').toBe('none')
-    expect(sweep.present, 'the bar itself must NOT be removed — it is the status signal').toBe(
-      true,
-    )
+    expect(mark.animationName, 'the mark must not animate under reduced motion').toBe('none')
+    expect(mark.dashOffset, 'the whole mark must show — it is the status signal').toMatch(/^0(px)?$/)
+    expect(mark.opacity).toBe('1')
   })
 })
