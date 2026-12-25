@@ -116,22 +116,23 @@ h1 em{font-style:italic;letter-spacing:-.055em;padding-right:.02em}
 .sec h2.label{font:400 13px/1.4 var(--mono);letter-spacing:.01em}
 
 /* ───────── 2. work ───────── */
-.pjs{margin-top:clamp(32px,4vw,56px);border-bottom:1px solid var(--rule)}
+.skipw{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;font-size:15px;color:var(--soft);text-decoration:underline;text-decoration-color:var(--rule);text-decoration-thickness:1px;text-underline-offset:.24em}
+.pjs{margin-top:clamp(20px,2.6vw,36px);border-bottom:1px solid var(--rule)}
 .pj{border-top:1px solid var(--rule)}
 .pj h3{font:inherit}
 .pj-row{width:100%;min-height:64px;padding:14px 0;display:grid;grid-template-columns:minmax(7.5em,15rem) minmax(0,1fr) auto 14px;align-items:center;column-gap:clamp(16px,2.4vw,40px);text-align:left}
 .pj-name{font:300 clamp(28px,2.5vw,40px)/1.05 var(--serif);letter-spacing:-.035em;white-space:nowrap}
-.pj-line{color:var(--soft);font-size:16px;line-height:1.35;text-wrap:balance}
+.pj-line{color:var(--soft);font-size:16px;line-height:1.35;text-wrap:balance;transition:color .2s}
 .pj-fig{font:400 13.5px/1 var(--mono);white-space:nowrap;text-align:right}
-.pj-row::after{content:"";width:14px;height:14px;justify-self:end;
+.pj-plus{width:14px;height:14px;justify-self:end;
   background:linear-gradient(currentColor,currentColor) center/14px 1.3px no-repeat,linear-gradient(currentColor,currentColor) center/1.3px 14px no-repeat;
   transition:transform .3s var(--ease)}
-.pj-row[aria-expanded="true"]::after{transform:rotate(45deg)}
+.pj-row[aria-expanded="true"] .pj-plus{transform:rotate(45deg)}
 .pj-row[aria-expanded="true"] .pj-name{font-style:italic}
+.pj-row[aria-expanded="true"] .pj-line{color:var(--ink)}
 
-.pj-body{overflow:hidden}
-.js .pj-body{height:0;visibility:hidden;transition:height .45s var(--ease),visibility 0s .45s}
-.js .pj.open .pj-body{visibility:visible;transition:height .45s var(--ease),visibility 0s}
+/* a closed project takes no room; an open one shows in full (no height animation, only its content fades up) */
+.js .work:not(.pin) .pj:not(.open) .pj-body{display:none}
 .pj-in{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);grid-template-areas:"text clip" "links clip";column-gap:clamp(32px,5vw,88px);align-items:start;padding:8px 0 48px}
 .pj-text{grid-area:text;display:flex;flex-direction:column;gap:18px;max-width:36em}
 .pj-text>p{text-wrap:pretty}
@@ -160,6 +161,43 @@ h1 em{font-style:italic;letter-spacing:-.055em;padding-right:.02em}
 .play svg{width:16px;height:16px}
 .links{grid-area:links;display:flex;flex-wrap:wrap;gap:0 28px;margin-top:14px}
 .links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:1px;text-underline-offset:.24em}
+
+/* wide screens: the list pins, rows on the left, the active project in one panel on the right.
+   --spot is the empty standing room right of each plus sign, kept clear for the agent. */
+.work{--rw:clamp(380px,34vw,500px);--spot:clamp(64px,6vw,88px);--pg:clamp(24px,2.6vw,40px)}
+.pin .pin-wrap{position:relative}
+.pin .pin-stage{position:sticky;top:48px;height:calc(100vh - 48px);padding:clamp(16px,2.4vh,28px) 0}
+.pin .pjs{position:relative;height:100%;margin-top:0;border-bottom:0}
+.pin .pj{width:var(--rw)}
+.pin .pj:last-child{border-bottom:1px solid var(--rule)}
+.pin .pj h3{padding-right:var(--spot)}
+.pin .pj-row{grid-template-columns:minmax(0,1fr) auto 14px;grid-template-areas:"name fig plus" "line line line";row-gap:6px;column-gap:16px;min-height:0;padding:13px 0 14px}
+.pin .pj-name{grid-area:name;font-size:clamp(26px,2.2vw,34px)}
+.pin .pj-line{grid-area:line;font-size:15px;text-wrap:pretty}
+.pin .pj-fig{grid-area:fig}
+.pin .pj-plus{grid-area:plus}
+.pin .pj-body{position:absolute;top:0;bottom:0;left:calc(var(--rw) + var(--pg));right:0;display:block;visibility:hidden;container-type:inline-size;
+  background:var(--panel);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+.pin .pj.open .pj-body{visibility:visible}
+.pin .pj-in{display:flex;flex-direction:column;gap:16px;height:100%;padding:clamp(18px,1.8vw,26px)}
+.pin .clip{order:-1;flex:none}
+.pin .clip.tall{max-width:none}
+.pin .clip video,.pin .clip img{width:var(--mw);height:var(--mh)}
+.pin .pj-text{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:10px 28px;max-width:none;font-size:15.5px;line-height:1.5}
+.pin .pj-text>*{grid-column:1}
+.pin .result{grid-column:2;grid-row:1/4;margin-top:0;gap:12px}
+.pin .pj-text>.tech,.pin .pj-text>.note{grid-column:1/-1;font-size:12.5px;line-height:1.55}
+.pin .fig{font-size:clamp(44px,3.6vw,60px);margin-bottom:6px}
+.pin .big{font-size:15.5px}
+.pin .more{font-size:15px}
+.pin .bars{gap:10px}
+.pin .links{margin-top:-8px}
+.pin .pj-in.side{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"text clip" "links clip";column-gap:28px;row-gap:16px;align-content:start}
+.pin .side .pj-text{display:flex;flex-direction:column;gap:10px}
+.pin .side .links{margin-top:0}
+@container (max-width:600px){
+  .pin .pj-text{display:flex;flex-direction:column;gap:10px}
+}
 
 /* ───────── 3. about ───────── */
 .bio{margin-top:clamp(20px,2.6vw,32px);font:300 clamp(26px,2.9vw,46px)/1.22 var(--serif);letter-spacing:-.025em;max-width:25em;text-wrap:pretty}
@@ -280,16 +318,20 @@ html:not(.js) .run-bar{display:none}
   .js .b.mine i::after{transition-delay:0s}
   .js .bars.seen .b i::after{transform:none}
   .js .trace li,.js .say.show{animation:ask-in .34s var(--ease) both}
+  .js .pj.open .pj-in{animation:pj-in .4s var(--ease) both}
   .js .trace li:not(.done)::before{animation:spin .8s linear infinite}
 }
 @keyframes ask-in{from{opacity:0;transform:translateY(4px)}}
+@keyframes pj-in{from{opacity:0;transform:translateY(10px)}}
 @keyframes spin{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 @media (hover:hover) and (pointer:fine){
-  .nav a:hover,.theme:hover,.pj-row:hover .pj-line{color:var(--ink)}
+  .nav a:hover,.theme:hover,.skipw:hover,.pj-row:hover .pj-line{color:var(--ink)}
   .intro a:hover,.links a:hover,.say a:hover{text-decoration-thickness:2px}
+  .skipw:hover{text-decoration-color:currentColor}
+  .skipw:hover .i{transform:translateY(3px)}
   .onward a:hover .i{transform:translateY(3px)}
   .cv:hover .i,.bar-cv:hover .i,.links a:hover .i,.socials a:hover .i{transform:translate(2px,-2px)}
   .chip:not([aria-pressed="true"]):hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
@@ -316,16 +358,24 @@ html:not(.js) .run-bar{display:none}
   .sec h2{font-size:40px;line-height:1.02}
   .sec h2.label{font-size:13.5px}
 
-  .pjs{margin-top:28px}
-  .pj-row{grid-template-columns:minmax(0,1fr) auto 12px;min-height:60px;padding:12px 0;column-gap:16px}
-  .pj-line{display:none}
-  .pj-name{font-size:28px}
-  .pj-row::after{width:12px;height:12px;background-size:12px 1.3px,1.3px 12px}
-  .pj-in{display:flex;flex-direction:column;gap:22px;padding:4px 0 36px}
-  .pj-text{gap:16px}
-  .fig{font-size:56px}
-  .links{margin-top:-8px}
-  .clip.tall{max-width:300px}
+  .skipw{margin-top:10px;font-size:14.5px}
+  .pjs{margin-top:16px}
+  .pj-row{grid-template-columns:minmax(0,1fr) auto 12px;grid-template-areas:"name fig plus" "line line line";row-gap:4px;min-height:60px;padding:13px 0 14px;column-gap:14px}
+  .pj-name{grid-area:name;font-size:28px}
+  .pj-line{grid-area:line;font-size:15px;text-wrap:pretty}
+  .pj-fig{grid-area:fig}
+  .pj-plus{grid-area:plus;width:12px;height:12px;background-size:12px 1.3px,1.3px 12px}
+  .pj-in{display:flex;flex-direction:column;gap:14px;padding:2px 0 30px}
+  .clip{order:-1;align-self:stretch}
+  .pj-text{gap:12px;font-size:16px}
+  .result{margin-top:4px;gap:12px}
+  .fig{font-size:46px;margin-bottom:6px}
+  .big{font-size:16px}
+  .more{font-size:15px}
+  .bars{gap:10px}
+  .tech,.note{font-size:12.5px;line-height:1.55}
+  .links{margin-top:-6px;gap:0 22px}
+  .clip.tall{max-width:240px}
 
   .bio{margin-top:18px;font-size:26px;line-height:1.24}
   .skills{margin-top:32px}

@@ -35,6 +35,7 @@
     var id = a.getAttribute('href').slice(1), el = id ? document.getElementById(id) : null;
     if (!el) return;
     e.preventDefault();
+    holdAuto();
     el.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
     if (history.replaceState) history.replaceState(null, '', id === 'top' ? location.pathname : '#' + id);
   });
@@ -113,50 +114,148 @@
     if (c.caption) { var cap = document.createElement('figcaption'); cap.textContent = c.caption; fig.appendChild(cap); }
   }
 
-  /* ── work: one open at a time, the page never jumps ── */
-  var pjs = $$('.pj');
-  function parts(pj) { return { row: $('.pj-row', pj), body: $('.pj-body', pj) }; }
-  function closePj(pj, instant) {
-    var p = parts(pj), b = p.body;
-    pj.classList.remove('open');
-    p.row.setAttribute('aria-expanded', 'false');
-    $$('video', pj).forEach(function (v) { v.pause(); });
-    if (instant || reduced.matches) {
-      b.style.transition = 'none'; b.style.height = '0px'; void b.offsetHeight; b.style.transition = '';
-      return;
-    }
-    b.style.height = b.scrollHeight + 'px'; void b.offsetHeight;
-    b.style.height = '0px';
+  /* ── work ──
+     pin:    wide screens. The list pins, scroll steps through the six, the active one fills the panel.
+     flow:   phones, tablets, short windows. Each project opens in place as it comes into view and stays open.
+     static: reduced motion. The first is open, the rest wait for the reader.
+     A row the reader opens or closes by hand is left alone by the scroll. */
+  var work = $('#work'), wrap = $('.pin-wrap', work), stage = $('.pin-stage', work);
+  var pjs = $$('.pj', work), rows = pjs.map(function (pj) { return $('.pj-row', pj); });
+  var wide = matchMedia('(min-width: 1100px) and (min-height: 700px)');
+  var mode = '', active = -1, manual = [], seen = [];
+  var wrapTop = 0, pstep = 1, jump = null, praf = 0, fio = null, jumping = false, jumpT = 0, lastY = 0, up = false;
+
+  function setOpen(i, on) {
+    var pj = pjs[i];
+    if (pj.classList.contains('open') === on) return;
+    if (on) $$('.clip', pj).forEach(buildClip);
+    else $$('video', pj).forEach(function (v) { v.pause(); });
+    pj.classList.toggle('open', on);
+    rows[i].setAttribute('aria-expanded', on ? 'true' : 'false');
   }
-  function openPj(pj) {
-    var p = parts(pj), b = p.body;
-    $$('.clip', pj).forEach(buildClip);
-    pj.classList.add('open');
-    p.row.setAttribute('aria-expanded', 'true');
-    if (reduced.matches) { b.style.height = 'auto'; return; }
-    b.style.height = b.scrollHeight + 'px';
-    b.addEventListener('transitionend', function te(e) {
-      if (e.target !== b || e.propertyName !== 'height') return;
-      b.removeEventListener('transitionend', te);
-      if (pj.classList.contains('open')) b.style.height = 'auto';
+  // stage 3 listens for this: the agent stands at the active row's plus sign
+  function announce(i) {
+    if (i === active) return;
+    var prev = active; active = i;
+    work.dispatchEvent(new CustomEvent('workchange', { bubbles: true, detail: { index: i, prev: prev, mode: mode } }));
+  }
+
+  // pin: one project shown at a time, picked by how far the list has been scrolled
+  function show(i) {
+    pjs.forEach(function (pj, k) { setOpen(k, k === i && manual[k] !== 'closed'); });
+    if (pjs[i + 1]) $$('.clip', pjs[i + 1]).forEach(buildClip);
+    announce(i);
+  }
+  // the poster gives way first, so the story, result and links always fit
+  function fitPanels() {
+    pjs.forEach(function (pj) {
+      var fig = $('.clip', pj), c = CLIPS[fig.dataset.clip], inn = $('.pj-in', pj), txt = $('.pj-text', pj), lk = $('.links', pj);
+      if (!c) return;
+      var cs = getComputedStyle(inn), gap = parseFloat(cs.rowGap) || 0;
+      var W = inn.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      var H = inn.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      var side = c.h > c.w, mw, mh;
+      inn.classList.toggle('side', side);
+      if (side) { mw = Math.min(W * 0.45, H * c.w / c.h); mh = mw * c.h / c.w; }
+      else {
+        var room = H - txt.offsetHeight - lk.offsetHeight - parseFloat(getComputedStyle(lk).marginTop) - 2 * gap - (c.caption ? 32 : 0);
+        mh = Math.max(0, Math.min(W * c.h / c.w, room)); mw = mh * c.w / c.h;
+      }
+      fig.style.setProperty('--mw', mw.toFixed(1) + 'px');
+      fig.style.setProperty('--mh', mh.toFixed(1) + 'px');
+      fig.hidden = mh < 96;                 // too small to read: the text carries it
     });
   }
-  pjs.forEach(function (pj) {
-    var row = parts(pj).row;
+  function measurePin() {
+    if (mode !== 'pin') return;
+    pstep = Math.max(320, Math.round(innerHeight * 0.55));
+    wrap.style.height = Math.round(stage.offsetHeight + (pjs.length - 0.4) * pstep) + 'px';
+    wrapTop = offsetIn(wrap, null)[1];
+    fitPanels();
+    tick();
+  }
+  function tick() {
+    praf = 0;
+    if (mode !== 'pin') return;
+    var i = clamp(Math.floor(((window.scrollY || 0) + 48 - wrapTop) / pstep), 0, pjs.length - 1);
+    if (jump !== null) { if (i === jump) jump = null; else i = jump; }
+    if (i !== active || !pjs[i].classList.contains('open') && manual[i] !== 'closed') show(i);
+  }
+
+  // flow: open rows as they come into view, one at a time from the top, since each opening pushes the next one down.
+  // A row that opens above the reader (or in the top half while they scroll up) keeps what they are reading still.
+  function pump() {
+    if (mode !== 'flow' || jumping) return;
+    for (var i = 0; i < pjs.length; i++) {
+      if (!seen[i] || manual[i] || pjs[i].classList.contains('open')) continue;
+      var r = rows[i].getBoundingClientRect();
+      if (r.bottom <= 0 || r.top >= innerHeight * 0.88) continue;
+      var above = r.top < (up ? innerHeight / 2 : 48), h0 = above ? pjs[i].offsetHeight : 0;
+      setOpen(i, true);
+      if (above) window.scrollBy(0, pjs[i].offsetHeight - h0);
+      announce(i);
+    }
+  }
+  // an in-page link scrolls past the list: wait until it lands, then open only what is in view
+  function holdAuto() { jumping = true; clearTimeout(jumpT); jumpT = setTimeout(release, 700); }
+  function release() { jumping = false; pump(); }
+
+  function setMode() {
+    var m = !IO || reduced.matches ? 'static' : wide.matches ? 'pin' : 'flow';
+    if (m === mode) return;
+    var was = mode;
+    if (fio) { fio.disconnect(); fio = null; seen = []; }
+    jump = null; mode = m;
+    work.classList.toggle('pin', m === 'pin');
+    if (m !== 'pin') {
+      wrap.style.height = '';
+      $$('.clip', work).forEach(function (f) { f.hidden = false; });
+    }
+    if (m === 'pin') { active = -1; measurePin(); return; }
+    if (was === 'pin') pjs.forEach(function (pj, k) { setOpen(k, k === active && manual[k] !== 'closed'); });
+    if (m === 'static') { if (!was) setOpen(0, true); announce(was ? active : 0); return; }
+    fio = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { seen[rows.indexOf(en.target)] = en.isIntersecting; });
+      pump();
+    }, { rootMargin: '0px 0px -12% 0px' });
+    rows.forEach(function (r) { fio.observe(r); });
+  }
+
+  rows.forEach(function (row, i) {
     row.addEventListener('click', function () {
-      if (pj.classList.contains('open')) { closePj(pj); return; }
-      var before = row.getBoundingClientRect().top;
-      pjs.forEach(function (o) {
-        if (o === pj || !o.classList.contains('open')) return;
-        // an open project above the tapped one closes at once, then the page is put back where it was
-        closePj(o, !!(o.compareDocumentPosition(pj) & Node.DOCUMENT_POSITION_FOLLOWING));
-      });
-      var shift = row.getBoundingClientRect().top - before;
-      if (shift) window.scrollBy(0, shift);
-      openPj(pj);
+      if (mode === 'pin' && i !== active) {
+        // another row: show it now and bring the page to its step
+        manual[i] = 'open'; jump = i; show(i);
+        window.scrollTo({ top: wrapTop - 48 + i * pstep + 1, behavior: 'smooth' });
+        return;
+      }
+      var on = !pjs[i].classList.contains('open');
+      manual[i] = on ? 'open' : 'closed';
+      setOpen(i, on);
+      if (mode !== 'pin') announce(on ? i : i === active ? -1 : active);
     });
   });
+  // the reader takes over a scroll that a row click started
+  ['wheel', 'touchstart', 'keydown'].forEach(function (t) { addEventListener(t, function () { jump = null; }, { passive: true }); });
+  addEventListener('scroll', function () {
+    if (mode === 'pin' && !praf) praf = requestAnimationFrame(tick);
+    var y = window.scrollY; up = y < lastY; lastY = y;
+    if (jumping) { clearTimeout(jumpT); jumpT = setTimeout(release, 160); }
+  }, { passive: true });
+  addEventListener('resize', measurePin);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measurePin);
+  onChange(wide, setMode);
+  onChange(reduced, setMode);
+  setMode();
 
+  window.hxWork = {
+    get active() { return active; },           // index of the project in view, or -1
+    get mode() { return mode; },               // 'pin', 'flow' or 'static'
+    plusRect: function (i) {                   // viewport box of row i's plus sign
+      var p = pjs[i] && $('.pj-plus', pjs[i]);
+      return p ? p.getBoundingClientRect() : null;
+    }
+  };
 
   /* ── experience: one line through the dots ── */
   var path = $('.path'), svg = $('.path-line', path), line = $('path', svg);
