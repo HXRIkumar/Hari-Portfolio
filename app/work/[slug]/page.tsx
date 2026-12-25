@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getProject, projectSlugs } from '@/content/projects'
+import { getProject, pageSlugs } from '@/content/projects'
 import { buildMetadata } from '@/lib/seo/metadata'
 import { PageHero } from '@/components/ui/PageHero'
 import { ProjectCaseStudy } from '@/components/sections/ProjectCaseStudy'
@@ -16,7 +16,7 @@ interface Params {
 export const dynamicParams = false
 
 export function generateStaticParams() {
-  return projectSlugs.map((slug) => ({ slug }))
+  return pageSlugs.map((slug) => ({ slug }))
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {

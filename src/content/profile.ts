@@ -6,7 +6,7 @@ export const profile: Profile = {
   name: 'Hari K',
   initials: 'HK',
   roles: [
-    'AI & Forward Deployed Engineer',
+    'AI Engineer',
     'Software Developer & AI Engineer',
     'Full-stack Product Engineer',
     'AI & Agent Systems Builder',
@@ -20,7 +20,7 @@ export const profile: Profile = {
     email: 'hari.dharmaraj18@gmail.com',
   },
   shortBio:
-    'AI and Forward Deployed Engineer: shipped grounded, human-approved LLM features at TalbotIQ and production integrations as an FDE intern at Xeno. Final-year computer science at SRM, open to full-time roles.',
+    'AI Engineer. I ship LLM features and customer integrations to production: fine-tuned models, AI agents with human approval, and delivery end to end for 10+ retail brands.',
   longBio: [
     'I turn business requirements into working software: real-time applications, AI products, internal tools and integrations. My experience spans end-to-end product delivery across three organisations, from stakeholder discovery and stack selection to implementation, testing and handover.',
     'I work across modern frontend, backend, data and AI systems. The stack changes with the problem; the constant is a clear delivery path, inspectable evidence and an honest account of the limits.',

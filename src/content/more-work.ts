@@ -6,20 +6,28 @@ export interface SideProject {
   summary: string
   /** One measured result, quoted from the repo's own results file. */
   metric: { value: string; label: string }
+  /** Small print that must sit next to the result. */
+  note?: string
   stack: string[]
   href: string
+  /** Source repo, when `href` is an inside page. */
+  code?: string
 }
 
 export const sideProjects: SideProject[] = [
   {
-    title: 'AgentProof',
-    kind: 'RAG · evals',
-    summary:
-      'Cited support-reply drafts from versioned docs: hybrid retrieval, a typed LLM draft, exact-quote checks, a critic and human review.',
-    // reports/ANSWER_FINDINGS.md: 64-case suite, independent offline auditor.
-    metric: { value: '+18.8 pts', label: 'correct answers, 38/64 → 50/64 (95% CI +9.4 to +29.7)' },
-    stack: ['Python', 'FastAPI', 'sentence-transformers', 'BM25', 'MLX', 'React'],
-    href: '/work/agentproof',
+    title: 'Second Pass',
+    kind: 'Tax-invoice repair agent',
+    summary: 'Fixes rejected tax invoices, and writes no value it cannot prove.',
+    // results/exam/final-full-c571661.json and final-plain-c571661.json: 248 unseen synthetic invoices, run once.
+    metric: {
+      value: '230 of 248',
+      label: 'rejected invoices it had not seen fixed, with no false value written. A plain AI agent on the same model fixed 97 and wrote 16 false values.',
+    },
+    note: 'Test data is synthetic, built on the real UAE e-invoice rules.',
+    stack: ['Java 25', 'Saxon-HE', 'SQLite', 'gpt-6-luna'],
+    href: '/work/second-pass',
+    code: 'https://github.com/HXRIkumar/secondpass',
   },
   {
     title: 'LeadScout',
@@ -51,11 +59,11 @@ export interface SkillGroup {
 export const skillGroups: SkillGroup[] = [
   {
     label: 'AI engineering',
-    items: ['LLM apps', 'Agents & tool calling', 'Human-in-the-loop', 'RAG', 'LangGraph', 'Evals (Promptfoo)',
+    items: ['LLM apps', 'Agents & tool calling', 'Fine-tuning open models', 'Human-in-the-loop', 'RAG', 'LangGraph', 'Evals (Promptfoo)',
       'Tracing (Langfuse, OpenTelemetry)', 'MCP', 'Claude Code agents', 'PyTorch', 'OpenCV', 'Hugging Face'],
   },
   {
-    label: 'Forward deployed',
+    label: 'Production delivery',
     items: ['Customer integrations', 'POS · SFTP · webhook pipelines', 'Production RCAs', 'On-call', 'Rollback-safe releases',
       'Privacy & consent tooling'],
   },

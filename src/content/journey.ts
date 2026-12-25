@@ -5,7 +5,7 @@ export const journey: JourneyStage[] = [
   {
     year: '2023',
     title: 'Foundations',
-    body: 'Learned how software actually works — algorithms, data structures, and the engineering fundamentals underneath everything.',
+    body: 'Built the base: algorithms, data structures and the engineering fundamentals underneath everything.',
     highlights: ['CS fundamentals', 'Data structures', 'Engineering basics'],
   },
   {
@@ -17,7 +17,7 @@ export const journey: JourneyStage[] = [
   {
     year: '2025',
     title: 'Products',
-    body: 'Shifted from models to products — hackathons, shipping real interfaces, and learning to build things people use.',
+    body: 'Shifted from models to products — hackathons, shipping real interfaces, and building things people use.',
     highlights: ['Hackathons', 'Shipping interfaces', 'Product thinking'],
   },
   {

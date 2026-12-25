@@ -3,6 +3,7 @@ import { agentProofProject } from './agentproof'
 import { contentopsProject } from './contentops'
 import { leadScoutProject } from './leadscout'
 import { pulsePollProject } from './pulsepoll'
+import { secondPassProject } from './secondpass'
 
 /**
  * Project case studies. Each entry states its own scope and evidence;
@@ -11,6 +12,7 @@ import { pulsePollProject } from './pulsepoll'
 const projectCatalog: Project[] = [
   pulsePollProject,
   agentProofProject,
+  secondPassProject,
   leadScoutProject,
   contentopsProject,
   {
@@ -385,11 +387,12 @@ const projectCatalog: Project[] = [
 ]
 
 // Broken hosted demos stay below working proof until their access path is repaired.
+// AgentProof is unlisted: its page still builds for old links (see pageSlugs) but it is in no listing or the sitemap.
 const projectOrder = [
   'pulsepoll',
   'loop-ai-marketing-copilot',
   'retailiq',
-  'agentproof',
+  'second-pass',
   'leadscout',
   'talentgraph-ai',
   'contentops-n8n',
@@ -403,7 +406,11 @@ export const projects: Project[] = projectOrder.map((slug) => {
 })
 
 export function getProject(slug: string): Project | undefined {
-  return projects.find((p) => p.slug === slug)
+  return projectCatalog.find((p) => p.slug === slug)
 }
 
+/** Listed projects: listings and the sitemap. */
 export const projectSlugs = projects.map((p) => p.slug)
+
+/** Every /work page that builds, unlisted ones included. */
+export const pageSlugs = projectCatalog.map((p) => p.slug)

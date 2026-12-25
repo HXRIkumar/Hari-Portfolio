@@ -14,8 +14,8 @@ export function personJsonLd() {
     description: profile.shortBio,
     email: `mailto:${profile.social.email}`,
     knowsAbout: [
-      'Forward deployed engineering',
       'AI engineering',
+      'Fine-tuning open models',
       'Large language model applications',
       'LLM evaluation',
       'Agent systems with human approval',

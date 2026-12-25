@@ -23,7 +23,7 @@ const PARTS: Record<string, { title: string; line: string; at: number }> = {
   retrieval: { title: 'Retrieval', line: 'The skills I bring', at: 0.56 },
   model: { title: 'The model', line: 'How I build', at: 0.74 },
   gate: { title: 'Eval gate', line: 'Open source', at: 0.855 },
-  production: { title: 'Production', line: 'Where I work now', at: 0.935 },
+  production: { title: 'Production', line: 'Where the work runs', at: 0.935 },
 }
 
 /** Phones and reduced motion get the story as stills captured from the live scene. */

@@ -22,12 +22,12 @@ function resolveSiteUrl(): string {
 
 export const siteConfig = {
   name: 'Hari K',
-  title: 'Hari K — AI & Forward Deployed Engineer',
+  title: 'Hari K — AI Engineer',
   description:
-    'Hari K ships LLM features and customer integrations to production: agents with evals, data pipelines and rollback-safe releases. Case studies from Xeno, TalbotIQ, Apollo Tyres and more.',
+    'Hari K is an AI Engineer who ships LLM features and customer integrations to production: fine-tuned models, AI agents with human approval, and results you can check.',
   url: resolveSiteUrl(),
   locale: 'en_US',
-  ogImageAlt: 'Hari K — AI & Forward Deployed Engineer. A 3D diorama of GPU racks, a transformer model and production servers.',
+  ogImageAlt: 'Hari K — AI Engineer. A 3D diorama of GPU racks, a transformer model and production servers.',
 } as const
 
 /** Document-route navigation. The immersive studio has its own menu and dock. */

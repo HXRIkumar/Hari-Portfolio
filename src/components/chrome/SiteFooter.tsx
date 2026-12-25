@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Mail } from 'lucide-react'
 import { Github, Linkedin } from '@/components/ui/icons/BrandIcons'
 import { profile } from '@/content/profile'
+import { footerLine } from '@/content/home'
 import { navSections } from '@/content/site'
 
 const socials = [
@@ -15,8 +16,7 @@ export function SiteFooter() {
     <footer className="border-t border-border/60 py-12">
       <div className="page-container flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="font-display text-sm font-bold text-fg">{profile.name}</p>
-          <p className="mt-1 max-w-xs text-sm text-fg-subtle">{profile.tagline}</p>
+          <p className="font-display text-sm font-bold text-fg">{footerLine}</p>
         </div>
 
         <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
@@ -50,9 +50,6 @@ export function SiteFooter() {
         </ul>
       </div>
       <div className="page-container mt-8 space-y-1">
-        <p className="font-mono text-[0.7rem] text-fg-subtle">
-          © {new Date().getFullYear()} {profile.name}. Built with Next.js and React Three Fiber; the 3D scene is modelled and baked in Blender from Python scripts.
-        </p>
         <p className="font-mono text-[0.7rem] text-fg-subtle">
           This site uses privacy-friendly analytics to understand how visitors use it.
         </p>

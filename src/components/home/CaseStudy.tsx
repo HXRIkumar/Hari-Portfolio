@@ -27,10 +27,12 @@ export function CaseStudyBody({ study }: { study: CaseStudy }) {
           {study.result.map((item) => <li key={item}>{item}</li>)}
         </ul>
       </section>
-      <section aria-labelledby={`${study.id}-learned`} className="case__block">
-        <h2 id={`${study.id}-learned`} className="case__label">What I learned</h2>
-        <p className="case__learned">{study.story.learned}</p>
-      </section>
+      {study.story.learned ? (
+        <section aria-labelledby={`${study.id}-learned`} className="case__block">
+          <h2 id={`${study.id}-learned`} className="case__label">What I learned</h2>
+          <p className="case__learned">{study.story.learned}</p>
+        </section>
+      ) : null}
       <section aria-labelledby={`${study.id}-stack`} className="case__block">
         <h2 id={`${study.id}-stack`} className="case__label">Stack</h2>
         <ul className="stack">

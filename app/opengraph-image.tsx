@@ -34,7 +34,7 @@ export default async function OgImage() {
           </div>
         </div>
         <div style={{ display: 'flex', position: 'absolute', left: 72, bottom: 64, fontSize: 20, color: '#9aa8c4' }}>
-          Case studies · Xeno · TalbotIQ · Apollo Tyres · Open source
+          Switchboard · Kist · TalbotIQ Axiom · Rootline
         </div>
       </div>
     ),
