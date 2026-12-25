@@ -1,4 +1,4 @@
-/* The footer game: the bracket bot runs along the ground line and jumps failed checks.
+/* The footer game: the Star Agent drops into the ground strip and jumps failed checks.
    Loaded by d.js only when the footer is near. */
 (function () {
   'use strict';
@@ -6,8 +6,11 @@
   if (!box || box.dataset.ready) return;
   box.dataset.ready = '1';
 
+  var root = document.documentElement;
   var strip = box.querySelector('.ground'), btn = box.querySelector('.run-btn');
   var scoreEl = box.querySelector('.run-score'), said = box.querySelector('.run-said');
+  var msg = box.querySelector('.run-msg'), m1 = document.createElement('span'), m2 = document.createElement('span');
+  m1.className = 'run-big'; msg.appendChild(m1); msg.appendChild(m2);
   var reduced = matchMedia('(prefers-reduced-motion: reduce)');
   var KEY = 'hxri-run-best';
 
@@ -18,72 +21,118 @@
   strip.setAttribute('aria-label', 'Game strip. Press Space or Arrow Up to jump.');
   var cx = cv.getContext('2d');
 
-  // the bracket bot, in its own 32-unit box: brackets are the body, eyes and legs are drawn per frame
-  var BODY = new Path2D('M10 6H6v17h4M22 6h4v17h-4');
+  /* the art: file, box size, the box the figure fills (fractions), and the box height in agent units (B) */
+  var ART = {
+    rec:  { f: '04-recovery', w: 864, h: 864, bb: [0.035, 0.006, 0.993, 0.999], hB: 1.75 },
+    fall: { f: '02-freefall', w: 864, h: 864, bb: [0.015, 0.006, 0.971, 0.997], hB: 1.8 },
+    land: { f: '05-landing',  w: 864, h: 576, bb: [0.012, 0.017, 0.993, 0.986], hB: 1.25 },
+    flip: { f: '03-backflip', w: 864, h: 576, bb: [0.035, 0.016, 0.983, 0.969], hB: 1.3 }
+  };
+  var imgs = {}, spr = {};
+  Object.keys(ART).forEach(function (k) {
+    var im = new Image();
+    im.decoding = 'async';
+    im.onload = function () { spr[k] = null; draw(1); };
+    im.src = '/proto/d/agent/' + ART[k].f + '.webp';
+    imgs[k] = im;
+  });
 
-  var W = 0, H = 0, dpr = 1, B = 40, u = 1.25, home = 0, ink = '#000';
-  var state = 'idle';            // idle · play · pause · over
-  var gx = 0, y = 0, vy = 0, phase = 0, buffered = 0, look = 0, blink = false;
-  var t = 0, speed = 0, gap = 0, obs = [], score = 0, endedAt = 0, btnAt = 0;
-  var best = 0, raf = 0, last = 0, walkIn = false, seen = false, visible = false, idleTimer = 0;
+  /* all game units are B (the --bot size), so phone and desktop play the same */
+  var STEP = 1 / 120;                 // fixed physics step; drawing interpolates between steps
+  var X0 = 1.5, HALF = 0.3;            // the runner's centre and half its body width
+  var GU = 44.4, GD = 64, V0 = 13.3;   // up 2 B in 0.3 s, down faster, so the arc reads as a hop
+  var W = 0, H = 0, dpr = 1, B = 40, ink = '#fff';
+  var state = 'idle';                  // idle · play · pause · over
+  var y = 0, vy = 0, py = 0, dist = 0, pdist = 0, phase = 0, pphase = 0;
+  var t = 0, speed = 7, gap = 0, obs = [], score = 0, buffered = 0, landT = 0, hitT = 0, hitR = 0;
+  var best = 0, newBest = false, raf = 0, last = 0, acc = 0, endedAt = 0, btnAt = 0, visible = false;
   try { best = parseInt(localStorage.getItem(KEY), 10) || 0; } catch (e) {}
 
-  /* ── sizes (all motion is in bot-heights, so phone and desktop feel the same) ── */
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function size() {
     var cs = getComputedStyle(strip);
     W = strip.clientWidth; H = strip.clientHeight;
-    B = parseFloat(cs.getPropertyValue('--bot')) || 40; u = B / 32;
+    B = parseFloat(cs.getPropertyValue('--bot')) || 40;
     ink = cs.color;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    home = -6 * u;               // the left bracket lines up with the text column
-    if (!walkIn) gx = seen || reduced.matches ? home : -1.2 * B;   // off stage until it walks on
-    draw();
+    spr = {};
+    draw(1);
   }
-  var G = function () { return 44 * B; }, V0 = function () { return 13.2 * B; };
+
+  /* each pose is scaled once into a small bitmap, with the light edge the page gives the agent on dark */
+  function shrink(im, a, w, h) {
+    var b = a.bb, sx = b[0] * a.w, sy = b[1] * a.h, sw = (b[2] - b[0]) * a.w, sh = (b[3] - b[1]) * a.h;
+    var src = im, tw = sw, th = sh;
+    while (tw / 2 > w * dpr) {           // halve in steps, so the small bitmap stays sharp
+      var c = document.createElement('canvas');
+      c.width = Math.ceil(tw / 2); c.height = Math.ceil(th / 2);
+      c.getContext('2d').drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      src = c; sx = sy = 0; sw = tw = c.width; sh = th = c.height;
+    }
+    return { src: src, sx: sx, sy: sy, sw: sw, sh: sh };
+  }
+  function sprite(k) {
+    if (spr[k]) return spr[k];
+    var im = imgs[k], a = ART[k];
+    if (!im.complete || !im.naturalWidth || !B) return null;
+    var s = a.hB * B / a.h, w = (a.bb[2] - a.bb[0]) * a.w * s, h = (a.bb[3] - a.bb[1]) * a.h * s, pad = 2;
+    var c = document.createElement('canvas'), g = c.getContext('2d'), q = shrink(im, a, w, h);
+    c.width = Math.ceil((w + 2 * pad) * dpr); c.height = Math.ceil((h + 2 * pad) * dpr);
+    g.imageSmoothingQuality = 'high';
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    [[1, 1], [-1, -1]].forEach(function (o) { g.drawImage(q.src, q.sx, q.sy, q.sw, q.sh, pad + o[0], pad + o[1], w, h); });
+    g.globalCompositeOperation = 'source-in';
+    g.globalAlpha = 0.5; g.fillStyle = ink; g.fillRect(0, 0, w + 2 * pad, h + 2 * pad);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    g.drawImage(q.src, q.sx, q.sy, q.sw, q.sh, pad, pad, w, h);
+    return (spr[k] = { c: c, w: w + 2 * pad, h: h + 2 * pad, pad: pad });
+  }
 
   /* ── obstacles: a failed check (a square with a cross), two in a row, or a taller timeout bar ── */
   function spawn() {
-    var r = Math.random(), s = 0.62 * B, o;
-    if (score >= 3 && r < 0.3) o = { kind: 'timeout', w: 0.34 * B, h: 1.05 * B, n: 1 };
-    else if (score >= 6 && r < 0.5) o = { kind: 'pair', w: 2 * s + 0.45 * B, h: s, n: 2 };
+    var r = Math.random(), s = 0.62, o;
+    if (score >= 3 && r < 0.3) o = { kind: 'timeout', w: 0.34, h: 1.05, n: 1 };
+    else if (score >= 6 && r < 0.5) o = { kind: 'pair', w: 2 * s + 0.45, h: s, n: 2 };
     else o = { kind: 'check', w: s, h: s, n: 1 };
-    o.x = W + 2; o.done = false;
+    o.x = dist + W / B + 0.1; o.done = false;
     obs.push(o);
     gap = o.w + speed * rnd(0.85, 1.7);
   }
 
-  /* ── one step of the run ── */
+  /* ── one fixed step of the run ── */
   function step(dt) {
+    pdist = dist; py = y; pphase = phase;
     t += dt;
-    speed = Math.min(14 * B, 7 * B + 0.12 * B * t);
+    speed = Math.min(12.5, 7 + 0.09 * t);   // a gentle ramp, full speed after about a minute
     var dx = speed * dt;
-    phase += dx / (1.1 * B);
+    dist += dx;
     if (buffered > 0) buffered -= dt;
+    if (landT > 0) landT -= dt;
     if (y > 0 || vy > 0) {
-      vy -= G() * dt; y += vy * dt;
-      if (y <= 0) { y = 0; vy = 0; if (buffered > 0) jump(); }
-    }
+      var g = vy > 0 ? GU : GD;
+      if (Math.abs(vy) < 2) g *= 0.55;       // a short hang at the top of the arc
+      vy -= g * dt; y += vy * dt;
+      if (y <= 0) { y = 0; vy = 0; if (buffered > 0) jump(); else landT = 0.14; }
+    } else phase += dx / 0.9;
     gap -= dx;
     if (gap <= 0) spawn();
-    var left = gx + 8 * u, right = gx + 24 * u, feet = y + u;
+    var left = X0 - HALF, right = X0 + HALF;
     for (var i = obs.length - 1; i >= 0; i--) {
-      var o = obs[i];
-      o.x -= dx;
-      if (!o.done && o.x + o.w < left) { o.done = true; score += o.n; label(); }
-      if (o.x + o.w < -B) { obs.splice(i, 1); continue; }
-      if (o.x + 2 < right && o.x + o.w - 2 > left && feet < o.h - 2 * u) { crash(o); return; }
+      var o = obs[i], ox = o.x - dist;
+      if (!o.done && ox + o.w < left) { o.done = true; score += o.n; label(); }
+      if (ox + o.w < -1) { obs.splice(i, 1); continue; }
+      if (ox + 0.06 < right && ox + o.w - 0.06 > left && y < o.h - 0.08) { crash(o); return; }
     }
   }
   function jump() {
-    if (y === 0 && vy === 0) { vy = V0(); buffered = 0; }
-    else buffered = 0.12;        // pressed just before landing: jump as soon as the feet touch
+    if (y === 0 && vy === 0) { vy = V0; buffered = 0; landT = 0; }
+    else buffered = 0.14;          // pressed just before landing: jump the moment the feet touch
   }
 
   /* ── drawing ── */
-  function fade(o) {
-    var a = Math.min(1, (W - o.x) / (1.5 * B), (o.x + o.w) / (0.6 * B));
+  function fade(ox, o) {
+    var a = Math.min(1, (W / B - ox) / 1.5, (ox + o.w) / 0.6);
     return Math.max(0, a);
   }
   function square(x, s, lw) {
@@ -95,79 +144,83 @@
     cx.moveTo(x + s - p, top + p); cx.lineTo(x + p, top + s - p);
     cx.stroke();
   }
-  function drawObstacle(o, lw) {
+  function drawObstacle(o, x, lw) {
+    var w = o.w * B, h = o.h * B;
     if (o.kind === 'timeout') {
-      cx.strokeRect(o.x + lw / 2, H - o.h + lw / 2, o.w - lw, o.h - lw);
-      cx.fillRect(o.x, H - o.h * 0.32, o.w, o.h * 0.32);
+      cx.strokeRect(x + lw / 2, H - h + lw / 2, w - lw, h - lw);
+      cx.fillRect(x, H - h * 0.32, w, h * 0.32);
     } else if (o.kind === 'pair') {
-      var s = o.h;
-      square(o.x, s, lw); square(o.x + o.w - s, s, lw);
-    } else square(o.x, o.h, lw);
+      square(x, h, lw); square(x + w - h, h, lw);
+    } else square(x, h, lw);
   }
-  function drawBot() {
-    var running = state === 'play' || walkIn, air = y > 0;
-    var bob = running && !air ? Math.abs(Math.sin(phase * Math.PI)) * 0.8 : 0;
-    cx.save();
-    cx.translate(gx, H - 29.1 * u - y - bob * u);
-    cx.scale(u, u);
-    cx.lineWidth = 2.2;
-    cx.stroke(BODY);
-    cx.beginPath();
+  function ease(v) { v = Math.min(1, Math.max(0, v)); return 1 - (1 - v) * (1 - v) * (1 - v); }
+  function drawAgent(al) {
+    if (state === 'idle') return;
+    var ry = py + (y - py) * al, ph = pphase + (phase - pphase) * al, k, r = 0, bob = 0, x = X0;
     if (state === 'over') {
-      cx.lineWidth = 2;
-      [13, 19].forEach(function (ex) {
-        cx.moveTo(ex - 1.6, 12.8); cx.lineTo(ex + 1.6, 16.2);
-        cx.moveTo(ex + 1.6, 12.8); cx.lineTo(ex - 1.6, 16.2);
-      });
-    } else {
-      cx.lineWidth = 2.8;
-      [13, 19].forEach(function (ex) {
-        if (blink) { cx.moveTo(ex + look, 14.4); cx.lineTo(ex + look, 14.6); }
-        else { cx.moveTo(ex + look, 12.5); cx.lineTo(ex + look, 16.5); }
-      });
+      var e = reduced.matches ? 1 : ease(hitT / 0.35);
+      k = 'flip'; x = X0 - 0.35 * e; r = hitR * (1 - e); ry = 0.25 * Math.sin(Math.PI * e) * (1 - e);
+    } else if (ry > 0 || vy > 0) {
+      k = vy > 0 ? 'rec' : 'fall'; r = vy > 0 ? -8 : -14;
+    } else if (landT > 0) k = 'land';
+    else {
+      k = 'rec';
+      if (!reduced.matches) { bob = 0.07 * Math.abs(Math.sin(ph * Math.PI)); r = 1.5 * Math.sin(ph * Math.PI * 2); }
     }
-    cx.stroke();
-    cx.lineWidth = 2.2;
-    cx.beginPath();
-    if (air) {
-      cx.moveTo(11, 23); cx.lineTo(9.6, 26.6);
-      cx.moveTo(21, 23); cx.lineTo(22.4, 26.6);
-    } else if (running) {
-      var a = Math.sin(phase * Math.PI * 2);
-      cx.moveTo(11, 23); cx.lineTo(11 + 2.6 * a, 28 - 1.8 * Math.max(0, a));
-      cx.moveTo(21, 23); cx.lineTo(21 - 2.6 * a, 28 - 1.8 * Math.max(0, -a));
+    var feet = H - (ry + bob) * B, px = x * B;
+    // a soft shadow on the ground, smaller as he rises
+    var sh = Math.max(0.25, 1 - ry / 3);
+    cx.globalAlpha = 0.18 * sh;
+    cx.beginPath(); cx.ellipse(px, H - 1, 0.42 * B * sh, 0.07 * B, 0, 0, Math.PI * 2); cx.fill();
+    cx.globalAlpha = 1;
+    var sp = sprite(k);
+    cx.save();
+    if (sp) {
+      var bh = sp.h - 2 * sp.pad;
+      cx.translate(px, feet - bh / 2);
+      if (r) cx.rotate(r * Math.PI / 180);
+      cx.drawImage(sp.c, -sp.w / 2, -bh / 2 - sp.pad, sp.w, sp.h);
     } else {
-      cx.moveTo(11, 23); cx.lineTo(11, 28);
-      cx.moveTo(21, 23); cx.lineTo(21, 28);
+      // the art has not arrived yet: a plain figure in the same place
+      cx.translate(px, feet);
+      if (r) cx.rotate(r * Math.PI / 180);
+      cx.fillRect(-0.22 * B, -1.35 * B, 0.44 * B, 1.0 * B);
+      cx.fillRect(-0.18 * B, -0.35 * B, 0.12 * B, 0.35 * B);
+      cx.fillRect(0.06 * B, -0.35 * B, 0.12 * B, 0.35 * B);
+      cx.beginPath(); cx.arc(0, -1.55 * B, 0.18 * B, 0, Math.PI * 2); cx.fill();
     }
-    cx.stroke();
     cx.restore();
   }
-  function draw() {
+  function draw(al) {
     if (!W || !H) return;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx.clearRect(0, 0, W, H);
     cx.strokeStyle = cx.fillStyle = ink;
     cx.lineCap = 'round'; cx.lineJoin = 'round';
-    var lw = 2.2 * u;
+    var lw = 0.069 * B, d = pdist + (dist - pdist) * al;
     cx.lineWidth = lw;
-    obs.forEach(function (o) { cx.globalAlpha = fade(o); drawObstacle(o, lw); });
+    for (var i = 0; i < obs.length; i++) {
+      var o = obs[i], ox = o.x - d;
+      cx.globalAlpha = fade(ox, o);
+      drawObstacle(o, ox * B, lw);
+    }
     cx.globalAlpha = 1;
-    drawBot();
+    drawAgent(al);
   }
 
-  /* ── one rAF loop, only while something moves ── */
+  /* ── one rAF loop, only while something moves; physics in fixed steps, so 60 Hz and 120 Hz play the same ── */
   function frame(ts) {
     raf = 0;
-    var dt = last ? Math.min((ts - last) / 1000, 1 / 30) : 1 / 60;
+    var dt = last ? (ts - last) / 1000 : STEP;
     last = ts;
-    if (state === 'play') step(dt);
-    else if (walkIn) {
-      gx += 3.4 * B * dt; phase += 3.4 * B * dt / (1.1 * B);
-      if (gx >= home) { gx = home; walkIn = false; idle(); }
-    }
-    draw();
-    if (state === 'play' || walkIn) raf = requestAnimationFrame(frame);
+    if (dt > 0.1) dt = 0.1;           // a stall or a tab switch never turns into a leap forward
+    if (state === 'play') {
+      acc += dt;
+      var n = 0;
+      while (acc >= STEP && state === 'play') { step(STEP); acc -= STEP; if (++n > 12) { acc = 0; break; } }
+    } else if (state === 'over') hitT += dt;
+    draw(state === 'play' ? acc / STEP : 1);
+    if (state === 'play' || (state === 'over' && hitT < 0.35 && !reduced.matches)) raf = requestAnimationFrame(frame);
   }
   function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
   function halt() { if (raf) cancelAnimationFrame(raf); raf = 0; }
@@ -177,14 +230,21 @@
     state = s;
     box.dataset.state = s;
     btn.textContent = s === 'play' ? 'Jump' : s === 'pause' ? 'Resume' : s === 'over' ? 'Run again' : 'Run';
+    // the agent up by the heading steps aside while he is down here
+    root.classList.toggle('run-on', s !== 'idle');
     label();
   }
+  function passed(n) { return n + (n === 1 ? ' check passed' : ' checks passed'); }
+  function put(el, v) { if (el.textContent !== v) el.textContent = v; }
   function label() {
-    var txt = score + (score === 1 ? ' check passed' : ' checks passed');
-    if (best > 0) txt += ' · best ' + best;
-    if (state === 'pause') txt = 'Paused · ' + txt;
-    if (state === 'idle' && score === 0) txt = best > 0 ? 'Best ' + best : '';
-    if (scoreEl.textContent !== txt) scoreEl.textContent = txt;
+    var top = '', a = '', b = '';
+    if (state === 'play' || state === 'pause') top = passed(score) + (best > 0 ? ' · best ' + best : '');
+    else if (state === 'idle' && best > 0) top = 'Best ' + best;
+    if (state === 'idle') b = 'Press Run to start.';
+    else if (state === 'pause') b = 'Paused. Tap or press Space to go on.';
+    else if (state === 'over') { a = passed(score); b = (newBest ? 'A new best. ' : best ? 'Best ' + best + '. ' : '') + 'Run again when ready.'; }
+    put(scoreEl, top); put(m1, a); put(m2, b);
+    msg.hidden = !b;
   }
   function keepBest() {
     if (score <= best) return;
@@ -192,29 +252,33 @@
     try { localStorage.setItem(KEY, String(best)); } catch (e) {}
   }
   function start() {
-    clearTimeout(idleTimer);
-    walkIn = false; gx = home; y = 0; vy = 0; phase = 0; buffered = 0; look = 0; blink = false;
-    t = 0; speed = 7 * B; obs = []; score = 0;
-    gap = speed * 1.1;
+    vy = 0; buffered = 0; landT = 0; phase = pphase = 0;
+    // he drops in from above the strip; with reduced motion he starts on the ground
+    y = py = reduced.matches ? 0 : H / B + 0.2;
+    t = 0; speed = 7; obs = []; score = 0; dist = pdist = 0; acc = 0;
+    gap = speed * 1.4;
     setState('play');
+    said.textContent = 'Running.';
     kick();
     var r = strip.getBoundingClientRect();     // a run starts where it can be seen
     if (r.top < 0 || r.bottom > innerHeight) strip.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'auto' : 'smooth' });
   }
   function crash(o) {
     endedAt = Date.now();
+    newBest = score > best;
     keepBest();
+    obs = [o];                       // keep only the check that stopped him
+    y = py = 0; vy = 0; pdist = dist; hitT = 0; hitR = -16;
     setState('over');
-    halt(); draw();
-    said.textContent = 'Crashed on a ' + (o.kind === 'timeout' ? 'timeout' : 'failed check') + '. ' +
-      score + (score === 1 ? ' check' : ' checks') + ' passed. Best ' + best + '.';
+    halt(); kick();
+    said.textContent = 'Hit a ' + (o.kind === 'timeout' ? 'timeout' : 'failed check') + '. ' + passed(score) + '. Best ' + best + '.';
   }
-  function stop() {                // Escape: back to the start line
+  function stop(quiet) {             // Escape, or the strip left the screen after a game: back to the start
     keepBest();
-    obs = []; y = 0; vy = 0;
+    obs = []; y = py = 0; vy = 0;
     setState('idle');
-    halt(); draw(); idle();
-    said.textContent = 'Stopped.';
+    halt(); draw(1);
+    if (!quiet) said.textContent = 'Stopped.';
   }
   function pause() {
     if (state !== 'play') return;
@@ -226,22 +290,6 @@
     if (state === 'play') jump();
     else if (state === 'pause') { setState('play'); kick(); }
     else if (fromButton || state === 'idle' || Date.now() - endedAt > 450) start();
-  }
-
-  /* ── idle life: a blink, a glance; nothing moves with reduced motion ── */
-  function idle() {
-    clearTimeout(idleTimer);
-    if (reduced.matches || state !== 'idle' || !visible) return;
-    idleTimer = setTimeout(function () {
-      if (state !== 'idle' || walkIn) return;
-      if (Math.random() < 0.5) {
-        blink = true; draw();
-        setTimeout(function () { blink = false; draw(); idle(); }, 130);
-      } else {
-        look = Math.random() < 0.5 ? -1.3 : 1.3; draw();
-        setTimeout(function () { look = 0; draw(); idle(); }, 900);
-      }
-    }, rnd(2200, 4200));
   }
 
   /* ── input ── */
@@ -261,7 +309,7 @@
   var swallow = false;
   document.addEventListener('keydown', function (e) {
     var k = e.key, tgt = e.target;
-    if (k === 'Escape') { if (state === 'play' || state === 'pause') stop(); return; }
+    if (k === 'Escape') { if (state !== 'idle') stop(); return; }
     if (k !== ' ' && k !== 'Spacebar' && k !== 'ArrowUp') return;
     if (tgt && (tgt.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tgt.tagName))) return;
     // Space and Arrow Up belong to the page unless the game is running or the strip has focus
@@ -274,25 +322,28 @@
     if (swallow && (e.key === ' ' || e.key === 'Spacebar')) { e.preventDefault(); swallow = false; }
   });
 
-  /* ── pause when off screen or the tab is hidden; walk on when first seen ── */
+  /* ── pause when off screen or the tab is hidden ── */
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) {
       var was = visible;
       visible = es[0].isIntersecting;
-      if (!visible) { if (was) pause(); clearTimeout(idleTimer); return; }
-      if (!seen && es[0].intersectionRatio >= 0.5) {
-        seen = true;
-        if (!reduced.matches && state === 'idle') { walkIn = true; gx = -1.2 * B; kick(); return; }
-      }
-      idle();
-    }, { threshold: [0, 0.5] }).observe(strip);
-  } else visible = seen = true;
+      if (!visible && was) { if (state === 'over') stop(true); else pause(); }
+    }, { threshold: 0 }).observe(strip);
+  } else visible = true;
   document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); });
 
   if ('ResizeObserver' in window) new ResizeObserver(size).observe(strip);
   else addEventListener('resize', size);
-  new MutationObserver(function () { ink = getComputedStyle(strip).color; draw(); })
-    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(function () { ink = getComputedStyle(strip).color; spr = {}; draw(1); })
+    .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  window.hxRun = {
+    get state() {
+      var nx = null;
+      for (var i = 0; i < obs.length; i++) { var ox = obs[i].x - dist; if (ox + obs[i].w > X0 - HALF) { nx = { gap: ox - (X0 + HALF), w: obs[i].w, h: obs[i].h }; break; } }
+      return { state: state, score: score, best: best, t: t, dist: dist, y: y, speed: speed, next: nx };
+    }
+  };
 
   size();
   setState('idle');
