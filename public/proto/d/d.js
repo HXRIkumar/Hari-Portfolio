@@ -206,7 +206,7 @@
   function chip(item) {
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'chip'; b.textContent = item.q; b.setAttribute('aria-pressed', 'false');
-    b.addEventListener('click', function () { press(b); render(item); });
+    b.addEventListener('click', function () { press(b); ask(item); });
     item.btn = b;
     return b;
   }
@@ -239,8 +239,30 @@
     var it = match(text);
     if (it && !it.btn) showMore(false);
     press(it ? it.btn : null);
-    render(it || FALLBACK);
+    ask(it || FALLBACK);
   });
+
+  // the agent reads first: its trace lines arrive one by one, then the answer
+  var asking = 0;
+  function ask(item) {
+    var my = ++asking;
+    if (reduced.matches) { render(item); out.removeAttribute('aria-busy'); return; }
+    trace.innerHTML = ''; say.innerHTML = ''; say.classList.remove('show');
+    out.setAttribute('aria-busy', 'true');
+    botReact('think');
+    var i = 0;
+    function next() {
+      if (my !== asking) return;
+      if (i < item.trace.length) {
+        var li = document.createElement('li'); li.textContent = item.trace[i++]; trace.appendChild(li);
+        setTimeout(next, 380); return;
+      }
+      say.innerHTML = item.a; say.classList.add('show');
+      out.removeAttribute('aria-busy');
+      botReact('nod');
+    }
+    setTimeout(next, 180);
+  }
 
   // the answer area keeps the height of its tallest answer, so nothing below it moves
   var lastW = 0;
@@ -254,7 +276,7 @@
     trace.innerHTML = keepT; say.innerHTML = keepS;
     out.style.minHeight = max + 'px';
   }
-  QA[0].btn.click();
+  press(QA[0].btn); render(QA[0]);   // the first answer is already there on arrival
   sizeOut(true);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { sizeOut(true); });
   addEventListener('resize', function () { sizeOut(false); });

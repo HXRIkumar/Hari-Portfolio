@@ -268,7 +268,9 @@ html:not(.js) .run-bar{display:none}
   .js .b i::after{transform:scaleX(0);transition:transform .9s var(--ease) .15s}
   .js .b.mine i::after{transition-delay:0s}
   .js .bars.seen .b i::after{transform:none}
+  .js .trace li,.js .say.show{animation:ask-in .34s var(--ease) both}
 }
+@keyframes ask-in{from{opacity:0;transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
