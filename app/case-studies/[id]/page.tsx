@@ -27,7 +27,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { id } = await params
   const study = studies.find((s) => s.id === id)
   if (!study) return buildMetadata({ title: 'Not found' })
-  return buildMetadata({ title: `${study.title} · ${study.org}`, description: study.summary, path: `/case-studies/${study.id}` })
+  // Keep the full title (plus " — Hari K") within a search result's ~65 characters.
+  const full = `${study.title} · ${study.org}`
+  const title = full.length <= 56 ? full : study.title
+  return buildMetadata({ title, description: study.summary, path: `/case-studies/${study.id}` })
 }
 
 export default async function CaseStudyPage({ params }: Params) {
