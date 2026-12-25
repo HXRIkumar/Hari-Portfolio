@@ -91,25 +91,22 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .bar-cv{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
 
 /* ───────── 1. hero ───────── */
-.hero-in{min-height:100svh;display:flex;flex-direction:column;padding-bottom:clamp(20px,3.5svh,36px)}  /* the onward line and its bot sit clear of the fold */
+.hero-in{min-height:100svh;display:flex;flex-direction:column;padding-bottom:clamp(20px,3.5svh,36px)}
 .top{height:84px;display:flex;align-items:center;gap:clamp(20px,3vw,44px);font-size:16px}
 .top .brand{margin-right:auto}
 .nav{display:flex;gap:clamp(18px,2.4vw,36px)}
 .nav a,.theme{color:var(--soft);transition:color .2s;display:inline-flex;align-items:center;min-height:44px}
 .theme{min-width:2.8em;justify-content:flex-end}
 
-.lead{margin-top:auto;padding:40px 0 clamp(28px,5svh,56px)}
+.lead{margin-block:auto;padding:40px 0 clamp(28px,5svh,56px)}
 .lead .label{margin-bottom:clamp(16px,2.6svh,28px)}
 h1{font:300 clamp(44px,min(11.2vw,19svh),196px)/.9 var(--serif);letter-spacing:-.05em;margin-left:-.04em}
 h1 em{font-style:italic;letter-spacing:-.055em;padding-right:.02em}
-.ship{margin-top:clamp(16px,2.6svh,28px);font:300 clamp(21px,1.9vw,32px)/1.25 var(--serif);letter-spacing:-.02em;max-width:24em}
 .intro{margin-top:28px;font-size:clamp(17px,1.3vw,21px);line-height:1.5;max-width:34em;color:var(--soft);text-wrap:pretty}
 .intro a{color:var(--ink)}
 
-.onward{position:relative;height:calc(40px + var(--bot));display:flex;align-items:flex-start;gap:clamp(24px,4vw,64px);border-bottom:1px solid var(--ink);font-size:16px}
+.onward{height:59px;display:flex;align-items:center;gap:clamp(24px,4vw,64px);border-bottom:1px solid var(--ink);font-size:16px}
 .onward a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
-/* the bot's lane runs under the links, on the line */
-.onward .bot-still{position:absolute;left:calc(var(--bot) * -.19);bottom:calc(var(--bot) * -.09)}
 
 /* ───────── shared section ───────── */
 .sec{padding:clamp(56px,9vw,120px) 0 clamp(72px,10vw,140px);scroll-margin-top:0}
@@ -296,9 +293,8 @@ html:not(.js) .run-bar{display:none}
   .lead{padding:32px 0 24px}
   .lead .label{font-size:13.5px;margin-bottom:16px}
   h1{font-size:18vw;line-height:.92}
-  .ship{margin-top:16px;font-size:21px}
   .intro{margin-top:28px;font-size:17px;color:var(--ink)}
-  .onward{gap:22px;font-size:15px}
+  .onward{height:54px;gap:22px;font-size:15px}
 
   .sec{padding:36px 0 44px}
   .sec-head{padding-top:24px}

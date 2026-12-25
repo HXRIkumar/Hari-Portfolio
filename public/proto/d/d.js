@@ -301,7 +301,7 @@
 
   /* ── the bot: one element that walks the lines as the page scrolls ── */
   var live = false, dirty = true, raf = 0, lastT = 0, idleTimer = 0;
-  var B = 40, VH = 0, top0 = 0, segs = [], seg = null, shown = false, firstShow = true, endSeg = null;
+  var B = 40, VH = 0, top0 = 0, segs = [], seg = null, shown = false, endSeg = null;
   var X = { x: 0, v: 0 }, Ls = { x: 0, v: 0 }, lut = [], L = 0, dots = [], lastOff = -1;
   var rx = 0, rf = 0, dist = 0, still = 9, hop = null, drop = null, leave = null;
   var drawn = false, thinking = false, ptr = null, glance = 0, eyeKey = '', legKey = '';
@@ -341,15 +341,11 @@
     var dir = -1;
     $$('[data-rail]').forEach(function (el) {
       var o, sg = null, cl = el.classList;
-      if (cl.contains('onward') || cl.contains('sec-head')) {
+      if (cl.contains('sec-head')) {
         // a rule across the column; the bot walks it one way, the next one back
         o = offsetIn(el, null); dir = -dir;
         sg = { k: 'rail', y: o[1], x0: o[0] - 0.19 * B, x1: o[0] + el.offsetWidth - 0.81 * B, dir: dir };
-        if (cl.contains('onward')) {
-          var st = offsetIn($('.bot-still', el), null);
-          sg.hero = true; sg.x0 = st[0]; sg.y = st[1] + 0.91 * B;
-        }
-        sg.a = sg.hero ? -1e9 : sg.y - 0.94 * VH;
+        sg.a = sg.y - 0.94 * VH;
       } else if (cl.contains('panel')) {
         o = offsetIn($('.on-panel', el), null);
         sg = { k: 'ask', x0: o[0], y: o[1] + 0.91 * B };
@@ -412,7 +408,7 @@
   // where the bot should stand on a line for this scroll position
   function target(sg, y) {
     if (sg.k === 'rail') {
-      var from = sg.hero ? 0 : sg.a2, span = sg.b2 - from, p = span > 0 ? clamp((y - from) / span, 0, 1) : 1;
+      var from = sg.a2, span = sg.b2 - from, p = span > 0 ? clamp((y - from) / span, 0, 1) : 1;
       if (sg.dir < 0) p = 1 - p;
       return { x: sg.x0 + (sg.x1 - sg.x0) * p, f: sg.y, tilt: 0 };
     }
@@ -431,14 +427,11 @@
     X.x = t.x; X.v = 0; hop = drop = null;
     bot.classList.toggle('deep', sg.k === 'end');
     bot.classList.toggle('on-path', sg.k === 'path');
-    if (firstShow && sg.hero) {                 // on arrival it simply is where the still one was
-      bot.style.transition = 'none';
-      requestAnimationFrame(function () { bot.style.transition = ''; });
-    } else if (near) hop = { t: 0, x: rx, f: rf };
+    if (near) hop = { t: 0, x: rx, f: rf };
     else restart('pop');
     bot.classList.remove('gone');
     if (sg.k === 'end' && !drawn) drop = { h: -0.9 * B, v: 0, n: 0 };
-    seg = sg; shown = true; firstShow = false;
+    seg = sg; shown = true;
   }
   function hide() { shown = false; seg = null; hop = drop = leave = null; bot.classList.add('gone'); }
 
@@ -564,7 +557,7 @@
     if (on === live) return;
     live = on;
     root.classList.toggle('bot-live', on);
-    if (on) { dirty = true; shown = false; seg = null; firstShow = true; bot.classList.add('gone'); idle(); wake(); return; }
+    if (on) { dirty = true; shown = false; seg = null; bot.classList.add('gone'); idle(); wake(); return; }
     if (raf) cancelAnimationFrame(raf);
     raf = 0; clearTimeout(idleTimer); hop = drop = leave = null; thinking = false;
     line.style.strokeDasharray = line.style.strokeDashoffset = '';
