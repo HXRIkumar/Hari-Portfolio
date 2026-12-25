@@ -91,7 +91,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .bar-cv{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}
 
 /* ───────── 1. hero ───────── */
-.hero-in{min-height:100svh;display:flex;flex-direction:column}
+.hero-in{min-height:100svh;display:flex;flex-direction:column;padding-bottom:clamp(20px,3.5svh,36px)}  /* the onward line and its bot sit clear of the fold */
 .top{height:84px;display:flex;align-items:center;gap:clamp(20px,3vw,44px);font-size:16px}
 .top .brand{margin-right:auto}
 .nav{display:flex;gap:clamp(18px,2.4vw,36px)}
