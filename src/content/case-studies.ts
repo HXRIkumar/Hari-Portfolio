@@ -165,7 +165,7 @@ export const caseStudies: CaseStudy[] = [
       { value: '78%', label: 'for a single agent with only a prompt, on the same model and tools' },
     ],
     story: {
-      problem: 'Families share phones. A brother or a parent picks up, and a collections bot tells them about the loan. India’s central bank forbids that, and stricter rules start on 1 January 2027.',
+      problem: 'Families share phones. A spouse or a child picks up, and a collections bot tells them about the loan. India’s central bank forbids that, and stricter rules start on 1 January 2027.',
       built: 'A voice agent that checks who picked up before it says a word about money. It works in English and Hinglish.',
     },
     summary:
@@ -189,7 +189,7 @@ export const caseStudies: CaseStudy[] = [
     card: {
       name: 'Kist',
       line: 'Loan calls that never tell the wrong person about a debt.',
-      story: 'Families share phones. A brother or a parent picks up, and a collections bot tells them about the loan. India’s central bank forbids that, and stricter rules start on 1 January 2027.',
+      story: 'Families share phones. A spouse or a child picks up, and a collections bot tells them about the loan. India’s central bank forbids that, and stricter rules start on 1 January 2027.',
       result: '98% of 50 simulated scenarios handled correctly. A prompt-only agent: 78%.',
       label: '98% vs 78%',
       links: [{ label: 'Code', href: repo.kist }],
