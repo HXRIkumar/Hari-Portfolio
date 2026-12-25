@@ -55,7 +55,7 @@
   if (IO) {
     var rv = new IntersectionObserver(function (es) {
       es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); rv.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -6% 0px' });
+    }, { rootMargin: '0px' });
     $$('.sec-head, .pjs, .bio, .skills, .stop, .edu, .panel, .end-body .wrap > *').forEach(function (el) {
       if (el.getBoundingClientRect().top < innerHeight) return;
       el.classList.add('rv'); rv.observe(el);
@@ -188,6 +188,7 @@
   });
   var chips = $('.chips'), out = $('.out'), trace = $('.trace'), say = $('.say');
   var form = $('.askf'), input = $('#ask-q');
+  if (matchMedia('(max-width:440px)').matches) input.placeholder = input.dataset.short; /* the full prompt clips on phones */
   var FALLBACK = { a: "I only answer from Hari's project results. Try one of these.", trace: ['search results/ · no prepared answer matches'] };
   function render(item) {
     trace.innerHTML = '';
