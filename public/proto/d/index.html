@@ -155,15 +155,17 @@
         </button></h3>
         <div class="pj-body" id="pd-loop"><div class="pj-in">
           <div class="pj-text">
-            <p class="story">Ask an AI to plan a campaign and it will happily invent the numbers behind it.</p>
-            <p>A marketing agent that reads the customer data and proposes one campaign: who to message, where, and what to say. Every number it states is checked against the data, and nothing goes out until a person approves.</p>
+            <p class="story">Marketing teams want an AI that plans campaigns. Left alone, it makes up numbers, picks the wrong customers, or sends a blast nobody signed off. And when the network fails, a message goes out twice or not at all.</p>
+            <p>A small CRM with a marketing agent. It reads the customer data and past results, then proposes one campaign: who to message, on which channel, what to say and what to expect. It has no tool that sends anything. A person approves every send, and a separate service delivers each message exactly once and feeds the results into the next proposal.</p>
             <div class="result">
-              <p class="big"><span class="fig">0 of 953</span> numbers made up across 126 test runs. About $0.002 per request.</p>
+              <p class="big"><span class="fig">0 of 953</span> numbers made up in its final answers. It passed all 126 test runs: 42 cases, three runs each, against the live model.</p>
+              <p class="more">A checker caught 11 made-up numbers in 2 draft answers before anyone saw them. Each request costs about $0.002.</p>
             </div>
-            <p class="note">Demo data is simulated.</p>
+            <p class="tech">TypeScript · Next.js · Postgres · Promptfoo · OpenTelemetry · 329 unit and 40 integration tests · $0.0019 per request on average · p50 3.54 s, p95 10.54 s</p>
+            <p class="note">The brand, its customers and the channels are simulated.</p>
           </div>
           <figure class="clip" data-clip="loop"></figure>
-          <p class="links"><a href="https://github.com/HXRIkumar/loopwise">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://xeno-loop-crm.vercel.app/login">Open the demo<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+          <p class="links"><a href="https://github.com/HXRIkumar/loopwise">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://github.com/HXRIkumar/loopwise/tree/main/apps/crm/evals/history">See the test runs<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://xeno-loop-crm.vercel.app/login">Open the demo<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
         </div></div>
       </li>
 
