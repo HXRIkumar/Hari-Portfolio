@@ -150,9 +150,14 @@ h1 em{font-style:italic;letter-spacing:-.055em;padding-right:.02em}
 .b.mine i::after{background:var(--ink)}
 .clip{grid-area:clip;margin:0;align-self:start}
 .clip:empty{display:none}
+.media{position:relative;display:block}
 .clip video,.clip img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--rule);background:var(--panel)}
 .clip.tall{max-width:380px}
 .clip figcaption{margin-top:10px;font:400 13px/1.5 var(--mono);color:var(--soft)}
+/* the poster waits; the video loads only when this is pressed */
+.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;border-radius:999px;
+  background:var(--text);color:var(--paper);font-size:15px;font-weight:500;box-shadow:0 2px 10px rgb(0 0 0 / 18%)}
+.play svg{width:16px;height:16px}
 .links{grid-area:links;display:flex;flex-wrap:wrap;gap:0 28px;margin-top:14px}
 .links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:1px;text-underline-offset:.24em}
 

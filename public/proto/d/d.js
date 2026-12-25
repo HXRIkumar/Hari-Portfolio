@@ -81,33 +81,36 @@
     checkmate: { video: 'checkmate.mp4', poster: 'checkmate-poster.webp', w: 800, h: 450, alt: 'Overhead phone footage of a packing table: CHECKMATE flags sticky notes and moong dal placed in the wrong boxes, tells the packer which box each belongs in, and confirms the fixes.' },
     secondpass: { video: 'secondpass.mp4', poster: 'secondpass-poster.webp', w: 960, h: 592, alt: 'One rejected invoice handled by a plain AI agent, which fills in a licence from a different company, and by Second Pass, whose checker refuses the unproven value and asks a person, ending with the scores on 248 synthetic rejected invoices.' }
   };
-  var vids = IO ? new IntersectionObserver(function (es) {
-    es.forEach(function (en) {
-      var v = en.target;
-      if (en.isIntersecting && !reduced.matches && v.closest('.pj.open')) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-      else v.pause();
-    });
-  }, { threshold: 0.35 }) : null;
+  // the poster shows until the reader presses play; nothing loads or plays before that
   function buildClip(fig) {
     var c = CLIPS[fig.dataset.clip];
     if (!c || fig.firstChild) return;
     var el;
     if (c.video) {
+      var box = document.createElement('div'), btn = document.createElement('button');
+      box.className = 'media';
       el = document.createElement('video');
       el.preload = 'none'; el.playsInline = true; el.setAttribute('playsinline', '');
-      el.poster = M + c.poster; el.src = M + c.video;
-      if (c.sound || reduced.matches) el.controls = true;
+      el.poster = M + c.poster;
       if (!c.sound) { el.muted = true; el.loop = true; el.setAttribute('muted', ''); }
       el.setAttribute('aria-label', c.alt);
+      el.width = c.w; el.height = c.h;
+      btn.type = 'button'; btn.className = 'play';
+      btn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 2.6v10.8L13 8z" fill="currentColor"/></svg>Play';
+      btn.setAttribute('aria-label', 'Play the ' + $('.pj-name', fig.closest('.pj')).textContent + ' clip' + (c.sound ? ', with sound' : ''));
+      btn.addEventListener('click', function () {
+        el.src = M + c.video; el.controls = true; btn.remove(); el.focus();
+        var pr = el.play(); if (pr && pr.catch) pr.catch(function () {});
+      });
+      box.appendChild(el); box.appendChild(btn); fig.appendChild(box);
     } else {
       el = document.createElement('img');
-      el.src = M + c.image; el.alt = c.alt; el.decoding = 'async';
+      el.src = M + c.image; el.alt = c.alt; el.decoding = 'async'; el.loading = 'lazy';
+      el.width = c.w; el.height = c.h;
+      fig.appendChild(el);
     }
-    el.width = c.w; el.height = c.h;
-    fig.appendChild(el);
     if (c.h > c.w) fig.classList.add('tall');
     if (c.caption) { var cap = document.createElement('figcaption'); cap.textContent = c.caption; fig.appendChild(cap); }
-    if (c.video && !c.sound && vids) vids.observe(el);
   }
 
   /* ── work: one open at a time, the page never jumps ── */
