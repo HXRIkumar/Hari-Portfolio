@@ -7,7 +7,7 @@ import { Menu, X } from 'lucide-react'
 import { navSections } from '@/content/site'
 import { cn } from '@/lib/utils/cn'
 
-/** Accessible mobile disclosure menu (the OS menubar on small screens). */
+/** Accessible mobile disclosure menu for the top bar. */
 export function MobileNav() {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
@@ -41,18 +41,18 @@ export function MobileNav() {
         aria-controls="mobile-menu"
         aria-label={open ? 'Close menu' : 'Open menu'}
         onClick={() => setOpen((v) => !v)}
-        className="grid size-9 place-items-center rounded-[var(--radius-sm)] border border-border bg-surface-2 text-fg-muted transition-colors hover:text-fg"
+        className="-mr-2.5 grid size-11 place-items-center rounded-full text-fg transition-colors hover:bg-white/5"
       >
-        {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
+        {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
       </button>
 
       {open && (
         <div
           id="mobile-menu"
           ref={panelRef}
-          className="panel absolute inset-x-4 top-[4.5rem] z-50 rounded-[var(--radius-lg)] p-2"
+          className="topbar__menu"
         >
-          <ul className="flex flex-col">
+          <ul className="page-container flex flex-col divide-y divide-white/[0.06]">
             {navSections.map((s) => {
               const isAnchor = s.href.includes('#')
               const active = !isAnchor && (pathname === s.href || pathname.startsWith(`${s.href}/`))
@@ -62,11 +62,8 @@ export function MobileNav() {
                     href={s.href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex items-center justify-between rounded-[var(--radius-sm)] px-4 py-3',
-                      'font-mono text-xs uppercase tracking-[0.12em] transition-colors',
-                      active
-                        ? 'bg-surface-2 text-fg'
-                        : 'text-fg-subtle hover:bg-surface-2 hover:text-fg',
+                      'flex min-h-12 items-center px-1 text-lg transition-colors',
+                      active ? 'text-fg' : 'text-fg-muted hover:text-fg',
                     )}
                   >
                     {s.label}

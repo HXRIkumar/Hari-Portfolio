@@ -33,9 +33,8 @@ export const siteConfig = {
 /** Document-route navigation. The immersive studio has its own menu and dock. */
 export const navSections = [
   { id: 'work', label: 'Work', href: '/#work' },
-  { id: 'open-source', label: 'Open source', href: '/#open-source' },
+  { id: 'experience', label: 'Experience', href: '/#experience' },
   { id: 'contact', label: 'Contact', href: '/#contact' },
-  { id: 'projects', label: 'All projects', href: '/work' },
 ] as const
 
 export type NavSection = (typeof navSections)[number]

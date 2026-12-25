@@ -5,11 +5,11 @@ import { usePathname } from 'next/navigation'
 import { navSections } from '@/content/site'
 import { cn } from '@/lib/utils/cn'
 
-/** Client island: workspace nav with active-route highlighting (aria-current). */
+/** Client island: top-bar links with active-route highlighting (aria-current). */
 export function NavLinks() {
   const pathname = usePathname()
   return (
-    <ul className="flex items-center gap-1">
+    <ul className="flex items-center gap-2">
       {navSections.map((s) => {
         // Section anchors (/#work) are in-page jumps, never "the current page";
         // only real routes get aria-current.
@@ -21,16 +21,16 @@ export function NavLinks() {
               href={s.href}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'relative inline-flex items-center rounded-[var(--radius-sm)] px-3 py-1.5',
-                'font-mono text-xs uppercase tracking-[0.12em] transition-colors duration-200',
-                active ? 'text-fg' : 'text-fg-subtle hover:text-fg-muted',
+                'relative inline-flex min-h-11 items-center px-3',
+                'text-sm transition-colors duration-200',
+                active ? 'text-fg' : 'text-fg-muted hover:text-fg',
               )}
             >
               {s.label}
               {active && (
                 <span
                   aria-hidden
-                  className="absolute inset-x-3 -bottom-px h-px bg-accent"
+                  className="absolute inset-x-3 bottom-2 h-px bg-accent"
                 />
               )}
             </Link>
