@@ -49,9 +49,30 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 /* links inside running text */
 .intro a,.say a,.qa a,.next a{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:1px;text-underline-offset:.2em}
 
-/* the still bot (the walking one comes later) */
+/* the still bot: shown without scripts or motion; the walking bot takes its place otherwise */
 .bot-still{display:block;width:var(--bot);height:var(--bot);color:var(--ink);flex:none;pointer-events:none}
 .bot-still svg{display:block;width:100%;height:100%}
+.bot-live .bot-still{visibility:hidden}
+
+/* the walking bot: one fixed element, moved by transform only */
+.bot{display:none;position:fixed;left:0;top:0;z-index:15;width:var(--bot);height:var(--bot);color:var(--text);pointer-events:none;will-change:transform;transition:opacity .22s}
+.bot-live .bot{display:block}
+.bot.gone{opacity:0}
+.bot.deep{color:var(--deep-text)}
+.bot-in,.bot-fx{display:block;width:100%;height:100%;transform-origin:50% 91%}
+.bot-fx{overflow:visible}
+.bot .bf{fill:var(--paper);display:none}
+.bot.on-path .bf{display:inline}
+.bot .be{transform-box:fill-box;transform-origin:center}
+.bot.blink .be{transform:scaleY(.12)}
+.bot-fx.pop{animation:bot-pop .34s var(--ease)}
+.bot-fx.nod{animation:bot-nod .62s ease-in-out}
+.bot-fx.land{animation:bot-land .34s var(--ease)}
+.bot.think .be-think{animation:bot-think .76s ease-in-out infinite}
+@keyframes bot-pop{from{opacity:0;transform:translateY(6px) scale(.8)}}
+@keyframes bot-nod{0%,44%,100%{transform:none}22%{transform:scaleY(.86)}66%{transform:scaleY(.9)}}
+@keyframes bot-land{0%{transform:none}35%{transform:scale(1.06,.84)}100%{transform:none}}
+@keyframes bot-think{0%,100%{transform:translateX(-1.5px)}50%{transform:translateX(1.5px)}}
 
 /* brand */
 .brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--ink)}
@@ -85,9 +106,10 @@ h1 em{font-style:italic;letter-spacing:-.055em;padding-right:.02em}
 .intro{margin-top:28px;font-size:clamp(17px,1.3vw,21px);line-height:1.5;max-width:34em;color:var(--soft);text-wrap:pretty}
 .intro a{color:var(--ink)}
 
-.onward{height:72px;display:flex;align-items:center;gap:clamp(24px,4vw,64px);border-bottom:1px solid var(--ink);font-size:16px}
+.onward{position:relative;height:calc(40px + var(--bot));display:flex;align-items:flex-start;gap:clamp(24px,4vw,64px);border-bottom:1px solid var(--ink);font-size:16px}
 .onward a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
-.onward .bot-still{align-self:flex-end;margin:0 calc(clamp(0px,1.4vw,24px)) calc(var(--bot) * -.09) 0}
+/* the bot's lane runs under the links, on the line */
+.onward .bot-still{position:absolute;left:calc(var(--bot) * -.19);bottom:calc(var(--bot) * -.09)}
 
 /* ───────── shared section ───────── */
 .sec{padding:clamp(56px,9vw,120px) 0 clamp(72px,10vw,140px);scroll-margin-top:0}
@@ -173,6 +195,8 @@ html:not(.js) .path{--a:0px}
 .did{margin-top:12px;font-size:16px;line-height:1.5;text-wrap:pretty}
 .tags{margin-top:10px;font:400 13px/1.6 var(--mono);color:var(--soft)}
 .next .dot{background:var(--bg)}
+.bot-live .dot{background:var(--bg);transition:background-color .3s}
+.bot-live .dot.lit{background:var(--ink)}
 .next h3 a{text-decoration-thickness:1px;display:inline-block;padding:9px 0;margin:-9px 0}
 .stop:not(:last-child){padding-bottom:8px}
 .edu{margin-top:clamp(48px,6vw,80px);padding-top:18px;border-top:1px solid var(--rule);font:400 13px/1.6 var(--mono);color:var(--soft)}
@@ -212,6 +236,8 @@ html:not(.js) .path{--a:0px}
 .u{position:relative;display:inline-block;white-space:nowrap}
 .uline{position:absolute;left:-.02em;bottom:-.1em;width:calc(100% + .78em);height:.17em;overflow:visible}
 .uline path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.bot-live .uline{clip-path:inset(-8px -8px -8px 100%);transition:clip-path .8s var(--ease)}
+.bot-live .uline.drawn{clip-path:inset(-8px)}
 .on-line{position:absolute;right:calc(-.78em + 2px);bottom:calc(-.1em + .17em * .62 - var(--bot) * .09)}
 .hire{margin-top:clamp(36px,4vw,56px);font-size:clamp(18px,1.5vw,22px);color:var(--soft)}
 .reach{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
@@ -268,8 +294,7 @@ html:not(.js) .run-bar{display:none}
   h1{font-size:18vw;line-height:.92}
   .ship{margin-top:16px;font-size:21px}
   .intro{margin-top:28px;font-size:17px;color:var(--ink)}
-  .onward{height:56px;gap:22px;font-size:15px}
-  .onward .bot-still{margin-right:0}
+  .onward{gap:22px;font-size:15px}
 
   .sec{padding:36px 0 44px}
   .sec-head{padding-top:24px}
