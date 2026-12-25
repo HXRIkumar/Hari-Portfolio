@@ -3,65 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hari K · AI engineer</title>
-<meta name="description" content="Hari K builds AI agents and fine-tunes open models for them. Six projects, each scored against a baseline.">
+<title>Hari K · AI Engineer</title>
+<meta name="description" content="AI Engineer in Chennai. Hari K builds AI agents that finish the job, fine-tunes open models for them, and checks every result against a baseline.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f2f1ec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 48 44'%3E%3Crect x='-6' y='-6' width='48' height='44' rx='9' fill='%23f2f1ec'/%3E%3Cpath d='M5 3v26M19 3v26M5 16h14M31 3 19 16l12 13' fill='none' stroke='%2314151a' stroke-width='3.4'/%3E%3C/svg%3E">
 <script>
 (function () {
-  try {
-    var t = localStorage.getItem('hxri-theme');
-    if (t === 'dark') {
-      document.documentElement.dataset.theme = 'dark';
-      document.querySelector('meta[name="theme-color"]').content = '#101114';
-    }
-  } catch (e) {}
+  var d = document.documentElement, t = null;
+  d.className = 'js';
+  try { t = localStorage.getItem('hxri-theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  d.dataset.theme = t;
+  if (t === 'dark') document.querySelector('meta[name="theme-color"]').content = '#101114';
 })();
 </script>
 <link rel="preload" href="/proto/fonts/roboto-serif-display-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/proto/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/proto/fonts/roboto-serif-display-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/proto/d/d.css">
-<noscript><style>.projects{display:block}.detail[hidden]{display:flex}.ask,.theme,.top nav a[href="#ask"],.onward a[href="#ask"]{display:none}</style></noscript>
+<noscript><style>.theme,.bar,.askui{display:none}</style></noscript>
 </head>
 <body>
 
 <svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
-  <symbol id="ne" viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.25"/></symbol>
-  <symbol id="dn" viewBox="0 0 16 16"><path d="M8 3v10M3.5 8.5L8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.25"/></symbol>
+  <symbol id="ne" viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="dn" viewBox="0 0 16 16"><path d="M8 3v10M3.5 8.5L8 13l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="hk" viewBox="0 0 36 32"><path d="M5 3v26M19 3v26M5 16h14M31 3 19 16l12 13" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="miter"/></symbol>
+  <symbol id="bot" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6H6v17h4M22 6h4v17h-4"/><path d="M13 12.5v4M19 12.5v4" stroke-width="2.8"/><path d="M11 23v5M21 23v5"/></g></symbol>
 </svg>
 
 <a class="skip" href="#work">Skip to the work</a>
 
+<!-- slim bar once the hero has scrolled away -->
+<div class="bar" aria-hidden="true">
+  <div class="wrap bar-in">
+    <a class="brand" href="#top" tabindex="-1"><svg class="hk"><use href="#hk"/></svg><span>Hari K</span></a>
+    <span class="bar-where"></span>
+    <a class="bar-cv" href="/Hari-K-Resume.pdf" tabindex="-1">Résumé<svg class="i"><use href="#ne"/></svg></a>
+  </div>
+</div>
+
 <main>
+
 <!-- 1. Hero -->
 <div class="hero" id="top">
-  <canvas class="logs" aria-hidden="true"></canvas>
-  <canvas class="veil" aria-hidden="true"></canvas>
-  <div class="frame">
+  <div class="wrap hero-in">
     <header class="top">
-      <a class="mark" href="#top" aria-label="Hari K, back to top">Hari K</a>
-      <nav aria-label="Sections">
+      <a class="brand" href="#top" aria-label="Hari K, back to top"><svg class="hk" aria-hidden="true" focusable="false"><use href="#hk"/></svg><span>Hari K</span></a>
+      <nav class="nav" aria-label="Sections">
         <a href="#work">Work</a>
-        <a href="#about">About</a>
+        <a href="#experience">Experience</a>
         <a href="#ask">Ask</a>
         <a href="#contact">Contact</a>
-        <a href="/Hari-K-Resume.pdf">Résumé<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
+        <a class="cv" href="/Hari-K-Resume.pdf">Résumé<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
       </nav>
       <button class="theme" type="button">Dark</button>
     </header>
 
     <div class="lead">
+      <p class="label">AI Engineer · Chennai</p>
       <h1>I build AI agents <br class="wide">that <em>finish</em> the job.</h1>
-      <div class="under">
-        <p class="intro">I'm Hari, an AI engineer in Chennai. My support agent
-          <a href="https://github.com/HXRIkumar/switchboard">solves 83.2% of unseen τ²-bench tasks</a>;
-          a single agent on the same model solves 70.0%. I build the agents,
-          <a href="#about">fine-tune open models for them</a>, and score every agent against a baseline.</p>
-      </div>
+      <p class="ship">I ship LLM features and customer integrations to production.</p>
+      <p class="intro">I'm Hari, an AI engineer in Chennai. My support agent
+        <a href="https://github.com/HXRIkumar/switchboard">solves 83.2% of unseen τ²-bench tasks</a>;
+        a single agent on the same model solves 70.0%. I build the agents,
+        <a href="#about" data-go>fine&#8209;tune open models for them</a>, and score every agent against a baseline.</p>
     </div>
 
-    <nav class="onward" aria-label="On this page">
+    <nav class="onward" aria-label="On this page" data-rail>
+      <span class="bot-still" aria-hidden="true"><svg><use href="#bot"/></svg></span>
       <a href="#work"><span class="lg">See the work</span><span class="sm">Work</span><svg class="i" aria-hidden="true" focusable="false"><use href="#dn"/></svg></a>
       <a href="#ask">Ask my agent<svg class="i" aria-hidden="true" focusable="false"><use href="#dn"/></svg></a>
       <a href="#contact"><span class="lg">Get in touch</span><span class="sm">Contact</span><svg class="i" aria-hidden="true" focusable="false"><use href="#dn"/></svg></a>
@@ -70,167 +81,318 @@
 </div>
 
 <!-- 2. Work -->
-<section class="screen work" id="work" aria-labelledby="work-h">
-  <div class="head">
-    <h2 id="work-h">Six projects. Six baselines beaten.</h2>
-    <p>Every result links to the repository it came from.</p>
-  </div>
+<section class="sec work" id="work" data-name="Work" aria-labelledby="work-h">
+  <div class="wrap">
+    <div class="sec-head" data-rail>
+      <p class="label">Work</p>
+      <h2 id="work-h">Six projects. Each with a result you can check.</h2>
+    </div>
 
-  <div class="projects">
+    <ol class="pjs">
 
-    <button class="pj" type="button" aria-expanded="true" aria-controls="p-switchboard">
-      <span class="pj-name">Switchboard</span><span class="pj-fig">83.2%</span>
-    </button>
-    <article class="detail" id="p-switchboard">
-      <h3>A support agent that checks every policy step before a hand-over.</h3>
-      <figure class="score">
-        <div class="row mine"><span class="who">Switchboard</span><span class="bar" style="--v:.832"></span><span class="num">83.2%</span></div>
-        <div class="row"><span class="who">Single agent, same model and tools</span><span class="bar" style="--v:.70"></span><span class="num">70.0%</span></div>
-        <figcaption>Unseen τ²-bench support tasks solved</figcaption>
-      </figure>
-      <p>Policy checks in code, and a Go gateway that adds 1.7 ms at p50. In telecom it solves 89.4% of tasks, against 63.1% for the single agent. My fine-tuned Qwen3.5-2B picks the human agent’s action in 83.3% of unseen support chats; GPT-6 Luna gets 72.0%.</p>
-      <p class="stack">Python · LangGraph · FastMCP · Go · Kafka · Kubernetes · LoRA · GRPO</p>
-      <p class="links"><a href="https://github.com/HXRIkumar/switchboard">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://github.com/HXRIkumar/LLM-Gateway">See the gateway<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
-    </article>
+      <li class="pj">
+        <h3><button class="pj-row" type="button" aria-expanded="false" aria-controls="pd-switchboard">
+          <span class="pj-name">Switchboard</span><span class="pj-line">A support agent that stops giving up.</span><span class="pj-fig">83% vs 70%</span>
+        </button></h3>
+        <div class="pj-body" id="pd-switchboard"><div class="pj-in">
+          <div class="pj-text">
+            <p class="story">Support bots hand customers to a human too early. In 40 of 41 failed chats, the rulebook still had steps left.</p>
+            <p>An agent that cannot hand off until a second read of the policy confirms nothing is left. Beside it runs my fine&#8209;tuned 2B model, small enough for a laptop.</p>
+            <div class="result">
+              <p class="big"><span class="fig">83%</span> of 100 unseen tasks solved. A single agent on the same model: 70%.</p>
+              <div class="bars">
+                <p class="b mine" style="--v:.832"><span class="who">Switchboard</span><span class="n">83%</span><i></i></p>
+                <p class="b" style="--v:.70"><span class="who">Single agent, same model</span><span class="n">70%</span><i></i></p>
+              </div>
+              <p class="more">My fine&#8209;tuned model handles 66% of support actions alone and gets 94% right, in recorded support chats. It beat GPT-6 Luna at picking the next support action.</p>
+            </div>
+            <p class="tech">Exact figures: 83.2% vs 70.0% on τ²-bench, a public support benchmark · Qwen3.5-2B fine&#8209;tuned on 4,000 support chats on an NVIDIA A100 80 GB · 65.7% of actions alone, 93.9% of those right · next action 83.3% vs GPT-6 Luna 72.0%</p>
+          </div>
+          <figure class="clip" data-clip="switchboard"></figure>
+          <p class="links"><a href="https://github.com/HXRIkumar/switchboard">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://huggingface.co/HariXsumathi/switchboard-2b">See the model<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+        </div></div>
+      </li>
 
-    <button class="pj" type="button" aria-expanded="false" aria-controls="p-loopwise">
-      <span class="pj-name">Loopwise</span><span class="pj-fig">0 of 953</span>
-    </button>
-    <article class="detail" id="p-loopwise" hidden>
-      <h3>A CRM agent with zero made-up numbers.</h3>
-      <figure class="score">
-        <div class="row mine"><span class="who">Loopwise, after its checks</span><span class="bar" style="--v:0"></span><span class="num">0</span></div>
-        <div class="row"><span class="who">The model's raw drafts</span><span class="bar" style="--v:1"></span><span class="num">11</span></div>
-        <figcaption>Numbers with no source across 126 live runs (953 in final answers). Lower is better.</figcaption>
-      </figure>
-      <p>It proposes campaigns, traces every number to a tool result, and sends only after a person approves. 126 of 126 live eval runs passed, at $0.0019 a request.</p>
-      <p class="stack">TypeScript · Next.js · Prisma · Postgres · pg-boss · Promptfoo · OpenTelemetry · MCP</p>
-      <p class="links"><a href="https://github.com/HXRIkumar/loopwise">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
-    </article>
+      <li class="pj">
+        <h3><button class="pj-row" type="button" aria-expanded="false" aria-controls="pd-kist">
+          <span class="pj-name">Kist</span><span class="pj-line">Loan calls that never tell the wrong person about a debt.</span><span class="pj-fig">98% vs 78%</span>
+        </button></h3>
+        <div class="pj-body" id="pd-kist"><div class="pj-in">
+          <div class="pj-text">
+            <p class="story">Families share phones. A spouse or a child picks up, and a collections bot tells them about the loan. India's central bank forbids that, and stricter rules start on 1 January 2027.</p>
+            <p>A voice agent that checks who picked up before it says a word about money. It works in English and Hinglish.</p>
+            <div class="result">
+              <p class="big"><span class="fig">98%</span> of 50 simulated call scenarios handled correctly. A prompt-only agent: 78%.</p>
+              <div class="bars">
+                <p class="b mine" style="--v:.98"><span class="who">Kist</span><span class="n">98%</span><i></i></p>
+                <p class="b" style="--v:.78"><span class="who">Prompt-only agent</span><span class="n">78%</span><i></i></p>
+              </div>
+            </div>
+          </div>
+          <figure class="clip" data-clip="kist"></figure>
+          <p class="links"><a href="https://github.com/HXRIkumar/kist">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+        </div></div>
+      </li>
 
-    <button class="pj" type="button" aria-expanded="false" aria-controls="p-kwtl">
-      <span class="pj-name">Knowing When to Look</span><span class="pj-fig">57.1%</span>
-    </button>
-    <article class="detail" id="p-kwtl" hidden>
-      <h3>Day-one ranking of the CVEs attackers go on to use.</h3>
-      <figure class="score">
-        <div class="row mine"><span class="who">My ranker</span><span class="bar" style="--v:.571"></span><span class="num">57.1%</span></div>
-        <div class="row"><span class="who">CVSS</span><span class="bar" style="--v:.391"></span><span class="num">39.1%</span></div>
-        <div class="row"><span class="who">EPSS</span><span class="bar" style="--v:.257"></span><span class="num">25.7%</span></div>
-        <figcaption>Later-attacked CVEs placed in the top 5% on day one</figcaption>
-      </figure>
-      <p>A day-one ranker plus an LLM agent that re-reads the top of the list. AUC 0.909, against 0.797 for CVSS.</p>
-      <p class="stack">Python · scikit-learn · pandas · LangGraph</p>
-      <p class="links"><a href="https://github.com/HXRIkumar/knowing-when-to-look">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://hxrikumar.github.io/knowing-when-to-look/">Open it live<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
-    </article>
+      <li class="pj">
+        <h3><button class="pj-row" type="button" aria-expanded="false" aria-controls="pd-rootline">
+          <span class="pj-name">Rootline</span><span class="pj-line">An agent that fixes a broken system and undoes its own wrong fix.</span><span class="pj-fig">4 of 4</span>
+        </button></h3>
+        <div class="pj-body" id="pd-rootline"><div class="pj-in">
+          <div class="pj-text">
+            <p class="story">When a system breaks, dozens of alerts fire at once and someone has to find the one change that caused it.</p>
+            <p>Agents that find the change that caused the breakdown, show the evidence, and propose undoing it. A person approves the fix, and it is taken back automatically if it does not help.</p>
+            <div class="result">
+              <p class="big"><span class="fig">4 of 4</span> breakdowns repaired in live tests on a 12-service test shop.</p>
+            </div>
+          </div>
+          <figure class="clip" data-clip="rootline"></figure>
+          <p class="links"><a href="https://github.com/HXRIkumar/rootline">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+        </div></div>
+      </li>
 
-    <button class="pj" type="button" aria-expanded="false" aria-controls="p-rootline">
-      <span class="pj-name">Rootline</span><span class="pj-fig">77.8%</span>
-    </button>
-    <article class="detail" id="p-rootline" hidden>
-      <h3>An incident agent that names the cause.</h3>
-      <figure class="score">
-        <div class="row mine"><span class="who">Rootline</span><span class="bar" style="--v:.778"></span><span class="num">77.8%</span></div>
-        <div class="row"><span class="who">Constant guess</span><span class="bar" style="--v:.417"></span><span class="num">41.7%</span></div>
-        <figcaption>Right root cause on ITBench incidents</figcaption>
-      </figure>
-      <p>One failure fires twenty alerts, and nineteen are consequences. A Go tool server over MCP and gRPC, a Kafka correlator and a LangGraph investigator find the one that matters. 0 of 45 injection attacks worked, and 4 of 4 live faults were named.</p>
-      <p class="stack">Go · Python · Kafka · MCP · gRPC · LangGraph · Neo4j · Kubernetes</p>
-      <p class="links"><a href="https://github.com/HXRIkumar/rootline">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
-    </article>
+      <li class="pj">
+        <h3><button class="pj-row" type="button" aria-expanded="false" aria-controls="pd-loop">
+          <span class="pj-name">Loop</span><span class="pj-line">A marketing co-pilot that never makes up a number.</span><span class="pj-fig">0 of 953</span>
+        </button></h3>
+        <div class="pj-body" id="pd-loop"><div class="pj-in">
+          <div class="pj-text">
+            <p class="story">Ask an AI to plan a campaign and it will happily invent the numbers behind it.</p>
+            <p>A marketing agent that reads the customer data and proposes one campaign: who to message, where, and what to say. Every number it states is checked against the data, and nothing goes out until a person approves.</p>
+            <div class="result">
+              <p class="big"><span class="fig">0 of 953</span> numbers made up across 126 test runs. About $0.002 per request.</p>
+            </div>
+            <p class="note">Demo data is simulated.</p>
+          </div>
+          <figure class="clip" data-clip="loop"></figure>
+          <p class="links"><a href="https://github.com/HXRIkumar/loopwise">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://xeno-loop-crm.vercel.app/login">Open the demo<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+        </div></div>
+      </li>
 
-    <button class="pj" type="button" aria-expanded="false" aria-controls="p-kist">
-      <span class="pj-name">Kist</span><span class="pj-fig">93%</span>
-    </button>
-    <article class="detail" id="p-kist" hidden>
-      <h3>Hinglish loan calls with zero debt leaks.</h3>
-      <figure class="score">
-        <div class="row mine"><span class="who">Kist</span><span class="bar" style="--v:.93"></span><span class="num">93%</span></div>
-        <div class="row"><span class="who">Prompt-only agent</span><span class="bar" style="--v:.73"></span><span class="num">73%</span></div>
-        <figcaption>15 held-back simulated calls handled</figcaption>
-      </figure>
-      <p>On a shared phone a spouse may answer a reminder call, so the model hears about the loan only after the caller's identity is confirmed. 0 of 36 wrong-person calls leaked the debt.</p>
-      <p class="stack">Python · LiveKit · WebRTC · Sarvam · Postgres · OpenTelemetry</p>
-      <p class="links"><a href="https://github.com/HXRIkumar/kist">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
-    </article>
+      <li class="pj">
+        <h3><button class="pj-row" type="button" aria-expanded="false" aria-controls="pd-checkmate">
+          <span class="pj-name">CHECKMATE</span><span class="pj-line">Catches an item going into the wrong box.</span><span class="pj-fig">3 of 3</span>
+        </button></h3>
+        <div class="pj-body" id="pd-checkmate"><div class="pj-in">
+          <div class="pj-text">
+            <p class="story">In a warehouse, a scanner knows an item was scanned. It does not know which box the item went into.</p>
+            <p>An overhead camera that watches the packing table and raises an alarm when an item lands in the wrong box, naming the product and the box it belongs in.</p>
+            <div class="result">
+              <p class="big"><span class="fig">3 of 3</span> wrong-box placements caught on real phone footage. Scan counts alone caught 0. The alarm comes in under half a second.</p>
+            </div>
+          </div>
+          <figure class="clip" data-clip="checkmate"></figure>
+          <p class="links"><a href="https://github.com/HXRIkumar/checkmate">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+        </div></div>
+      </li>
 
-    <button class="pj" type="button" aria-expanded="false" aria-controls="p-agentproof">
-      <span class="pj-name">AgentProof</span><span class="pj-fig">50 of 64</span>
-    </button>
-    <article class="detail" id="p-agentproof" hidden>
-      <h3>A local model answers, and every quote is checked.</h3>
-      <figure class="score">
-        <div class="row mine"><span class="who">AgentProof</span><span class="bar" style="--v:.781"></span><span class="num">50 of 64</span></div>
-        <div class="row"><span class="who">The local model alone</span><span class="bar" style="--v:.594"></span><span class="num">38 of 64</span></div>
-        <figcaption>QA and extraction cases answered correctly</figcaption>
-      </figure>
-      <p>Qwen3.5-4B on MLX drafts the answer, code checks every quotation word for word, and the hard cases escalate to a hosted model.</p>
-      <p class="stack">Qwen3.5-4B · MLX · LangGraph · FastAPI · Pydantic · Sentence Transformers · React</p>
-      <p class="links"><a href="https://github.com/HXRIkumar/AgentProof">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://hxrikumar.github.io/AgentProof/">Open it live<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
-    </article>
+      <li class="pj">
+        <h3><button class="pj-row" type="button" aria-expanded="false" aria-controls="pd-secondpass">
+          <span class="pj-name">Second Pass</span><span class="pj-line">Fixes rejected tax invoices, and writes no value it cannot prove.</span><span class="pj-fig">230 of 248</span>
+        </button></h3>
+        <div class="pj-body" id="pd-secondpass"><div class="pj-in">
+          <div class="pj-text">
+            <p class="story">A tax network rejects an invoice because a detail is missing. Someone has to find the right value and resend it. I tested the official check and found a tax number copied from a different company still passed, 100 times out of 100.</p>
+            <p>An agent that may write a value only when it can show where it came from. A separate checker with no AI opens that proof. What it cannot prove becomes a question for a person.</p>
+            <div class="result">
+              <p class="big"><span class="fig">230 of 248</span> unseen rejected invoices fixed, with no false value written. A plain AI agent with the same model fixed 97 and wrote 16 false values.</p>
+              <div class="bars">
+                <p class="b mine" style="--v:.927"><span class="who">Second Pass</span><span class="n">230 of 248</span><i></i></p>
+                <p class="b" style="--v:.391"><span class="who">Plain AI agent, same model</span><span class="n">97 of 248</span><i></i></p>
+              </div>
+            </div>
+            <p class="note">Test data is synthetic, built on the real UAE e&#8209;invoice rules.</p>
+          </div>
+          <figure class="clip" data-clip="secondpass"></figure>
+          <p class="links"><a href="https://github.com/HXRIkumar/secondpass">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+        </div></div>
+      </li>
 
+    </ol>
   </div>
 </section>
 
 <!-- 3. About -->
-<section class="screen about" id="about" aria-labelledby="about-h">
-  <div class="about-grid">
-    <div class="bio">
-      <h2 id="about-h">I build agents for support desks, CRMs, Kubernetes clusters and phone calls, and I fine-tune open models for them.</h2>
-      <p>I fine-tune Qwen3.5 models with LoRA on an A100. My 2B, trained for 20 minutes on 4,000 real support chats, beats GPT-6 Luna at choosing the agent’s next action and runs on a MacBook in 1.3 GB. On benchmarks I hold back a test set, write the target down first and run the test once.</p>
-      <p>I've worked at four companies, and I'm open to full-time AI engineering roles.</p>
+<section class="sec about" id="about" data-name="About" aria-labelledby="about-h">
+  <div class="wrap">
+    <div class="sec-head" data-rail>
+      <h2 class="label" id="about-h">About</h2>
     </div>
-
-    <ol class="jobs" aria-label="Experience">
-      <li><span class="co">Xeno</span><span class="role">Forward Deployed Engineer Intern</span><span class="when">Jul–Dec 2026</span><span class="did">Client integrations and loyalty microsites for retail brands, and LLM agents for read-only data investigations.</span></li>
-      <li><span class="co">TalbotIQ</span><span class="role">Software Engineering Intern (AI / Full&#8209;Stack)</span><span class="when">May–Nov 2026</span><span class="did">Owned an AI-assisted performance review platform from client requirements to GCP Cloud Run. 18 of 18 pre-deployment checks passed.</span></li>
-      <li><span class="co">Apollo Tyres</span><span class="role">R&amp;D Intern</span><span class="when">Apr–Oct 2026</span><span class="did">Built a Python CAD workbench for designing tyre tread patterns.</span></li>
-      <li><span class="co">Tata Electronics</span><span class="role">Data Analyst Intern</span><span class="when">Dec 2025–Jan 2026</span><span class="did">Automated the weekly procurement report and built its dashboards.</span></li>
-    </ol>
-  </div>
-
-  <dl class="skills">
-    <div><dt>Agents</dt><dd>LangGraph, MCP, tool calling, RAG, multi-agent with a verifier, human approval before actions, voice on LiveKit, injection defence in code</dd></div>
-    <div><dt>Fine-tuning and RL</dt><dd>Qwen3.5-2B and 4B, LoRA, distillation, GRPO, PyTorch, PEFT, vLLM, MLX</dd></div>
-    <div><dt>Evaluation</dt><dd>τ²-bench, ITBench, Promptfoo, pass^k, bootstrap intervals, held-back test sets, ablations, LLM judges</dd></div>
-    <div><dt>Engineering</dt><dd>Python, TypeScript, Go, FastAPI, Next.js, Postgres, Kafka, gRPC, Docker, Kubernetes, GCP</dd></div>
-  </dl>
-</section>
-
-<!-- 4. Ask -->
-<section class="screen ask" id="ask" aria-labelledby="ask-h">
-  <div class="head">
-    <h2 id="ask-h">Ask my agent.</h2>
-    <p>Ten questions hiring managers ask me. Pick one and watch it look the answer up.</p>
-  </div>
-  <div class="ask-grid">
-    <ul class="qs" aria-label="Questions"></ul>
-    <div class="answer">
-      <ol class="trace" aria-hidden="true"></ol>
-      <p class="say" aria-hidden="true"></p>
-      <p class="sr" role="status" aria-live="polite"></p>
-    </div>
+    <p class="bio">I'm an AI engineer. I build agents that do the whole job, fine&#8209;tune open models to run beside them, and measure both against a baseline before I call anything done. I have shipped that kind of work to production for 10+ retail brands.</p>
+    <details class="skills">
+      <summary>Skills<svg class="i" aria-hidden="true" focusable="false"><use href="#dn"/></svg></summary>
+      <dl>
+        <div><dt>Agents</dt><dd>LangGraph, MCP, tool calling, RAG, multi-agent with a verifier, human approval, voice on LiveKit</dd></div>
+        <div><dt>Models</dt><dd>Qwen3.5 2B and 4B, LoRA, distillation, GRPO, PyTorch, PEFT, vLLM, MLX</dd></div>
+        <div><dt>Product</dt><dd>Python, TypeScript, FastAPI, Next.js, Postgres, evals with held-back test sets</dd></div>
+        <div><dt>Delivery</dt><dd>Go, Kafka, gRPC, Docker, Kubernetes, GCP</dd></div>
+      </dl>
+    </details>
   </div>
 </section>
 
-<!-- 5. Contact -->
-<section class="screen contact" id="contact" aria-labelledby="contact-h">
-  <div class="pitch">
-    <h2 id="contact-h">Send me the agent problem your team is stuck on.</h2>
-    <p>I'll come back with a baseline and a number.</p>
+<!-- 4. Experience -->
+<section class="sec exp" id="experience" data-name="Experience" aria-labelledby="exp-h">
+  <div class="wrap">
+    <div class="sec-head" data-rail>
+      <p class="label">Experience</p>
+      <h2 id="exp-h">The path so far.</h2>
+    </div>
+
+    <div class="path">
+      <svg class="path-line" aria-hidden="true" focusable="false"><path/></svg>
+      <ol class="stops">
+        <li class="stop">
+          <span class="dot" aria-hidden="true"></span>
+          <p class="when">Dec 2025 – Jan 2026</p>
+          <h3>Tata Electronics</h3>
+          <p class="role">Data Analyst Intern · Hosur</p>
+          <!-- TODO(hari): one line about the Tata Electronics work -->
+        </li>
+        <li class="stop">
+          <span class="dot" aria-hidden="true"></span>
+          <p class="when">Apr – Oct 2026</p>
+          <h3>Apollo Tyres</h3>
+          <p class="role">R&amp;D industry project</p>
+          <p class="did">Built a browser workbench that tunes tyre tread drawings. The team estimates it cuts tuning from 11–15 hours to about 15 minutes per concept.</p>
+          <p class="tags">FastAPI · Python · 2,360 automated tests</p>
+        </li>
+        <li class="stop">
+          <span class="dot" aria-hidden="true"></span>
+          <p class="when">May – Nov 2026</p>
+          <h3>TalbotIQ</h3>
+          <p class="role">Software Engineering Intern · AI / Full&#8209;Stack · Malaysia</p>
+          <p class="did">Owned Axiom end to end: AI-assisted performance reviews, in production. The AI drafts, a person approves, every output is checked and logged.</p>
+          <p class="tags">Django REST · Celery · React · GCP</p>
+        </li>
+        <li class="stop">
+          <span class="dot" aria-hidden="true"></span>
+          <p class="when">Jul – Dec 2026</p>
+          <h3>Xeno</h3>
+          <p class="role">Forward Deployed Engineer Intern</p>
+          <p class="did">Shipped loyalty microsites, data pipelines and privacy tooling to production for 10+ retail brands. About 177 pull requests across 12 repositories, each production change with a rollback script.</p>
+          <p class="tags">Production integrations · Data pipelines · Claude Code agents</p>
+        </li>
+        <li class="stop next">
+          <span class="dot" aria-hidden="true"></span>
+          <p class="when">Next</p>
+          <h3><a href="#contact" data-go>Let's build something.</a></h3>
+        </li>
+      </ol>
+    </div>
+    <p class="edu">SRM Institute of Science and Technology · B.Tech Computer Science · CGPA 9.08 · 2023 – 2027</p>
   </div>
-  <div class="reach">
-    <a class="mail" href="mailto:hari.dharmaraj18@gmail.com">hari.dharmaraj18@gmail.com</a>
-    <button class="copy" type="button" data-copy="hari.dharmaraj18@gmail.com">Copy address</button>
+</section>
+
+<!-- 5. Ask -->
+<section class="sec ask" id="ask" data-name="Ask" aria-labelledby="ask-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="label">Ask</p>
+      <h2 id="ask-h">Ask my agent about me.</h2>
+    </div>
+
+    <div class="panel" data-rail>
+      <span class="bot-still on-panel" aria-hidden="true"><svg><use href="#bot"/></svg></span>
+
+      <div class="askui">
+        <div class="chips" role="group" aria-label="Questions"></div>
+        <form class="askf" autocomplete="off">
+          <label class="vh" for="ask-q">Your question</label>
+          <input id="ask-q" name="q" type="text" enterkeyhint="send" maxlength="140" placeholder="Ask about a project, a result, or my experience">
+          <button type="submit">Ask</button>
+        </form>
+        <div class="out" aria-live="polite">
+          <ol class="trace"></ol>
+          <p class="say"></p>
+        </div>
+      </div>
+
+      <!-- the prepared answers; read as a plain list when scripts are off -->
+      <dl class="qa">
+        <div data-keys="hire|why you|why should|strength|good at|best|stand out" data-trace="read work/ · 6 projects|compare each result with its baseline">
+          <dt>Why should we hire you?</dt>
+          <dd>I build agents that finish the job, and I check each one against a baseline. My support agent solves 83% of 100 unseen tasks; a single agent on the same model solves 70%. My marketing agent made up 0 of 953 numbers. And I have shipped to production for 10+ retail brands. <a href="#work" data-go>See the six projects</a></dd>
+        </div>
+        <div data-keys="fine-tune|fine tune|finetune|train|model|qwen|gpu|a100|luna|small|laptop|lora" data-trace="read switchboard/training|read results · recorded support chats">
+          <dt>What did you fine&#8209;tune?</dt>
+          <dd>Qwen3.5-2B, fine&#8209;tuned on 4,000 support chats on an NVIDIA A100 80 GB. In recorded support chats it handles 66% of support actions alone and gets 94% of those right. It beat GPT-6 Luna at picking the next support action, and it is small enough for a laptop. <a href="https://huggingface.co/HariXsumathi/switchboard-2b">See the model</a></dd>
+        </div>
+        <div data-keys="evaluat|eval|test|measure|baseline|benchmark|metric|score|prove" data-trace="read switchboard/bench · 100 unseen tasks|read kist/results · 50 scenarios">
+          <dt>How do you test an agent?</dt>
+          <dd>Against a baseline, on cases it has not seen. Switchboard ran on 100 unseen tasks from a public support benchmark, against a single agent on the same model: 83% to 70%. Kist ran 50 simulated call scenarios against a prompt-only agent: 98% to 78%.</dd>
+        </div>
+        <div data-keys="made up|make up|makes up|making things|hallucin|invent|false|lie|wrong number|numbers|trust|accura" data-trace="read loop/evals · 126 test runs|read secondpass/results · 248 invoices">
+          <dt>How do you stop an agent making things up?</dt>
+          <dd>I check its claims in code. Loop checks every number it states against the customer data: 0 of 953 made up across 126 test runs. Second Pass may write a value only with proof, and a checker with no AI opens that proof. It fixed 230 of 248 rejected invoices and wrote no false value, on synthetic test data built on the real UAE e&#8209;invoice rules.</dd>
+        </div>
+        <div data-keys="production|ship|deploy|real world|client|customer|xeno|talbotiq|brand|scale" data-trace="read experience/xeno|read experience/talbotiq">
+          <dt>Have you shipped to production?</dt>
+          <dd>Yes. At Xeno I shipped loyalty microsites, data pipelines and privacy tooling to production for 10+ retail brands: about 177 pull requests across 12 repositories, each production change with a rollback script. At TalbotIQ I owned Axiom, AI-assisted performance reviews, in production. <a href="#experience" data-go>See the path</a></dd>
+        </div>
+        <div data-keys="switchboard|support|hand off|handoff|hand-off|human|helpdesk|help desk" data-trace="read switchboard/README|read switchboard/results · 100 unseen tasks">
+          <dt>What is Switchboard?</dt>
+          <dd>A support agent that stops giving up. Support bots hand customers to a human too early: in 40 of 41 failed chats, the rulebook still had steps left. Mine cannot hand off until a second read of the policy confirms nothing is left. It solves 83% of 100 unseen tasks, against 70% for a single agent on the same model. <a href="https://github.com/HXRIkumar/switchboard">Read the code</a></dd>
+        </div>
+        <div data-keys="kist|voice|call|loan|debt|hinglish|phone|collection|privacy|rbi" data-trace="read kist/README|read kist/results · 50 scenarios">
+          <dt>How does Kist protect borrowers?</dt>
+          <dd>It checks who picked up before it says a word about money, so it does not tell a spouse or a child about the loan. It works in English and Hinglish. In 50 simulated call scenarios it handled 98% correctly; a prompt-only agent handled 78%. <a href="https://github.com/HXRIkumar/kist">Read the code</a></dd>
+        </div>
+        <div data-keys="rootline|incident|outage|broken|breakdown|alert|kubernetes|undo|rollback|devops|sre" data-trace="read rootline/README|read rootline/results · 4 live tests">
+          <dt>What does Rootline do?</dt>
+          <dd>When a system breaks, it finds the change that caused it, shows the evidence and proposes undoing it. A person approves the fix, and it is taken back automatically if it does not help. It repaired 4 of 4 breakdowns in live tests on a 12-service test shop. <a href="https://github.com/HXRIkumar/rootline">Read the code</a></dd>
+        </div>
+        <div data-keys="second pass|secondpass|invoice|tax|uae|e-invoice|einvoice|finance|proof" data-trace="read secondpass/README|read secondpass/results · 248 invoices">
+          <dt>What is Second Pass?</dt>
+          <dd>An agent that fixes rejected tax invoices and writes no value it cannot prove. A separate checker with no AI opens each proof, and what it cannot prove becomes a question for a person. On 248 rejected invoices it had not seen, it fixed 230 and wrote no false value; a plain AI agent with the same model fixed 97 and wrote 16. The test data is synthetic, built on the real UAE e&#8209;invoice rules. <a href="https://github.com/HXRIkumar/secondpass">Read the code</a></dd>
+        </div>
+        <div data-keys="checkmate|camera|vision|warehouse|box|packing|scanner|video" data-trace="read checkmate/README|read checkmate/results · real phone footage">
+          <dt>What is CHECKMATE?</dt>
+          <dd>An overhead camera that watches a packing table and raises an alarm when an item lands in the wrong box, naming the product and the box it belongs in. On real phone footage it caught 3 of 3 wrong-box placements; scan counts alone caught 0. The alarm comes in under half a second. <a href="https://github.com/HXRIkumar/checkmate">Read the code</a></dd>
+        </div>
+        <div data-keys="experience|worked|work history|job|intern|compan|tata|apollo|education|srm|cgpa|degree|college|background" data-trace="read experience/ · 4 places|read education">
+          <dt>Where have you worked?</dt>
+          <dd>Tata Electronics as a data analyst intern, Apollo Tyres on an R&amp;D industry project, TalbotIQ as a software engineering intern, and Xeno, where I shipped production work for 10+ retail brands. B.Tech in Computer Science at SRM Institute of Science and Technology, CGPA 9.08. <a href="#experience" data-go>See the path</a></dd>
+        </div>
+      </dl>
+
+      <p class="honest">Answers come from my project results. No live model here.</p>
+    </div>
   </div>
-  <footer class="end">
-    <span>Hari K · AI engineer · Chennai</span>
-    <span class="socials">
-      <a href="https://github.com/HXRIkumar">GitHub<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
-      <a href="https://www.linkedin.com/in/hari-k-83569a31b/">LinkedIn<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
-      <a href="/Hari-K-Resume.pdf">Résumé<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
-    </span>
-  </footer>
+</section>
+
+<!-- 6. Ending -->
+<section class="end" id="contact" data-name="Contact" aria-labelledby="contact-h">
+  <div class="blend" aria-hidden="true"></div>
+  <div class="end-body">
+    <div class="wrap">
+      <p class="label">Next</p>
+      <h2 id="contact-h">Let's build <span class="u">something.<svg class="uline" viewBox="0 0 320 22" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-rail><path d="M3 13.5c38-5.2 79-7.4 121-5.6 41 1.8 67 6.4 104 6.6 31 .2 60-2.6 89-5.2"/></svg><span class="bot-still on-line" aria-hidden="true"><svg><use href="#bot"/></svg></span></span></h2>
+      <p class="hire">Hiring an AI or LLM engineer?</p>
+      <div class="reach">
+        <a class="mail" href="mailto:hari.dharmaraj18@gmail.com">hari.dharmaraj18@gmail.com</a>
+        <button class="copy" type="button" data-copy="hari.dharmaraj18@gmail.com" aria-label="Copy the email address">Copy</button>
+      </div>
+      <p class="socials">
+        <a href="https://github.com/HXRIkumar">GitHub<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
+        <a href="https://www.linkedin.com/in/hari-k-83569a31b/">LinkedIn<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
+        <a href="/Hari-K-Resume.pdf">Résumé<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
+      </p>
+    </div>
+    <footer class="foot">
+      <div class="wrap">
+        <div class="run" id="run">
+          <div class="run-bar">
+            <button class="run-btn" type="button">Run</button>
+            <p class="run-note">A small game. The bot jumps failed checks.<span class="vh"> Tap the strip or press Space or Arrow Up to jump. Escape stops.</span></p>
+          </div>
+          <div class="ground" data-rail><p class="run-score"></p></div>
+          <p class="vh run-said" aria-live="polite"></p>
+        </div>
+        <p class="tiny">Hari K · AI Engineer · Chennai</p>
+      </div>
+    </footer>
+  </div>
 </section>
 
 </main>
