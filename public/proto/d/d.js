@@ -154,11 +154,6 @@
     });
   });
 
-  /* ── about: skills open on wide screens ── */
-  var skills = $('.skills');
-  function skillsMode() { skills.classList.toggle('wide', !narrow.matches); if (!narrow.matches) skills.open = true; }
-  skillsMode();
-  onChange(narrow, skillsMode);
 
   /* ── experience: one line through the dots ── */
   var path = $('.path'), svg = $('.path-line', path), line = $('path', svg);
