@@ -217,8 +217,12 @@ html:not(.js) .path{--a:0px}
 .askf input::placeholder{color:var(--soft);opacity:1}
 .askf button{min-height:48px;min-width:64px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--panel);font-size:15.5px}
 .out{margin-top:22px;padding-top:20px;border-top:1px solid var(--rule)}
-.trace{font:400 13px/1.75 var(--mono);color:var(--soft);margin-bottom:12px}
-.trace li::before{content:"→ "}
+.act{font:400 11.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-bottom:10px}
+.trace{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font:400 13px/1.5 var(--mono);color:var(--soft)}
+.trace li{display:flex;align-items:baseline;gap:8px;width:fit-content;max-width:100%;padding:4px 12px 4px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--bg)}
+.trace li::before{content:"";flex:none;align-self:center;width:12px;height:12px;border:1.5px solid var(--rule);border-top-color:var(--ink);border-radius:50%;box-sizing:border-box}
+.trace li.done::before{content:"\2713";width:12px;height:auto;border:0;font-size:12px;line-height:1;text-align:center;color:var(--ink)}
+.trace b{font-weight:400;color:var(--ink)}
 .say{font-size:17.5px;line-height:1.55;max-width:40em;text-wrap:pretty}
 .say a{white-space:nowrap}
 .honest{margin-top:18px;font:400 12.5px/1.5 var(--mono);color:var(--soft)}
@@ -269,8 +273,10 @@ html:not(.js) .run-bar{display:none}
   .js .b.mine i::after{transition-delay:0s}
   .js .bars.seen .b i::after{transform:none}
   .js .trace li,.js .say.show{animation:ask-in .34s var(--ease) both}
+  .js .trace li:not(.done)::before{animation:spin .8s linear infinite}
 }
 @keyframes ask-in{from{opacity:0;transform:translateY(4px)}}
+@keyframes spin{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }

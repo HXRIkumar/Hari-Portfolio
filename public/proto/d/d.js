@@ -192,9 +192,19 @@
   var form = $('.askf'), input = $('#ask-q');
   if (matchMedia('(max-width:440px)').matches) input.placeholder = input.dataset.short; /* the full prompt clips on phones */
   var FALLBACK = { a: "I only answer from Hari's project results. Try one of these.", trace: ['search results/ · no prepared answer matches'] };
+  // one trace line reads as a tool call: the verb, then what it touched; a tick once it is done
+  function step(t, done) {
+    var li = document.createElement('li'), sp = t.indexOf(' '), b = document.createElement('b');
+    b.textContent = sp > 0 ? t.slice(0, sp) : t;
+    li.appendChild(b);
+    if (sp > 0) li.appendChild(document.createTextNode(t.slice(sp)));
+    if (done) li.className = 'done';
+    trace.appendChild(li);
+    return li;
+  }
   function render(item) {
     trace.innerHTML = '';
-    item.trace.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; trace.appendChild(li); });
+    item.trace.forEach(function (t) { step(t, true); });
     say.innerHTML = item.a;
   }
   function press(btn) { QA.forEach(function (it) { if (it.btn) it.btn.setAttribute('aria-pressed', it.btn === btn ? 'true' : 'false'); }); }
@@ -244,11 +254,12 @@
     trace.innerHTML = ''; say.innerHTML = ''; say.classList.remove('show');
     out.setAttribute('aria-busy', 'true');
     botReact('think');
-    var i = 0;
+    var i = 0, li = null;
     function next() {
       if (my !== asking) return;
+      if (li) li.className = 'done';
       if (i < item.trace.length) {
-        var li = document.createElement('li'); li.textContent = item.trace[i++]; trace.appendChild(li);
+        li = step(item.trace[i++], false);
         setTimeout(next, 380); return;
       }
       say.innerHTML = item.a; say.classList.add('show');
