@@ -34,7 +34,7 @@ test.describe('v6: purposeful desktop', () => {
     const start = page.getByRole('dialog', { name: 'Start here', exact: true })
     await expect(start).toBeVisible()
     await expect(
-      start.getByText('AI & Forward Deployed Engineer', { exact: true }),
+      start.getByText('AI Engineer', { exact: true }),
     ).toBeVisible()
     await expect(
       start.getByText(/I ship LLM features and customer integrations to production/),

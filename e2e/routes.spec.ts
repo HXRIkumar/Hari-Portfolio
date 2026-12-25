@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { collectErrors, EXPECTED_ORIGIN, EXPERIENCE_ROUTES, ROUTES } from './helpers'
+import { collectErrors, EXPECTED_ORIGIN, EXPERIENCE_ROUTES, ROUTES, UNLISTED_ROUTES } from './helpers'
 
 test.describe('routes', () => {
   for (const route of [...ROUTES, ...EXPERIENCE_ROUTES]) {
@@ -33,6 +33,18 @@ test.describe('routes', () => {
   test('unknown project and case-study slugs return a real 404', async ({ request }) => {
     expect((await request.get('/work/no-such-project')).status()).toBe(404)
     expect((await request.get('/case-studies/no-such-study')).status()).toBe(404)
+  })
+
+  test('retired projects still answer old links but are listed nowhere', async ({ request }) => {
+    const sitemap = await (await request.get('/sitemap.xml')).text()
+    const home = await (await request.get('/')).text()
+    const work = await (await request.get('/work')).text()
+    for (const route of UNLISTED_ROUTES) {
+      expect((await request.get(route)).status(), `status for ${route}`).toBe(200)
+      expect(sitemap, `sitemap lists ${route}`).not.toContain(`${route}</loc>`)
+      expect(home, `/ links to ${route}`).not.toContain(`href="${route}"`)
+      expect(work, `/work links to ${route}`).not.toContain(`href="${route}"`)
+    }
   })
 
   test('crawlability endpoints serve', async ({ request }) => {

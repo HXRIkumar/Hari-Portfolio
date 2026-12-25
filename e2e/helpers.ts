@@ -65,12 +65,18 @@ export const ROUTES = [
   '/work/talentgraph-ai',
   '/work/aura-agentic-preprocessor',
   '/work/retailiq',
-  '/work/agentproof',
+  '/work/second-pass',
+  '/case-studies/switchboard',
+  '/case-studies/kist',
+  '/case-studies/rootline',
   '/case-studies/xeno',
   '/case-studies/talbotiq',
   '/case-studies/apollo-tyres',
   '/case-studies/checkmate',
 ] as const
+
+/** Retired projects: the page still answers old links, but no listing or sitemap shows it. */
+export const UNLISTED_ROUTES = ['/work/agentproof'] as const
 
 /** Duplicate experience entries remain directly usable but intentionally noindex. */
 export const EXPERIENCE_ROUTES = ['/workspace', '/os'] as const

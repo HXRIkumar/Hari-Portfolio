@@ -15,7 +15,7 @@ test.describe('home: content', () => {
     await page.goto('/')
     const h1 = page.getByRole('heading', { level: 1 })
     await expect(h1).toHaveCount(1)
-    await expect(h1).toHaveText(/AI & Forward Deployed Engineer\s*—\s*I ship LLM features and customer integrations to production\./)
+    await expect(h1).toHaveText(/^AI Engineer\s*—\s*I ship LLM features and customer integrations to production\.$/)
     await expect(page.getByRole('img', { name: /3D diorama of an AI system/ })).toBeVisible()
     await expect(page.getByRole('link', { name: 'See the work' })).toHaveAttribute('href', '#work')
     expect(errors.page).toEqual([])
@@ -23,23 +23,21 @@ test.describe('home: content', () => {
     expect(errors.failedRequests).toEqual([])
   })
 
-  test('five work cards show measured results and open a full case study', async ({ page }) => {
+  test('six work cards, in order, each with a result and a Read more page', async ({ page }) => {
     await page.goto('/')
     const work = page.locator('#work')
     const cards = work.locator('article')
-    await expect(cards).toHaveCount(5)
-    for (const name of ['Forward Deployed Engineer Intern', 'Axiom — AI-assisted performance management',
-      'ATTP — CAD tread-pattern tuning workbench', 'AI marketing co-pilot with a human in the loop',
-      'Catching wrong-bag packing with one camera']) {
-      await expect(work.getByRole('heading', { level: 3, name })).toBeVisible()
+    const names = ['Switchboard', 'Kist', 'TalbotIQ Axiom', 'Rootline', 'Loop', 'CHECKMATE']
+    await expect(cards).toHaveCount(names.length)
+    for (const [i, name] of names.entries()) {
+      await expect(cards.nth(i).getByRole('heading', { level: 3 })).toHaveText(new RegExp(`^${name}\\. `))
+      await expect(cards.nth(i).getByRole('link', { name: new RegExp(`^Read more\\s+about ${name}$`) }))
+        .toHaveAttribute('href', /^\/(case-studies|work)\//)
     }
-    for (let i = 0; i < 5; i++) {
-      await expect(cards.nth(i).getByRole('list', { name: 'Results' }).locator('li')).not.toHaveCount(0)
-      await expect(cards.nth(i).getByRole('link', { name: /Read the case study/ })).toHaveAttribute('href', /^\/(case-studies|work)\//)
-    }
-    // Simulated or estimated results must say so on the page.
-    await expect(work.getByText('R&D · simulated results only')).toBeVisible()
-    await expect(work.getByText(/team estimate/)).toBeVisible()
+    // Simulated results must say so on the page.
+    await expect(cards.nth(1)).toContainText('simulated scenarios')
+    // AgentProof is retired from every listing.
+    await expect(page.locator('main')).not.toContainText(/AgentProof/i)
   })
 
   test('a case study page reads Problem → What I built → Result → What I learned → Stack', async ({ page }) => {
@@ -55,10 +53,10 @@ test.describe('home: content', () => {
   test('experience lists every employer with its logo, most recent first', async ({ page }) => {
     await page.goto('/')
     const orgs = await page.locator('.xp__org').allTextContents()
-    expect(orgs.map((o) => o.split(' · ')[0])).toEqual(['Xeno', 'TalbotIQ', 'Apollo Tyres', 'Tata Electronics',
-      'SRM Institute of Science and Technology'])
+    expect(orgs.map((o) => o.split(' · ')[0])).toEqual(['Xeno', 'TalbotIQ', 'Apollo Tyres', 'Tata Electronics'])
+    await expect(page.locator('.xp__edu')).toContainText('SRM Institute of Science and Technology')
     const logos = page.locator('.xp__logo')
-    await expect(logos).toHaveCount(5)
+    await expect(logos).toHaveCount(4)
     for (const src of await logos.evaluateAll((imgs) => imgs.map((img) => (img as HTMLImageElement).getAttribute('src')))) {
       expect((await page.request.get(src!)).status()).toBe(200)
     }
@@ -78,7 +76,7 @@ test.describe('home: content', () => {
   test('contact offers email, LinkedIn and GitHub', async ({ page }) => {
     await page.goto('/')
     const contact = page.locator('#contact')
-    await expect(contact.getByRole('link', { name: /@gmail\.com/ })).toHaveAttribute('href', /^mailto:/)
+    await expect(contact.getByRole('link', { name: 'Email me' })).toHaveAttribute('href', /^mailto:.+@gmail\.com$/)
     await expect(contact.getByRole('link', { name: /LinkedIn/ })).toHaveAttribute('href', /linkedin\.com/)
     await expect(contact.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', /github\.com\/HXRIkumar/)
   })
@@ -151,11 +149,13 @@ test.describe('home: 3D is an enhancement', () => {
         window.scrollTo(0, story.offsetTop + 0.2 * (story.offsetHeight - window.innerHeight))
       })
       await expect.poll(() => page.locator('[data-beat="card-0"]').evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.8)
-      // The caption sits at the bottom of the screen on phones.
+      // The caption sits at the bottom of the screen on phones, clear of the skip link.
       const box = await page.locator('[data-beat="card-0"]').boundingBox()
       expect(box!.y + box!.height).toBeGreaterThan(844 * 0.75)
+      const skip = await page.locator('.story__skip').boundingBox()
+      expect(box!.y).toBeGreaterThan(skip!.y + skip!.height)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-      await expect(page.locator('#work article')).toHaveCount(5)
+      await expect(page.locator('#work article')).toHaveCount(6)
       expect(errors.page).toEqual([])
     })
 
@@ -164,7 +164,7 @@ test.describe('home: 3D is an enhancement', () => {
         Object.defineProperty(navigator, 'deviceMemory', { configurable: true, get: () => 2 })
       })
       await expectPosterOnly(page)
-      await expect(page.locator('#work article')).toHaveCount(5)
+      await expect(page.locator('#work article')).toHaveCount(6)
     })
   })
 
@@ -184,7 +184,17 @@ test.describe('home: 3D is an enhancement', () => {
     await scrollTo(0.2)
     await expect.poll(() => page.locator('.story__sticky').evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(0)
     await expect.poll(() => opacity('[data-beat="card-0"]')).toBeGreaterThan(0.8)
-    await expect(page.locator('[data-beat="card-0"]')).toContainText('Xeno')
+    await expect(page.locator('[data-beat="card-0"]')).toContainText('1 / 03 · Switchboard')
+    await expect(page.locator('[data-beat="card-0"] dt')).toHaveText(['Problem', 'Built', 'Result'])
+
+    // Each project card follows the last, then the rack hands over to skills.
+    await scrollTo(0.29)
+    await expect.poll(() => opacity('[data-beat="card-1"]')).toBeGreaterThan(0.8)
+    await expect(page.locator('[data-beat="card-1"]')).toContainText('2 / 03 · Kist')
+    await scrollTo(0.38)
+    await expect.poll(() => opacity('[data-beat="card-2"]')).toBeGreaterThan(0.8)
+    await expect(page.locator('[data-beat="card-2"]')).toContainText('3 / 03 · TalbotIQ')
+    await expect(page.locator('[data-beat^="card-"]')).toHaveCount(3)
     expect(await opacity('.story__hero')).toBeLessThan(0.05)
 
     await scrollTo(0.56)
