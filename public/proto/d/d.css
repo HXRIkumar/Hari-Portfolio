@@ -236,25 +236,27 @@ html:not(.js) .path{--a:0px}
 .end-body{--ink:var(--deep-text);--soft:color-mix(in srgb,var(--deep-text) 64%,transparent);--rule:color-mix(in srgb,var(--deep-text) 26%,transparent);--acc:var(--deep-link);--bg:var(--deep);
   background:var(--deep);color:var(--ink);padding-top:8px}
 .end-body ::selection{background:var(--ink);color:var(--deep)}
-.end h2{margin-top:18px;font:300 clamp(54px,9vw,156px)/.98 var(--serif);letter-spacing:-.05em;margin-left:-.04em;max-width:12em}
+.end h2{margin-top:18px;font:300 clamp(72px,8.8vw,132px)/.98 var(--serif);letter-spacing:-.05em;margin-left:-.04em;max-width:72%}
 .u{position:relative;display:inline-block;white-space:nowrap}
-.uline{position:absolute;left:-.02em;bottom:-.1em;width:calc(100% + .78em);height:.17em;overflow:visible}
+.uline{position:absolute;left:-.02em;bottom:-.1em;width:calc(100% + .02em);height:.17em;overflow:visible}
 .uline path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .bot-live .uline{clip-path:inset(-8px -8px -8px 100%);transition:clip-path .8s var(--ease)}
 .bot-live .uline.drawn{clip-path:inset(-8px)}
-.on-line{position:absolute;right:calc(-.78em + 2px);bottom:calc(-.1em + .17em * .62 - var(--bot) * .09)}
+.on-line{position:absolute;right:calc(-1 * var(--bot) - .08em);bottom:calc(-.1em + .17em * .62 - var(--bot) * .09)}
 .hire{margin-top:clamp(36px,4vw,56px);font-size:clamp(18px,1.5vw,22px);color:var(--soft)}
 .reach{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.mail{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:var(--ink);color:var(--deep);font-size:16.5px;font-weight:500;letter-spacing:-.005em;overflow-wrap:anywhere}
+.mail{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;background:var(--ink);color:var(--deep);font-size:17px;font-weight:500;letter-spacing:-.005em}
+.addr{padding:0 8px 0 10px;font-size:17px;color:var(--ink);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .copy{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--rule);font-size:15.5px;color:var(--ink);min-width:84px}
 .socials{margin-top:28px;display:flex;flex-wrap:wrap;gap:0 30px;font-size:16px}
 .socials a{display:inline-flex;align-items:center;min-height:44px}
-.foot{margin-top:clamp(56px,7vw,96px)}
+.foot{margin-top:clamp(48px,6vw,80px)}
+.run{padding-top:clamp(28px,3vw,40px);border-top:1px solid var(--rule)}
 .ground{height:72px;border-bottom:1px solid var(--rule)}
 /* footer game (run.js draws into the ground strip) */
 html:not(.js) .run-bar{display:none}
 .run-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
-.run-btn{min-height:48px;min-width:120px;padding:0 24px;border-radius:999px;border:1px solid var(--rule);font-size:15.5px;color:var(--ink)}
+.run-btn{min-height:48px;min-width:120px;padding:0 24px;border-radius:999px;border:1px solid var(--ink);font-size:15.5px;font-weight:500;color:var(--ink)}
 .run[data-state="play"] .run-btn{background:var(--ink);border-color:var(--ink);color:var(--deep)}
 .run-note{font-size:16px;color:var(--soft)}
 .js .ground{position:relative;height:136px;margin-top:16px}
@@ -351,9 +353,11 @@ html:not(.js) .run-bar{display:none}
   .say{font-size:17px}
   .honest{font-size:12.5px}
 
-  .end h2{font-size:clamp(46px,13.6vw,96px);margin-top:14px}
+  .end h2{font-size:12vw;margin-top:14px;max-width:none}
+  .addr{flex-basis:100%;order:3;padding:6px 0 0;font-size:16px}
   .hire{margin-top:36px;font-size:18px}
-  .foot{margin-top:56px}
+  .foot{margin-top:44px}
+  .run{padding-top:24px}
   .ground{height:64px}
   .js .ground{height:124px;margin-top:12px}
   .run-score{font-size:13.5px;top:12px}
