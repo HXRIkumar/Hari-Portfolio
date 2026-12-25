@@ -195,7 +195,12 @@ html:not(.js) .path{--a:0px}
 .bot-live .dot.lit{background:var(--ink)}
 .next h3 a{text-decoration-thickness:1px;display:inline-block;padding:9px 0;margin:-9px 0}
 .stop:not(:last-child){padding-bottom:8px}
-.edu{margin-top:clamp(48px,6vw,80px);padding-top:18px;border-top:1px solid var(--rule);font:400 13px/1.6 var(--mono);color:var(--soft)}
+/* company marks: white tiles from the brand files, so a hairline keeps them neat on light paper and they read as plates on dark */
+.org{display:flex;align-items:center;gap:12px}
+.stop:nth-child(odd) .org{justify-content:flex-end}
+.logo{flex:none;width:32px;height:32px;border-radius:8px;background:#fff;box-shadow:0 0 0 1px var(--rule);object-fit:contain}
+.edu{display:flex;align-items:center;gap:12px;margin-top:clamp(36px,4vw,56px);padding-top:18px;border-top:1px solid var(--rule);font-size:16px;line-height:1.5;color:var(--ink)}
+.edu .logo{border-radius:50%}
 
 /* ───────── 5. ask ───────── */
 .ask{padding-bottom:clamp(40px,5vw,64px)}
@@ -326,7 +331,9 @@ html:not(.js) .run-bar{display:none}
   .stop h3{font-size:25px;margin-top:4px}
   .did{margin-top:10px}
   .tags{font-size:13px}
-  .edu{margin-top:44px;font-size:13px}
+  .stop:nth-child(odd) .org{justify-content:flex-start}
+  .logo{width:28px;height:28px;border-radius:7px}
+  .edu{margin-top:36px;font-size:15.5px;align-items:flex-start}
 
   .ask{padding-bottom:40px}
   .panel{padding:22px 16px 18px;border-radius:14px;margin-top:calc(var(--bot) + 28px)}
