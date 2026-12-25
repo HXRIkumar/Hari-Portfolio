@@ -86,7 +86,7 @@ h1 em{font-style:italic;letter-spacing:-.055em;padding-right:.02em}
 .intro a{color:var(--ink)}
 
 .onward{height:72px;display:flex;align-items:center;gap:clamp(24px,4vw,64px);border-bottom:1px solid var(--ink);font-size:16px}
-.onward a{display:inline-flex;align-items:center;min-height:44px}
+.onward a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}
 .onward .bot-still{align-self:flex-end;margin:0 calc(clamp(0px,1.4vw,24px)) calc(var(--bot) * -.09) 0}
 
 /* ───────── shared section ───────── */
@@ -102,7 +102,7 @@ h1 em{font-style:italic;letter-spacing:-.055em;padding-right:.02em}
 .pj h3{font:inherit}
 .pj-row{width:100%;min-height:64px;padding:14px 0;display:grid;grid-template-columns:minmax(7.5em,15rem) minmax(0,1fr) auto 14px;align-items:center;column-gap:clamp(16px,2.4vw,40px);text-align:left}
 .pj-name{font:300 clamp(28px,2.5vw,40px)/1.05 var(--serif);letter-spacing:-.035em;white-space:nowrap}
-.pj-line{color:var(--soft);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pj-line{color:var(--soft);font-size:16px;line-height:1.35;text-wrap:balance}
 .pj-fig{font:400 13.5px/1 var(--mono);white-space:nowrap;text-align:right}
 .pj-row::after{content:"";width:14px;height:14px;justify-self:end;
   background:linear-gradient(currentColor,currentColor) center/14px 1.3px no-repeat,linear-gradient(currentColor,currentColor) center/1.3px 14px no-repeat;
@@ -139,7 +139,7 @@ h1 em{font-style:italic;letter-spacing:-.055em;padding-right:.02em}
 
 /* ───────── 3. about ───────── */
 .bio{margin-top:clamp(20px,2.6vw,32px);font:300 clamp(26px,2.9vw,46px)/1.22 var(--serif);letter-spacing:-.025em;max-width:25em;text-wrap:pretty}
-.skills{margin-top:clamp(32px,4vw,56px);border-top:1px solid var(--rule)}
+.skills{margin-top:clamp(32px,4vw,56px);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .skills summary{list-style:none;display:flex;align-items:center;min-height:52px;cursor:pointer;font-size:16px}
 .skills summary::-webkit-details-marker{display:none}
 .skills[open] summary .i{transform:rotate(180deg)}
@@ -173,7 +173,7 @@ html:not(.js) .path{--a:0px}
 .did{margin-top:12px;font-size:16px;line-height:1.5;text-wrap:pretty}
 .tags{margin-top:10px;font:400 13px/1.6 var(--mono);color:var(--soft)}
 .next .dot{background:var(--bg)}
-.next h3 a{text-decoration-thickness:1px}
+.next h3 a{text-decoration-thickness:1px;display:inline-block;padding:9px 0;margin:-9px 0}
 .stop:not(:last-child){padding-bottom:8px}
 .edu{margin-top:clamp(48px,6vw,80px);padding-top:18px;border-top:1px solid var(--rule);font:400 13px/1.6 var(--mono);color:var(--soft)}
 
@@ -265,7 +265,7 @@ html:not(.js) .run-bar{display:none}
   .top{gap:20px}
   .lead{padding:32px 0 24px}
   .lead .label{font-size:13.5px;margin-bottom:16px}
-  h1{font-size:17.6vw;line-height:.92}
+  h1{font-size:18vw;line-height:.92}
   .ship{margin-top:16px;font-size:21px}
   .intro{margin-top:28px;font-size:17px;color:var(--ink)}
   .onward{height:56px;gap:22px;font-size:15px}
@@ -324,4 +324,5 @@ html:not(.js) .run-bar{display:none}
   .run-score{font-size:13.5px;top:12px}
 }
 @media (max-width:440px){.lg{display:none}.sm{display:inline}}
-@media (max-width:350px){.onward .i{display:none}.onward{gap:16px}}
+@media (max-width:400px){.onward{gap:16px}}
+@media (max-width:350px){.onward .i{display:none}h1{font-size:17.4vw}}
