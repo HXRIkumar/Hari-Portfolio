@@ -424,8 +424,10 @@
     var st = runBox.dataset.state;
     return st === 'play' || st === 'pause' || st === 'over' || game.half || (game.handed && game.vis);
   }
+  // the next line is close enough on screen to hop down to; otherwise it walks off and pops up there
+  function isNear(sg, y) { return shown && seg && Math.abs(target(sg, y).f - rf) < 3.2 * B && rf - y > 0 && rf - y < VH; }
   function enter(sg, y) {
-    var t = target(sg, y), near = shown && seg && Math.abs(t.f - rf) < 3.2 * B && rf - y > 0 && rf - y < VH;
+    var t = target(sg, y), near = isNear(sg, y);
     if (sg.k === 'path') { Ls.x = lAt(y + 0.62 * VH); Ls.v = 0; t = target(sg, y); }
     X.x = t.x; X.v = 0; hop = drop = null;
     bot.classList.toggle('deep', sg.k === 'end');
@@ -451,8 +453,12 @@
     // the path draws down to the reading line; the bot rides its tip
     if (L) {
       var lt = lAt(y + 0.62 * VH);
-      if (sg && sg === seg && sg.k === 'path') busy = spring(Ls, lt, dt, 14);
-      else { Ls.x = lt; Ls.v = 0; }
+      if (sg && sg === seg && sg.k === 'path') {
+        busy = spring(Ls, lt, dt, 14);
+        // a fast flick must not leave the rider off screen
+        var lo = lAt(y + top0), hi = lAt(y + VH - 0.2 * B);
+        if (Ls.x < lo || Ls.x > hi) { Ls.x = clamp(Ls.x, lo, hi); Ls.v = 0; }
+      } else if (!(shown && seg && seg.k === 'path')) { Ls.x = lt; Ls.v = 0; }   // walking off the path: it stays put
       var off = Math.max(0, L - Ls.x), reached = y + 0.62 * VH >= lut[0].y;
       if (Math.abs(off - lastOff) > 0.2) { lastOff = off; line.style.strokeDashoffset = off.toFixed(1); }
       dots.forEach(function (d) {
@@ -463,11 +469,13 @@
 
     // at the footer the game's own bot takes over: this one walks off
     var want = !!sg && !(sg.k === 'end' && gameHidden());
+    // a line that leaves: the bot walks off it and fades, riding the line so text never slides under it
     if (want) {
-      if (leave) { leave = null; bot.classList.remove('gone'); restart('pop'); }
-      if (!shown || sg !== seg) enter(sg, y);
+      if (leave && sg === seg) { leave = null; bot.classList.remove('gone'); restart('pop'); }
+      else if (!leave && shown && seg && sg !== seg && !isNear(sg, y)) leave = { t: 0 };
+      if (!leave && (!shown || sg !== seg)) enter(sg, y);
     } else if (shown && !leave) {
-      if (seg && seg === sg && sg.k === 'end') leave = { t: 0 };
+      if (seg) leave = { t: 0 };
       else hide();
     }
 
@@ -491,9 +499,10 @@
       }
       if (leave) {
         leave.t = Math.min(1, leave.t + dt / 0.5);
-        x += 1.3 * B * leave.t * leave.t;
-        if (leave.t > 0.3) bot.classList.add('gone');
-        if (leave.t >= 1) { leave = null; shown = false; seg = null; } else busy = true;
+        x += (cur.k === 'path' ? 0 : cur.dir < 0 ? -1.3 : 1.3) * B * leave.t * leave.t;
+        if (leave.t > 0.3 || f - 0.91 * B - y < 60) bot.classList.add('gone');   // at the top it is gone before the bar
+        if (leave.t >= 1) { leave = null; shown = false; seg = null; }
+        busy = true;
       }
       var dx = x - rx, moved = Math.abs(dx) + Math.abs(f - rf);
       if (moved < 3 * B) dist += moved;            // a jump to another line is not a walk
@@ -579,6 +588,13 @@
     addEventListener('pointermove', function (e) { ptr = { x: e.clientX, y: e.clientY }; if (shown) wake(); }, { passive: true });
     root.addEventListener('mouseleave', function () { ptr = null; wake(); });
   }
+  // a tap or click on the bot makes it hop
+  addEventListener('pointerdown', function (e) {
+    if (!live || !shown || hop || drop || leave) return;
+    var top = rf - 0.91 * B - (window.scrollY || 0);
+    if (e.clientX < rx - 8 || e.clientX > rx + B + 8 || e.clientY < top - 8 || e.clientY > top + B + 8) return;
+    hop = { t: 0, x: rx, f: rf }; wake();
+  }, { passive: true });
   setLive(IO && !reduced.matches);
   onChange(reduced, function () { setLive(IO && !reduced.matches); });
 
