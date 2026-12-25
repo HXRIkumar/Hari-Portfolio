@@ -5,7 +5,7 @@
  *
  * The camera follows one request through the system, and each stop says
  * something about Hari:
- *   hero → GPU rack: the work (five project sleds slide out, top to bottom)
+ *   hero → GPU rack: the work (one project sled per story card slides out, top to bottom)
  *        → retrieval store: the skills → through the model: how he builds
  *        → eval gate: open source → production: Xeno → pull back
  */
@@ -54,8 +54,10 @@ const KEYS: { p: number; s: Station; ease: boolean }[] = [
   { p: 1.0, s: OUTRO, ease: true },
 ]
 
-/** Project sleds slide out one after another inside the rack beat. */
-export const SLED_WINDOW = { start: 0.17, step: 0.055 }
+/** Project sleds slide out one after another inside the rack beat. With three cards the
+ * step matches the camera's pan down the rack (sled pitch 0.298 m), so each card sits
+ * beside its own sled; more cards need a smaller step and a retimed rack window. */
+export const SLED_WINDOW = { start: 0.17, step: 0.09 }
 
 /** Caption beats [fadeInStart, fullyVisible, fadeOutStart, gone]. */
 export const BEATS = {
@@ -88,7 +90,7 @@ export function envelope(p: number, [a, b, c, d]: readonly number[]): number {
   return 1 - smoother((p - c) / (d - c))
 }
 
-/** How far sled k (0..4, case-study order) is pulled out, 0..1. */
+/** How far sled k (story-card order) is pulled out, 0..1. */
 export function sledOut(p: number, k: number): number {
   const a = SLED_WINDOW.start + k * SLED_WINDOW.step
   const w = SLED_WINDOW.step
@@ -99,7 +101,7 @@ export function sledOut(p: number, k: number): number {
 export function cardIn(p: number, k: number): number {
   const a = SLED_WINDOW.start + k * SLED_WINDOW.step
   const w = SLED_WINDOW.step
-  return envelope(p, [a + w * 0.12, a + w * 0.32, a + w * 0.7, a + w * 0.9])
+  return envelope(p, [a + w * 0.08, a + w * 0.22, a + w * 0.78, a + w * 0.92])
 }
 
 /** Below this width the story uses the compact (phone/portrait) framing. */
@@ -182,8 +184,9 @@ export interface StoryState {
   focusModel: number
 }
 
-export function createStoryState(): StoryState {
-  return { story: false, progress: 0, vw: 1440, vh: 900, sleds: [0, 0, 0, 0, 0], cards: [0, 0, 0, 0, 0], focusModel: 0 }
+/** `cards`: how many project cards (and sleds) the story shows. */
+export function createStoryState(cards: number): StoryState {
+  return { story: false, progress: 0, vw: 1440, vh: 900, sleds: new Array<number>(cards).fill(0), cards: new Array<number>(cards).fill(0), focusModel: 0 }
 }
 
 export function updateStoryState(state: StoryState, progress: number, vw: number, vh: number) {

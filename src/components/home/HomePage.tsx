@@ -13,13 +13,12 @@ import { WorkCards } from './WorkCards'
 import { Reveal } from './Reveal'
 import './home.css'
 
-// The story's "Skills" stop: a short list; the full map is in the Skills section.
-const skills = ['LLM agents & evals', 'Customer integrations', 'Python · Java · TypeScript', 'FastAPI · Django · Spring Boot',
-  'Next.js · React', 'Postgres · MySQL · StarRocks', 'Redis · RabbitMQ', 'Docker · Kubernetes', 'AWS · GCP · Terraform',
-  'Langfuse · MCP · Promptfoo']
+// The story's "Skills" stop: a short list; the full line is in the Skills section.
+const skills = ['LLM agents & evals', 'Fine-tuning open models', 'RAG', 'Python · TypeScript', 'FastAPI · Django · React',
+  'GCP · AWS · Kubernetes']
 
 const cards: StoryCard[] = storyStudies.map(({ id, org, title, highlight, status, story }) => ({
-  id, org, title, highlight, status, problem: story.problem, built: story.built, learned: story.learned ?? '',
+  id, org, title, highlight, status, problem: story.problem, built: story.built,
 }))
 
 export function HomePage() {

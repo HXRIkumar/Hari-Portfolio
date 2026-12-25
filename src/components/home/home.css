@@ -159,7 +159,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .story {
     display: block;
-    height: 900vh;
+    height: 500vh;
     min-height: 0;
     padding: 0;
     background: var(--color-bg);
@@ -340,7 +340,7 @@
 }
 .beat__kicker {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-accent);
@@ -397,7 +397,7 @@
 }
 .beat__rows dt {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.8rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-fg-subtle);
@@ -418,7 +418,7 @@
 .beat__status {
   margin-top: 1rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-fg-subtle);
@@ -431,14 +431,16 @@
   translate: -50% 0;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.55rem 0.95rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
   border: 1px solid var(--color-border);
   border-radius: 999px;
   background: oklch(0.15 0.03 262 / 0.6);
   backdrop-filter: blur(6px);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   letter-spacing: 0.06em;
+  white-space: nowrap;
   color: var(--color-fg-muted);
   transition: color 0.2s, border-color 0.2s;
 }
@@ -456,7 +458,7 @@
   background: oklch(0.17 0.035 262 / 0.7);
   backdrop-filter: blur(6px);
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   color: var(--color-fg-muted);
 }
 .story__rail {
@@ -488,7 +490,7 @@
   min-height: 2rem;
   padding: 0.2rem 0.3rem;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-fg-subtle);
@@ -554,7 +556,7 @@
   margin-top: 0.2rem;
   font-style: normal;
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: 0.8rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-accent);
@@ -1341,7 +1343,7 @@
    captions as a bottom card. Mirrors COMPACT framing in scene/story.ts. */
 @media (prefers-reduced-motion: no-preference) and (max-width: 899px) {
   .story {
-    height: 760vh;
+    height: 320vh;
   }
   .story__sticky {
     height: 100vh;
@@ -1411,11 +1413,19 @@
   .beat--card .beat__title {
     font-size: 1.3rem;
   }
-  .beat__text {
-    font-size: 0.95rem;
+  .beat__text,
+  .beat__rows dd {
+    font-size: 1rem;
   }
   .beat__chips li {
-    font-size: 0.68rem;
+    font-size: 0.8rem;
+  }
+  /* phones: labels above the text, so the text gets the card's full width */
+  @media (max-width: 520px) {
+    .beat__rows > div {
+      grid-template-columns: 1fr;
+      gap: 0.1rem;
+    }
   }
   .story__beats::after {
     display: none;
@@ -1437,5 +1447,11 @@
   .story__skip {
     top: 5.25rem;
     bottom: auto;
+  }
+  /* short phones: sit the skip link just under the header, clear of the tallest card */
+  @media (max-height: 700px) {
+    .story__skip {
+      top: calc(52px + 0.6rem);
+    }
   }
 }

@@ -19,20 +19,24 @@ const POSTER_ALT =
 
 /** Hover copy for the parts of the system, and the chapter each one flies to. */
 const PARTS: Record<string, { title: string; line: string; at: number }> = {
-  rack: { title: 'The rack', line: 'Five projects inside', at: 0.2 },
+  rack: { title: 'The rack', line: 'The projects I built', at: 0.2 },
   retrieval: { title: 'Retrieval', line: 'The skills I bring', at: 0.56 },
   model: { title: 'The model', line: 'How I build', at: 0.74 },
   gate: { title: 'Eval gate', line: 'Open source', at: 0.855 },
   production: { title: 'Production', line: 'Where the work runs', at: 0.935 },
 }
 
-/** Phones and reduced motion get the story as stills captured from the live scene. */
+/** The card count in words, for the rack's title ("Three projects. One rack."). */
+const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six']
+const rackTitle = (n: number) => `${COUNT[n] ?? n} project${n === 1 ? '' : 's'}. One rack.`
+
+/** Reduced motion gets the story as stills captured from the live scene. */
 const STILLS = [
-  { id: 'work', kicker: '01 · Work', title: 'Five projects. One rack.', text: 'From live retail integrations to a CAD tool and a vision prototype.' },
+  { id: 'work', kicker: '01 · Work', title: '', text: 'Each sled is a project: the problem, what I built and the result.' },
   { id: 'skills', kicker: '02 · Skills', title: 'What I bring to the context.', text: 'LLM apps and agents, evals, Python and TypeScript, Postgres, Cloud Run.' },
   { id: 'build', kicker: '03 · How I build', title: 'Grounded. Gated. Measured.', text: 'Agents cite real data. Risky steps wait for a human. Nothing ships without evals.' },
   { id: 'oss', kicker: '04 · Open source', title: 'Checked before it ships.', text: 'Upstream fixes in Promptfoo and Instructor.' },
-  { id: 'production', kicker: '05 · Production', title: 'Shipped at Xeno.', text: 'Loyalty sites, data pipelines and AI agents for national retail brands, every change with a rollback.' },
+  { id: 'production', kicker: '05 · Production', title: 'Shipped at Xeno.', text: 'Loyalty sites, data pipelines and AI agents for 10+ retail brands, every change with a rollback.' },
 ]
 
 export interface StoryCard {
@@ -43,7 +47,6 @@ export interface StoryCard {
   status: string
   problem: string
   built: string
-  learned: string
 }
 
 /**
@@ -61,7 +64,7 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
   const rail = useRef<HTMLOListElement>(null)
   const tip = useRef<HTMLDivElement>(null)
   const skip = useRef<HTMLAnchorElement>(null)
-  const story = useRef(createStoryState())
+  const story = useRef(createStoryState(cards.length))
   const liveRef = useRef(false)
 
   const [intent, setIntent] = useState(false)
@@ -282,18 +285,17 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
         <div ref={beats} className="story__beats" aria-hidden>
           <div className="beat beat--right" data-beat="rack">
             <p className="beat__kicker">01 · Work</p>
-            <p className="beat__title">Five projects.<br />One rack.</p>
+            <p className="beat__title">{rackTitle(cards.length)}</p>
             <p className="beat__text">Each sled is something I built. Keep scrolling.</p>
           </div>
           {cards.map((card, k) => (
             <div key={card.id} className="beat beat--right beat--card" data-beat={`card-${k}`}>
-              <p className="beat__kicker">{String(k + 1).padStart(2, '0')} / 05 · {card.org}</p>
+              <p className="beat__kicker">{k + 1} / {String(cards.length).padStart(2, '0')} · {card.org}</p>
               <p className="beat__title">{card.title}</p>
               <dl className="beat__rows">
                 <div><dt>Problem</dt><dd>{card.problem}</dd></div>
                 <div><dt>Built</dt><dd>{card.built}</dd></div>
                 <div className="beat__result"><dt>Result</dt><dd>{card.highlight}</dd></div>
-                <div><dt>Learned</dt><dd>{card.learned}</dd></div>
               </dl>
               <p className="beat__status">{card.status}</p>
             </div>
@@ -318,7 +320,7 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
           <div className="beat beat--left" data-beat="prod">
             <p className="beat__kicker">05 · Production</p>
             <p className="beat__title">Shipped at Xeno.</p>
-            <p className="beat__text">Loyalty sites, data pipelines and AI agents for national retail brands, every change with a rollback.</p>
+            <p className="beat__text">Loyalty sites, data pipelines and AI agents for 10+ retail brands, every change with a rollback.</p>
           </div>
         </div>
 
@@ -355,7 +357,7 @@ export function ScrollStory({ children, cards, skills }: { children: ReactNode; 
                     loading="lazy" decoding="async" />
                 </picture>
                 <p className="beat__kicker">{still.kicker}</p>
-                <h3 className="story__still-title">{still.title}</h3>
+                <h3 className="story__still-title">{still.id === 'work' ? rackTitle(cards.length) : still.title}</h3>
                 <p className="story__still-text">{still.text}</p>
               </li>
             ))}
