@@ -204,7 +204,7 @@ html:not(.js) .path{--a:0px}
 
 /* ───────── 6. ending ───────── */
 .end{scroll-margin-top:0}
-.blend{height:clamp(220px,40vh,440px);background:linear-gradient(to bottom,var(--bg),color-mix(in srgb,var(--bg) 55%,var(--deep)) 50%,var(--deep))}
+.blend{height:clamp(88px,12vh,150px);background:linear-gradient(to bottom,var(--bg),color-mix(in srgb,var(--bg) 55%,var(--deep)) 45%,var(--deep))}
 .end-body{--ink:var(--deep-text);--soft:color-mix(in srgb,var(--deep-text) 64%,transparent);--rule:color-mix(in srgb,var(--deep-text) 26%,transparent);--acc:var(--deep-link);--bg:var(--deep);
   background:var(--deep);color:var(--ink);padding-top:8px}
 .end-body ::selection{background:var(--ink);color:var(--deep)}
@@ -271,7 +271,7 @@ html:not(.js) .run-bar{display:none}
   .onward{height:56px;gap:22px;font-size:15px}
   .onward .bot-still{margin-right:0}
 
-  .sec{padding:56px 0 72px}
+  .sec{padding:36px 0 44px}
   .sec-head{padding-top:24px}
   .sec-head .label{font-size:13.5px;margin-bottom:12px}
   .sec h2{font-size:40px;line-height:1.02}
