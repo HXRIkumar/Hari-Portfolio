@@ -10,7 +10,6 @@
 
   /* ── theme ── */
   var themeBtn = $('.theme'), themeMeta = $('meta[name="theme-color"]');
-  function stored() { try { return localStorage.getItem('hxri-theme'); } catch (e) { return null; } }
   function setTheme(t) {
     root.dataset.theme = t;
     tint();
@@ -25,9 +24,6 @@
     var t = root.dataset.theme === 'dark' ? 'light' : 'dark';
     try { localStorage.setItem('hxri-theme', t); } catch (e) {}
     setTheme(t);
-  });
-  onChange(matchMedia('(prefers-color-scheme: dark)'), function (e) {
-    if (!stored()) setTheme(e.matches ? 'dark' : 'light');
   });
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -390,6 +386,34 @@
   }
   var man = figure(), chair = img('chair', 'agent-chair'), stills = [], art = {};
   stage.appendChild(chair);
+
+  /* what he carries and what the air does. Both ride with him, so they add no work of their own:
+     a star on a chain that swings from his hand, and strokes of air that run as far as he has been moved */
+  var HAND = { seat: [0.055, 0.665], fall: [0.1, 0.735], stand: [0.645, 0.45], rec: [0.955, 0.075], land: [0.1, 0.355] };
+  var NS = 'http://www.w3.org/2000/svg', charm = el('div', 'charm'), air = document.createElementNS(NS, 'svg');
+  charm.innerHTML = '<i class="charm-spin"><i class="charm-swing"><svg viewBox="-10 0 20 40"><path class="chain" d="M0 0V27"/><path class="star" d="M0 22C1 28.4 2.6 30 9 31 2.6 32 1 33.6 0 40-1 33.6-2.6 32-9 31-2.6 30-1 28.4 0 22z"/></svg></i></i>';
+  air.setAttribute('class', 'air'); air.setAttribute('viewBox', '-100 -100 200 200');
+  var gusts = [['M-62 -70C-72 -40 -54 -14 -64 22', 0], ['M-34 -96C-42 -78 -32 -64 -37 -46', 0.5], ['M60 -92C48 -62 70 -36 58 -4', 0.25], ['M80 -30C72 -4 88 18 78 50', 0.8], ['M-80 6C-88 26 -74 44 -82 68', 0.65], ['M22 58C16 70 26 82 19 98', 0.1]].map(function (d) {
+    var g = document.createElementNS(NS, 'path'); g.setAttribute('d', d[0]); g.setAttribute('pathLength', 1); g._at = d[1]; air.appendChild(g); return g;
+  });
+  man.el.insertBefore(air, man.nod); man.el.appendChild(charm);
+  function carry(k) {
+    var a = ART[k], h = U0 * a.m, w = h * a.w / a.h;
+    charm.style.transform = 'translate(' + ((HAND[k][0] - a.ax) * w).toFixed(2) + 'px,' + ((HAND[k][1] - a.ay) * h).toFixed(2) + 'px) scale(' + (U0 / 100).toFixed(4) + ')';
+    air.style.width = air.style.height = (2 * U0).toFixed(1) + 'px'; air.style.margin = (-U0).toFixed(1) + 'px';
+  }
+  function blow(k, v) {
+    var up = k === 'fall' || k === 'rec', o = up ? Math.min(1, 0.5 + Math.abs(v) * 0.6).toFixed(1) : '0';
+    if (air._o !== o) { air._o = o; air.style.opacity = o; man.el.classList.toggle('flying', up); }
+    if (up) gusts.forEach(function (g) { g.style.strokeDashoffset = (((p / 340 + g._at) % 1 + 1) % 1 * 1.5 - 1).toFixed(3); });
+  }
+  // press him and he spins it
+  document.addEventListener('click', function (e) {
+    if (!live || !cur || e.target.closest('a,button,input,textarea,video,summary,dialog,canvas')) return;
+    var b = frameOf(cur).box;
+    if (e.clientX < b[0] - 8 || e.clientX > b[2] + 8 || e.clientY < b[1] - 8 || e.clientY > b[3] + 8) return;
+    charm.classList.remove('go'); void charm.offsetWidth; charm.classList.add('go');
+  });
   function addPose(fig, k) {
     if (!fig.im[k]) {
       var i = fig.im[k] = img(k, 'agent-art');
@@ -526,34 +550,29 @@
       key('over the panel', 'v', sc, sc, 'rec', uF + 0.35 * (uL - uF), [Pa[0] - 0.12 * (Pa[0] - landP[0]), pan.b + 18 + hR / 2 - sc], { r: 1 });
       key('land', 'd', landS, Infinity, 'land', uL, landP, { sw: 0.9, m0: [-0.25, 0.42] });
     } else {
-      /* phones: the text fills the width. Between chapters he rides the screen's right edge, in the empty margin, and each stop is on the page */
-      var uM = clamp(0.253 * W, 80, 112), hM = uM * ART.fall.m, edge = W - 17 + (ART.fall.ax - ART.fall.bb[0]) * hM, out = W + hM / 2 + 10, inn = -hM / 2 - 10;
-      key('off the chair', 'v', 110, 110, 'fall', uM * 0.95, [edge, st.P[1] - 104], { r: -4, sw: 0.25, m0: [0, -1], m1: [0, 0] });
-      var Pm = hip('stand', uM, wr.r - 20 - 16, 'c', wb, 'f'), wS = Math.max(240, Pm[1] - 0.6 * H);
-      key('down the edge', 'v', Math.max(150, wS - 110), Math.max(150, wS - 110), 'fall', uM * 0.95, [edge, 0.5 * H], { m0: [0, 0], m1: [0, 0] });
-      key('work', 'd', wS, Pm[1] + uM, 'stand', uM, Pm, { sw: 0.7 });
-      // unseen while the chapters are read, round the corner from the top edge to where it comes in next
-      var pass = function (from, x, y, to) {
-        key('out', 'v', from + 12, from + 12, 'fall', uM, [x, -hM], { m0: [0, 0], m1: [0, 0] });
-        key('round', 'v', to, to, 'fall', uM, [x, y], { m0: [0, 0], m1: [0, -1] });          // it comes in level with where it is going on the page
-      };
-      var lb = box($('#about-h')), uA = 88 / ART.rec.m, Pb = hip('rec', 84, wr.r - 20, 'r', lb.b - 42, 'c'), bS = Pb[1] - 0.62 * H;
-      pass(Pm[1] + uM, out, 0.62 * H + 100, bS - 100);
-      aboutK = key('about', 'd', bS, Pb[1] + uA, 'rec', 84 / ART.rec.m, Pb, { r: 2, sw: 0.3 });
-      var rs2 = d1.y - RL * H, uT = 80 / ART.fall.m, re = dn.y - RL * H;
-      pass(Pb[1] + uA, inn, RL * H + 90, rs2 - 90);
+      /* phones: the text fills the width, so he passes in front of it. One unbroken way down, whole on the screen from the chair to the floor */
+      var uM = clamp(0.253 * W, 80, 112), hM = uM * ART.fall.m, xr = W - 10 - 0.53 * hM;
+      key('off the chair', 'v', 120, 120, 'fall', uM * 0.95, [xr, Math.max(st.P[1] - 40, 0.4 * H)], { r: -4, sw: 0.25 });
+      var Pm = hip('stand', uM, wr.r - 20 - 16, 'c', wb, 'f'), top = BAR + 14;
+      key('work', 'd', Math.max(240, Pm[1] - 0.6 * H), Pm[1] - uM / 2 - top, 'stand', uM, Pm, { sw: 0.7, m1: [0, -0.1] });
+      var lb = box($('#about-h')), Pb = hip('rec', 84, wr.r - 20, 'r', lb.b - 42, 'c'), bS = Pb[1] - 0.62 * H, last = function () { return K[K.length - 1].s1; };
+      var sm = (last() + bS) / 2;
+      key('beside the results', 'v', sm, sm, 'fall', uM, [xr, 0.56 * H], { r: -3, sw: 0.12, m0: [0, 0], m1: [0, 0] });
+      aboutK = key('about', 'd', bS, Pb[1] - 42 - top, 'rec', 84 / ART.rec.m, Pb, { r: 2, sw: 0.6, m1: [0, -0.1] });
+      // over the skills to the other side, and into the top of the curve
+      var rs2 = d1.y - RL * H, uT = 80 / ART.fall.m, re = dn.y - RL * H, sn = last() + 0.52 * (rs2 - last());
+      key('over the skills', 'v', sn, sn, 'fall', uT, [0.6 * W, 0.42 * H], { r: 3, sw: 0.4 });
       key('curve', 'r', rs2, re, 'fall', uT, [d1.x, 0]);
       // on down the same track, then across the open ground above the questions
       var by = (box($('.edu')).b + box($('#ask .label')).t) / 2, k1 = re + Math.max(20, by - dn.y);
       var Pk = hip('stand', uM, wr.r - 20 - 16, 'c', ink(ah, al[al.length - 1]).base, 'f');
       key('down the track', 'd', k1, k1, 'fall', uT, [dn.x, by], { m0: [0, 0] });
       key('across', 'd', k1 + 130, k1 + 130, 'fall', uT, [Math.min(Pk[0], W - 46), by], { r: -4 });
-      var kq = key('ask', 'd', k1 + 200, Math.max(k1 + 220, sK.a + 26), 'stand', uM, Pk, { sw: 0.5 });
-      // out to the edge before the panel can reach him, down beside it and the title, then in to the floor
-      var ys = Pk[1] - kq.s1, uLm = lh / ART.land.m;
-      key('to the edge', 'v', kq.s1 + 40, kq.s1 + 40, 'fall', uM * 0.95, [edge, ys - 14], { sw: 0.2, m0: [0, 0], m1: [0, 0] });
-      var under = box($('.mail')).b + 4 + hM / 2, se = landS - 0.17 * H;           // below the last words before he turns in
-      key('beside the end', 'v', se, se, 'rec', uM, [edge, under - se], { sw: 0.8, m0: [0, 0], m1: [0, 0] });
+      key('ask', 'd', k1 + 200, Math.max(k1 + 220, Pk[1] - uM / 2 - top), 'stand', uM, Pk, { sw: 0.5, m1: [0, -0.1] });
+      // down over the answers, below the last words, then in to the floor
+      var uLm = lh / ART.land.m, under = box($('.mail')).b + 4 + hM / 2, se = landS - 0.17 * H, sp = (last() + se) / 2;
+      key('over the answers', 'v', sp, sp, 'fall', uM * 0.95, [xr, 0.52 * H], { r: -3, sw: 0.12, m0: [0, 0], m1: [0, 0] });
+      key('beside the end', 'v', se, se, 'rec', uM, [xr, Math.min(under - se, H - hM / 2 - 12)], { sw: 0.7, m0: [0, 0], m1: [0, 0] });
       key('land', 'd', landS, Infinity, 'land', uLm, landP, { sw: 0.8, m0: [-0.6, 0] });
     }
     finish();
@@ -639,7 +658,7 @@
   }
 
   /* a pose change is a short timed blend on one pivot. It always finishes, so stopping mid-scroll never leaves two figures */
-  var pk = '', pv = '', bl = 1, p = 0, fresh = true, cur = null, fetched = -1e9, resting = false;
+  var lastP = 0, pk = '', pv = '', bl = 1, p = 0, fresh = true, cur = null, fetched = -1e9, resting = false;
   function show(k, o, z) {
     var im = man.im[k]; if (!im) return;
     o = o < 0.01 ? '0' : o > 0.99 ? '1' : o.toFixed(2);
@@ -679,6 +698,8 @@
     if (pose(k, dt, jumped)) busy = true;
     T = 'translate3d(' + st.x.toFixed(2) + 'px,' + (st.page ? st.y + S : st.y).toFixed(2) + 'px,0) rotate(' + st.r.toFixed(2) + 'deg) scale(' + (st.u / U0).toFixed(4) + ')';
     if (man._t !== T) { man._t = T; man.el.style.transform = T; }
+    if (man._k !== k || man._u !== U0) { man._k = k; man._u = U0; carry(k); }
+    blow(k, dt ? (p - lastP) / dt : 0); lastP = p;
     if (man._p !== st.page) { man._p = st.page; man.el.classList.toggle('page', st.page); }
     var deep = st.y + S > contactT + 30;
     if (man._d !== deep) { man._d = deep; man.el.classList.toggle('deep', deep); }

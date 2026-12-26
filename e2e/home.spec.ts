@@ -44,3 +44,28 @@ test('the page scrolls freely and a link goes to its section', async ({ page }) 
   await expect(page.locator('.mail .addr')).toBeInViewport()
   await expect(page.locator('.mail')).toHaveClass(/drawn/)
 })
+
+test('opens light, even on a device set to dark, and remembers a switch to dark', async ({ browser }) => {
+  const page = await (await browser.newContext({ colorScheme: 'dark' })).newPage()
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.locator('.theme').click()
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
+test('on a phone the agent stays whole on the screen from top to bottom', async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage()
+  await page.goto('/')
+  await page.waitForFunction(() => 'hxAgent' in window)
+  const cut = await page.evaluate(() => {
+    const { hxAgent } = window as unknown as { hxAgent: { at(y: number): { box: number[] } } }
+    let worst = 0
+    for (let y = 0; y <= document.documentElement.scrollHeight - innerHeight; y += 8) {
+      const [l, t, r, b] = hxAgent.at(y).box as [number, number, number, number]
+      worst = Math.max(worst, -l, -t, r - innerWidth, b - innerHeight)
+    }
+    return worst
+  })
+  expect(cut).toBeLessThanOrEqual(1)
+})

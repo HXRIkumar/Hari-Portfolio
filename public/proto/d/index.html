@@ -23,7 +23,7 @@
   var d = document.documentElement, t = null;
   d.className = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'js' : 'js live marks';
   try { t = localStorage.getItem('hxri-theme'); } catch (e) {}
-  if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  if (t !== 'dark') t = 'light';               // light for everyone, dark only for those who choose it here
   d.dataset.theme = t;
   if (t === 'dark') document.querySelector('meta[name="theme-color"]').content = '#131417';
 })();
