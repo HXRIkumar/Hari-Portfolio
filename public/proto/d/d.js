@@ -498,8 +498,11 @@
       var uO = (st.h / ART.seat.m + uF) / 2, hO = uO * ART.fall.m;
       key('off the chair', 'v', 172, 172, 'fall', uO, [Math.min(Math.max(st.P[0] + 6, st.r2 + 24 + hO / 2), R - 0.52 * hO), st.P[1] - 40 + 14], { r: -3, sw: 0.3 });
       var Pw = hip('stand', uW, inLane(right(wl), 'stand', uW), 'c', wb, 'f');
-      key('work', 'd', Math.max(330, Math.min(sW.a - 40, Pw[1] - 0.5 * H)), sW.a + 24, 'stand', uW, Pw, { sw: 0.72 });
+      key('work', 'd', Math.max(330, Math.min(sW.a - 40, Pw[1] - 0.5 * H)), Math.min(sW.a, Pw[1] - uW / 2 - BAR - 18), 'stand', uW, Pw, { sw: 0.72, m1: [0, -0.1] });
       var ax = inLane(Math.max(right(bio), right(sk)), 'rec', uF), ay = BAR + (bio[0].t + bio[bio.length - 1].b) / 2 - sA.top + 20;
+      // he steps off before the bar can reach him and comes down beside the results, always whole on the screen
+      var sr = (K[K.length - 1].s1 + sA.a - 60) / 2, shR = box($('.shelf')).r, uB = Math.min((uW + uF) / 2, (R - shR - 18) / vis('fall', ART.fall.m));
+      key('beside the results', 'v', sr, sr, 'fall', uB, [inLane(shR, 'fall', uB), Math.max(ay, 0.54 * H)], { r: -3, sw: 0.14, m0: [0, 0], m1: [0, 0] });
       aboutK = key('about', 'v', sA.a - 60, Math.max(sA.a + 0.2 * H, sA.b + 40), 'rec', uF, [ax, Math.max(ay, BAR + 24 + uF / 2)], { r: 2, sw: 0.22 });
       // under the last skill, then into the top of the curve
       var ls = $$('.stop', path), ln = box(ls[1]).l - box(ls[0]).r, of = Math.abs(d1.x - (path.offsetWidth / 2 + ox));
