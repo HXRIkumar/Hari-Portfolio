@@ -17,8 +17,6 @@
   var cv = document.createElement('canvas');
   cv.setAttribute('aria-hidden', 'true');
   strip.insertBefore(cv, strip.firstChild);
-  strip.tabIndex = 0;
-  strip.setAttribute('aria-label', 'Game strip. Press Space or Arrow Up to jump.');
   var cx = cv.getContext('2d');
 
   /* the art: file, box size, the box the figure fills (fractions), and the box height in agent units (B) */
@@ -234,6 +232,8 @@
     root.classList.toggle('run-on', s !== 'idle');
     label();
   }
+  // what the live region reads: the same words as the message on the strip
+  function shown() { return m1.textContent ? m1.textContent + '. ' + m2.textContent : m2.textContent; }
   function passed(n) { return n + (n === 1 ? ' check passed' : ' checks passed'); }
   function put(el, v) { if (el.textContent !== v) el.textContent = v; }
   function label() {
@@ -271,20 +271,20 @@
     y = py = 0; vy = 0; pdist = dist; hitT = 0; hitR = -16;
     setState('over');
     halt(); kick();
-    said.textContent = 'Hit a ' + (o.kind === 'timeout' ? 'timeout' : 'failed check') + '. ' + passed(score) + '. Best ' + best + '.';
+    said.textContent = shown();
   }
   function stop(quiet) {             // Escape, or the strip left the screen after a game: back to the start
     keepBest();
     obs = []; y = py = 0; vy = 0;
     setState('idle');
     halt(); draw(1);
-    if (!quiet) said.textContent = 'Stopped.';
+    if (!quiet) said.textContent = shown();
   }
   function pause() {
     if (state !== 'play') return;
     setState('pause');
     halt();
-    said.textContent = 'Paused.';
+    said.textContent = shown();
   }
   function act(fromButton) {
     if (state === 'play') jump();
