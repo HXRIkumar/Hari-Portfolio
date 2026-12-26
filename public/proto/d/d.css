@@ -253,16 +253,18 @@ html:not(.js) .path{--a:0px}
 .end-body{--ink:var(--deep-text);--soft:color-mix(in srgb,var(--deep-text) 64%,transparent);--rule:color-mix(in srgb,var(--deep-text) 26%,transparent);--acc:var(--deep-link);--bg:var(--deep);
   background:var(--deep);color:var(--ink);padding-top:8px}
 .end-body ::selection{background:var(--ink);color:var(--deep)}
-.end h2{margin-top:18px;font:300 clamp(72px,8.8vw,132px)/.98 var(--serif);letter-spacing:-.05em;margin-left:-.04em;max-width:72%}
+.end h2{margin-top:18px;font:300 clamp(44px,5.3vw,80px)/1 var(--serif);letter-spacing:-.045em;margin-left:-.04em;max-width:72%}
 .u{position:relative;display:inline-block;white-space:nowrap}
 .uline{position:absolute;left:-.02em;bottom:-.1em;width:calc(100% + .02em);height:.17em;overflow:visible}
 .uline path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .bot-live .uline{clip-path:inset(-8px -8px -8px 100%);transition:clip-path .8s var(--ease)}
 .bot-live .uline.drawn{clip-path:inset(-8px)}
 .hire{margin-top:clamp(36px,4vw,56px);font-size:clamp(18px,1.5vw,22px);color:var(--soft)}
-.reach{margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.reach{margin-top:20px;display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+.addr-line{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
 .mail{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;background:var(--ink);color:var(--deep);font-size:17px;font-weight:500;letter-spacing:-.005em}
-.addr{padding:0 8px 0 10px;font-size:17px;color:var(--ink);overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+/* a link you can still drag across to select */
+.addr{font:300 clamp(26px,2.5vw,36px)/1.2 var(--serif);letter-spacing:-.02em;color:var(--ink);overflow-wrap:anywhere;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;text-decoration-color:var(--rule);-webkit-user-drag:none;user-select:text;-webkit-user-select:text}
 .copy{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--rule);font-size:15.5px;color:var(--ink);min-width:84px}
 .socials{margin-top:28px;display:flex;flex-wrap:wrap;gap:0 30px;font-size:16px}
 .socials a{display:inline-flex;align-items:center;min-height:44px}
@@ -325,7 +327,7 @@ html:not(.js) .run-bar{display:none}
 @media (hover:hover) and (pointer:fine){
   .nav a:hover,.theme:hover,.skipw:hover,.pj-row:hover .pj-line{color:var(--ink)}
   .intro a:hover,.links a:hover,.say a:hover{text-decoration-thickness:2px}
-  .skipw:hover{text-decoration-color:currentColor}
+  .skipw:hover,.addr:hover{text-decoration-color:currentColor}
   .skipw:hover .i{transform:translateY(3px)}
   .onward a:hover .i{transform:translateY(3px)}
   .cv:hover .i,.bar-cv:hover .i,.links a:hover .i,.socials a:hover .i{transform:translate(2px,-2px)}
@@ -404,7 +406,9 @@ html:not(.js) .run-bar{display:none}
   .honest{font-size:12.5px}
 
   .end h2{font-size:12vw;margin-top:14px;max-width:none}
-  .addr{flex-basis:100%;order:3;padding:6px 0 0;font-size:16px}
+  .addr-line{gap:10px 12px}
+  .addr{font-size:max(19px,5.4vw)}
+  .addr-line .copy{min-width:72px;padding:0 16px}
   .hire{margin-top:36px;font-size:18px}
   .foot{margin-top:44px}
   .run{padding-top:24px}

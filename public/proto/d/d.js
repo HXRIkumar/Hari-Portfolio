@@ -865,13 +865,14 @@
   };
 
   /* ── copy the email ── */
-  var copy = $('.copy');
+  var copy = $('.copy'), copySaid = $('.copy-said');
   copy.addEventListener('click', function () {
     var v = copy.dataset.copy;
     function done(ok) {
       copy.textContent = ok ? 'Copied' : 'Select it';
+      copySaid.textContent = ok ? 'Copied' : 'Could not copy. Select the address instead.';
       clearTimeout(copy.t);
-      copy.t = setTimeout(function () { copy.textContent = 'Copy'; }, 2200);
+      copy.t = setTimeout(function () { copy.textContent = 'Copy'; copySaid.textContent = ''; }, 2200);
     }
     function fallback() {
       var t = document.createElement('textarea');
