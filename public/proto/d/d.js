@@ -552,7 +552,7 @@
       // out to the edge before the panel can reach him, down beside it and the title, then in to the floor
       var ys = Pk[1] - kq.s1, uLm = lh / ART.land.m;
       key('to the edge', 'v', kq.s1 + 40, kq.s1 + 40, 'fall', uM * 0.95, [edge, ys - 14], { sw: 0.2, m0: [0, 0], m1: [0, 0] });
-      var under = box($('.hire')).b + 4 + hM / 2, se = landS - 0.17 * H;           // below the last words before he turns in
+      var under = box($('.mail')).b + 4 + hM / 2, se = landS - 0.17 * H;           // below the last words before he turns in
       key('beside the end', 'v', se, se, 'rec', uM, [edge, under - se], { sw: 0.8, m0: [0, 0], m1: [0, 0] });
       key('land', 'd', landS, Infinity, 'land', uLm, landP, { sw: 0.8, m0: [-0.6, 0] });
     }
@@ -688,7 +688,7 @@
   }
 
   /* the pen stroke under "10+ retail brands": drawn as the words come into reading height, wiped only when About has left the screen */
-  var hl = $('.hl'), hlT = 0, hlOn = false, uline = $('.uline'), splash = $('.splash'), landed = false;
+  var hl = $('.hl'), hlT = 0, hlOn = false, uline = $('.uline'), splash = $('.splash'), mail = $('.mail'), landed = false;
   function stroke(S) {
     if (S + VH <= about.top + 2 || S + BAR >= about.bottom - 2) {
       clearTimeout(hlT); hlT = 0;
@@ -704,7 +704,7 @@
   function impact() {
     var was = landed;
     if (p >= landS - 1) landed = true; else if (p < landS - 0.5 * VH) landed = false;
-    if (landed !== was) { uline.classList.toggle('drawn', landed); splash.classList.toggle('drawn', landed); }
+    if (landed !== was) { uline.classList.toggle('drawn', landed); splash.classList.toggle('drawn', landed); mail.classList.toggle('drawn', landed); }
   }
 
   function frame(ts) {
