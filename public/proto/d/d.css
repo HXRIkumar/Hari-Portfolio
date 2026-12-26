@@ -323,20 +323,22 @@ html:not(.js) .game,html:not(.js) .copy{display:none}
 .agent-art,.agent-chair{box-sizing:content-box;border:24px solid transparent}
 .agent-chair{filter:drop-shadow(0 2px 0 rgb(20 21 26 / 12%))}
 .agent-nod{filter:drop-shadow(1px 0 0 var(--paper)) drop-shadow(-1px 0 0 var(--paper))}      /* a thin paper edge, so he stays clear of the words he passes */
-/* the star he carries, in units of his own size, and the air around him */
+/* the pendant he carries on its thread, and the air around him */
 .agent{color:var(--text)}
 .agent.deep{color:var(--deep-text)}
-.charm{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;transition:transform .17s ease-out}
-.charm-swing{display:block;width:0;height:0}
-.charm svg{position:absolute;left:-7px;top:0;width:14px;height:28px;overflow:visible}
+.charm{position:fixed;left:0;top:0;z-index:12;width:0;height:0;pointer-events:none;visibility:hidden;will-change:transform}
+.charm.on{visibility:visible}
+.charm.page{position:absolute}
+.charm svg{position:absolute;left:0;top:0;overflow:visible}
 .thread-edge,.thread,.thread-twist{fill:none;stroke-linecap:round}
-.thread-edge{stroke:#14151a;stroke-width:1.5}
-.thread{stroke:#c9ccd4;stroke-width:.85}
-.thread-twist{stroke:#6d717c;stroke-width:.85;stroke-dasharray:.7 1.1;stroke-linecap:butt}
-.ring{fill:none;stroke:#14151a;stroke-width:.7}
-.star-rim{fill:#e9ebf0;stroke:#14151a;stroke-width:1.1;stroke-linejoin:round;paint-order:stroke}
-.f1{fill:#5468ff}.f2{fill:#1c2cb4}.f3{fill:#2438d6}.f4{fill:#93a1ff}
-.agent.deep .thread-edge,.agent.deep .ring,:root[data-theme="dark"] .thread-edge,:root[data-theme="dark"] .ring{stroke:#5b5f6b}
+.thread-edge{stroke:#14151a;stroke-width:calc(1.8px*var(--tw,1))}
+.thread{stroke:#d3d6dd;stroke-width:calc(.95px*var(--tw,1))}
+.thread-twist{stroke:#747985;stroke-width:calc(.95px*var(--tw,1));stroke-dasharray:1.2 1.9;stroke-linecap:butt}
+:root[data-theme="dark"] .thread-edge,.charm.deep .thread-edge{stroke:#4a4e59}
+.art,.spare{display:none}
+.has-art .art,.no-art .spare{display:inline}
+.ring{fill:none;stroke:#8d919b;stroke-width:.8}
+.star-rim{fill:#2438d6;stroke:#d3d6dd;stroke-width:1.1;stroke-linejoin:round}
 .star-hit{fill:transparent;pointer-events:auto;touch-action:none;cursor:grab}
 .pulling,.pulling .star-hit{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .air{position:absolute;left:0;top:0;overflow:visible;opacity:0;transition:opacity .3s}
@@ -352,14 +354,9 @@ html:not(.js) .game,html:not(.js) .copy{display:none}
   .js .rv:not(.in-view){opacity:0;transform:translateY(12px)}
   .js .b i::after{transform:scaleX(0);transition:transform .9s var(--ease) .1s}
   .js .bars.seen .b i::after{transform:none}
-  .charm-swing{animation:swing 1.5s ease-in-out -.75s infinite alternate}
-  .flying .charm-swing{animation:swing-far .9s ease-in-out -.45s infinite alternate}
-  .loose .charm-swing,.pulling .charm-swing{animation:none}
   .js .say.show{animation:ask-in .3s var(--ease) both}
   .out[aria-busy="true"] .kind::before,.media.busy::after{animation:spin .8s linear infinite}
 }
-@keyframes swing{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
-@keyframes swing-far{from{transform:rotate(-34deg)}to{transform:rotate(22deg)}}
 @keyframes ask-in{from{opacity:0}}
 @keyframes spin{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){

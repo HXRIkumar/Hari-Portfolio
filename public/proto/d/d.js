@@ -387,103 +387,175 @@
   var man = figure(), chair = img('chair', 'agent-chair'), stills = [], art = {};
   stage.appendChild(chair);
 
-  /* what he carries and what the air does. Both ride with him, so they add no work of their own while nobody pulls:
-     a star on a thread that swings from his hand, and strokes of air that run as far as he has been moved */
-  var HAND = { seat: [0.055, 0.665], fall: [0.1, 0.735], stand: [0.645, 0.45], rec: [0.955, 0.075], land: [0.1, 0.355] };
+  /* what the air does, and what he carries: a pendant on a live thread. The strokes of air ride with him. The pendant has its own
+     layer, drawn in screen pixels from the point between his fingertips, so his size and lean are applied once, in grip().
+     HAND is that point in each drawing. Standing, his hand is in the pocket: there it hangs from the cuff, like a watch chain */
+  var HAND = { seat: [0.077, 0.668], fall: [0.109, 0.732], stand: [0.634, 0.466], rec: [0.952, 0.142], land: [0.074, 0.35] };
   var NS = 'http://www.w3.org/2000/svg', charm = el('div', 'charm'), air = document.createElementNS(NS, 'svg');
-  charm.innerHTML = '<i class="charm-swing"><svg viewBox="-10 0 20 40" focusable="false"><path class="thread-edge"/><path class="thread"/><path class="thread-twist"/><g class="star">' +
-    '<circle class="star-hit" cy="4" r="17"/><circle class="ring" cy="-1.2" r="1.5"/><path class="star-rim" d="M0 0C.9 7.4 2.4 9 9.2 10 2.4 11 .9 12.6 0 20.4 -.9 12.6 -2.4 11 -9.2 10 -2.4 9 -.9 7.4 0 0z"/>' +
-    '<path class="f1" d="M0 1.6V10H8C2 9.2 .8 8 0 1.6z"/><path class="f2" d="M8 10H0V18.6C.8 12 2 10.8 8 10z"/><path class="f3" d="M0 18.6V10H-8C-2 10.8 -.8 12 0 18.6z"/><path class="f4" d="M-8 10H0V1.6C-.8 8 -2 9.2 -8 10z"/></g></svg></i>';
+  charm.setAttribute('aria-hidden', 'true');
+  // .spare stands in only if the picture cannot load; the two are never shown together
+  charm.innerHTML = '<svg width="1" height="1" focusable="false"><path class="thread-edge"/><path class="thread"/><path class="thread-twist"/><g class="star">' +
+    '<image class="art" preserveAspectRatio="xMidYMid meet" pointer-events="none"/>' +
+    '<g class="spare" pointer-events="none"><circle class="ring" r="1.5"/><path class="star-rim" d="M0 1.2C.9 8.6 2.4 10.2 9.2 11.2 2.4 12.2 .9 13.8 0 21.6 -.9 13.8 -2.4 12.2 -9.2 11.2 -2.4 10.2 -.9 8.6 0 1.2z"/></g>' +
+    '<circle class="star-hit"/></g></svg>';
   air.setAttribute('class', 'air'); air.setAttribute('viewBox', '-100 -100 200 200');
   var gusts = [['M-62,-70C-72,-40,-54,-14,-64,22', 0], ['M-34,-96C-42,-78,-32,-64,-37,-46', 0.5], ['M60,-92C48,-62,70,-36,58,-4', 0.25], ['M80,-30C72,-4,88,18,78,50', 0.8], ['M-80,6C-88,26,-74,44,-82,68', 0.65], ['M22,58C16,70,26,82,19,98', 0.1]].map(function (d) {
     var g = document.createElementNS(NS, 'path'); g.setAttribute('d', d[0]); g.setAttribute('pathLength', 1); g._at = d[1]; air.appendChild(g); return g;
   });
-  man.el.insertBefore(air, man.nod); man.el.appendChild(charm);
-  function carry(k) {
-    var a = ART[k], h = U0 * a.m, w = h * a.w / a.h;
-    charm.style.transform = 'translate(' + ((HAND[k][0] - a.ax) * w).toFixed(2) + 'px,' + ((HAND[k][1] - a.ay) * h).toFixed(2) + 'px) scale(' + (U0 / 100).toFixed(4) + ')';
-    air.style.width = air.style.height = (1.36 * U0).toFixed(1) + 'px'; air.style.margin = (-0.68 * U0).toFixed(1) + 'px';
-  }
+  man.el.insertBefore(air, man.nod); stage.appendChild(charm);
+  function gust() { air.style.width = air.style.height = (1.36 * U0).toFixed(1) + 'px'; air.style.margin = (-0.68 * U0).toFixed(1) + 'px'; }
   function blow(k, v) {
     var up = k === 'fall' || k === 'rec', o = up ? Math.min(1, 0.5 + Math.abs(v) * 0.6).toFixed(1) : '0';
-    if (air._o !== o) { air._o = o; air.style.opacity = o; man.el.classList.toggle('flying', up); }
+    if (air._o !== o) { air._o = o; air.style.opacity = o; }
     if (up) gusts.forEach(function (g) { g.style.strokeDashoffset = (((p / 340 + g._at) % 1 + 1) % 1 * 1.5 - 1).toFixed(3); });
   }
-  /* the star can be pulled. While it is held the thread stretches, harder the further it goes. Let go and it runs up and down
-     and swings until it is still, then the slow swing takes over again. One unit is a hundredth of his own size */
-  var LEN = 22, star = $('.star', charm), threads = [].slice.call(charm.querySelectorAll('path[class^="thread"]'));
-  var yo = { x: 0, y: LEN, vx: 0, vy: 0, a: 0, held: null, raf: 0, t: 0, moved: 0 };
-  function hang() {
-    var d = Math.hypot(yo.x, yo.y), slack = Math.max(0, LEN - d), side = yo.x < 0 ? 1 : -1;
-    var q = 'M0 0Q' + (yo.x / 2 + side * slack * 0.55).toFixed(2) + ' ' + (yo.y / 2 + slack * 0.6).toFixed(2) + ' ' + yo.x.toFixed(2) + ' ' + yo.y.toFixed(2);
-    threads.forEach(function (t) { t.setAttribute('d', q); });
-    star.setAttribute('transform', 'translate(' + yo.x.toFixed(2) + ' ' + (yo.y + 2.4).toFixed(2) + ') rotate(' + yo.a.toFixed(1) + ')');
+  /* the pendant: one damped pendulum on a slightly elastic thread, moved by nothing but his hand and the reader's.
+     th is the angle from straight down (right is positive), e what the thread gives beyond L, both in screen pixels and seconds.
+     It is stepped by frame(), so nothing runs once it is still */
+  var ART128 = '/proto/d/agent/Cobalt-Star-Pendant-128.png', EYE = 0.1319;       // the hole in the eyelet: half way across, this far down
+  var star = $('.star', charm), pic = $('.art', charm), hit = $('.star-hit', charm), threads = [].slice.call(charm.querySelectorAll('path[class^="thread"]'));
+  var SWAY = 2 * Math.PI / 0.95, SWAYD = 0.35, GIVE = 11.3, GIVED = 0.2;           // how fast and how damped: the swing, then the thread
+  var yo = { th: 0, w: 0, e: 0, ve: 0, a: 0, L: 30, D: 0, x: 0, y: 0, g: null, st: null, fx: 0, fy: 0, sx: 0, sy: 0, held: null, moved: 0, still: false, play: -1, known: false, spin: -1, turn: 0 };
+  (function () {
+    var i = new Image(); i.decoding = 'async'; i.src = ART128;
+    (i.decode ? i.decode() : new Promise(function (yes, no) { i.onload = yes; i.onerror = no; })).then(function () { pic.setAttribute('href', ART128); star.classList.add('has-art'); }, function () { star.classList.add('no-art'); });
+  })();
+  // the point between his fingertips, on the screen, for a drawing k at the place st
+  function grip(k, st) {
+    var a = ART[k], h = st.u * a.m, x = (HAND[k][0] - a.ax) * h * a.w / a.h, y = (HAND[k][1] - a.ay) * h, r = st.r * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    return { x: st.x + x * c - y * s, y: st.y + x * s + y * c };
   }
-  hang();
-  // a point on the screen, seen from his hand
-  function fromHand(px, py) {
-    var a = ART[cur.k], u = cur.u / 100 * 0.7, h = cur.u * a.m, w = h * a.w / a.h, r = cur.r * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), dx = px - cur.x, dy = py - cur.y;
-    return { x: (dx * c + dy * s - (HAND[cur.k][0] - a.ax) * w) / u, y: (dy * c - dx * s - (HAND[cur.k][1] - a.ay) * h) / u, u: u };
-  }
-  function pull() {
-    var q = fromHand(yo.held.x, yo.held.y), d = Math.hypot(q.x, q.y - 12) || 1, far = 260 / q.u, over = Math.max(0, d - LEN);
-    var k = (Math.min(d, LEN) + far * (1 - Math.exp(-over / far))) / d;         // up to 260 px of stretch, never a hard stop
-    yo.x = q.x * k; yo.y = (q.y - 12) * k;
-    yo.a = d > 6 ? -Math.atan2(yo.x, yo.y) * 57.3 : 0;
-  }
-  function tug(ts) {
-    yo.raf = 0;
-    if (!cur || !live) return;
-    var dt = Math.min(0.032, yo.t ? (ts - yo.t) / 1000 : 0.016); yo.t = ts;
-    if (yo.held) pull();
-    else {
-      for (var i = 0; i < 4; i++) {
-        var h = dt / 4;
-        yo.vx += (-62 * yo.x - 2.4 * yo.vx) * h; yo.vy += (-128 * (yo.y - LEN) - 3 * yo.vy) * h;
-        yo.x += yo.vx * h; yo.y += yo.vy * h;
-      }
-      yo.a += (-yo.x * 1.5 - yo.a) * Math.min(1, dt * 7);
-      if (Math.abs(yo.x) + Math.abs(yo.y - LEN) < 0.35 && Math.abs(yo.vx) + Math.abs(yo.vy) < 2.5) {
-        yo.x = yo.vx = yo.vy = yo.a = yo.t = 0; yo.y = LEN; hang(); charm.classList.remove('loose'); return;
+  function rebase() { yo.st = null; yo.fx = yo.fy = yo.sx = yo.sy = 0; }          // what just moved was the layout, not his hand
+  function soft(v, m) { return m * Math.tanh(v / m); }
+  var FAR = 260;                                                                   // a pull stretches the thread up to this much, harder the further it goes
+  function dangle(st, S, dt, jumped) {
+    var g = grip(pk, st), size = clamp(0.15 * st.u, 28, 44) / 0.85, n, h, i, r, x, y, sin;
+    yo.L = Math.max(15, 0.125 * st.u);
+    if (jumped) rebase();
+    if (yo.st) {                                                                   // the same drawing then and now, so a change of pose pushes nothing
+      var o = grip(pk, yo.st), k = 1 - Math.exp(-dt / 0.06), sx, sy;
+      if (Math.abs(g.x - o.x) + Math.abs(g.y - o.y) > 0.6 * VH) rebase();
+      else {
+        yo.fx += ((g.x - o.x) / dt - yo.fx) * k; yo.fy += ((g.y - o.y) / dt - yo.fy) * k;
+        sx = soft(yo.fx, 260); sy = soft(yo.fy, 900);
+        if (!yo.held) {
+          var push = -0.0068 * (sx - yo.sx), top = Math.sqrt(yo.th * yo.th + yo.w * yo.w / (SWAY * SWAY));      // top: how far it is already on its way to swinging
+          if (push * (yo.w || yo.th) > 0) push *= Math.max(0, 1 - top / 0.36);   // scrolling alone never throws it past about 22 degrees
+          yo.w += push * Math.cos(yo.th);
+          yo.ve -= 0.0004 * yo.L * (sy - yo.sy) * Math.max(0, 1 - Math.sqrt(yo.e * yo.e + yo.ve * yo.ve / (GIVE * GIVE)) / (0.05 * yo.L));
+        }
+        yo.sx = sx; yo.sy = sy;
       }
     }
-    hang();
-    yo.raf = requestAnimationFrame(tug);
+    yo.st = { x: st.x, y: st.y, u: st.u, r: st.r };
+    if (bl < 1 && pv) { var f = grip(pv, st), m = smooth(bl); g = { x: f.x + (g.x - f.x) * m, y: f.y + (g.y - f.y) * m }; }      // the hand changes with the drawing
+    yo.g = g;
+    if (yo.held) {
+      x = yo.held.x - yo.held.dx - g.x; y = yo.held.y - yo.held.dy - g.y; r = Math.hypot(x, y);
+      if (r > yo.L) r = yo.L + FAR * (1 - Math.exp(-(r - yo.L) / FAR));
+      var th = r > 1 ? Math.atan2(x, y) : yo.th, turn = th - yo.th, q = 1 - Math.exp(-dt / 0.05);
+      if (turn > Math.PI) turn -= 2 * Math.PI; if (turn < -Math.PI) turn += 2 * Math.PI;
+      yo.w += (clamp(turn / dt, -7, 7) - yo.w) * q; yo.ve += (clamp((r - yo.L - yo.e) / dt, -700, 700) - yo.ve) * q;
+      yo.th = th; yo.e = r - yo.L;
+    } else if (yo.play >= 0 && pk === 'seat') {
+      // seated, he plays with it: up to his fingers, down, up, down, and home. Every turn slows into the next
+      yo.play += dt;
+      var low = Math.min(0.24 * st.u, VW < 768 ? 26 : 74);
+      if (g.x - 0.35 * size < line2.r + 6) low = clamp(line2.t - S - g.y - yo.L - 0.8 * size - 4, 18, low);      // over the headline it stops short of the letters
+      var top = Math.max(11, 0.36 * yo.L) - yo.L, way = [0, top, low, top, low, 0], long = [0.42, 0.62, 0.62, 0.62, 0.5], i0 = 0, t0 = yo.play, e0 = yo.e;
+      while (i0 < 5 && t0 > long[i0]) t0 -= long[i0++];
+      yo.e = i0 < 5 ? way[i0] + (way[i0 + 1] - way[i0]) * smooth(t0 / long[i0]) : 0;
+      yo.ve = (yo.e - e0) / dt;
+      if (i0 > 4) { yo.play = -1; yo.ve = 0; }
+      r = yo.L + yo.e;
+    } else {
+      yo.play = -1;
+      for (n = Math.ceil(dt / 0.008), h = dt / n, i = 0; i < n; i++) {
+        yo.w += (-SWAY * SWAY * Math.sin(yo.th) - 2 * SWAYD * SWAY * yo.w) * h; yo.th += yo.w * h;
+        yo.ve += (-GIVE * GIVE * yo.e - 2 * GIVED * GIVE * yo.ve) * h; yo.e += yo.ve * h;
+        if (yo.L + yo.e < 5) { yo.e = 5 - yo.L; yo.ve = Math.abs(yo.ve) * 0.55; }  // back at his fingers: it drops again
+      }
+      r = yo.L + yo.e;
+    }
+    // a press sends it twice round his hand, quick at first and slowing into place
+    if (yo.spin >= 0) {
+      yo.spin += dt / 1.15;
+      if (yo.spin >= 1) { yo.spin = -1; yo.turn = 0; } else yo.turn = 4 * Math.PI * (1 - Math.pow(1 - yo.spin, 3));
+    }
+    // a tight thread is straight and the pendant points along it; a loose one bends and the pendant hangs straight down
+    var want = -yo.th * 57.2958 * clamp((r / yo.L - 0.35) / 0.5, 0, 1);
+    yo.a += (want - yo.a) * (1 - Math.exp(-dt / 0.035));
+    yo.still = !yo.held && yo.play < 0 && yo.spin < 0 && Math.abs(yo.th) < 0.004 && Math.abs(yo.w) < 0.03 && Math.abs(yo.e) < 0.12 && Math.abs(yo.ve) < 2 && Math.abs(yo.a) < 0.4 && Math.abs(yo.fx) + Math.abs(yo.fy) < 3 && bl === 1;
+    if (g.y < -200 || g.y > VH + 200 || !isFinite(yo.th + yo.w + yo.e + yo.ve)) yo.still = true;
+    if (yo.still) { yo.th = yo.w = yo.e = yo.ve = yo.a = yo.fx = yo.fy = yo.sx = yo.sy = 0; yo.turn = 0; yo.spin = -1; r = yo.L; }
+    sin = Math.sin(yo.th + yo.turn); x = r * sin; y = r * Math.cos(yo.th + yo.turn); yo.x = x; yo.y = y;
+    hang(x, y, Math.max(0, yo.L - r), size, st.u);
+    var T = 'translate3d(' + g.x.toFixed(2) + 'px,' + (st.page ? g.y + S : g.y).toFixed(2) + 'px,0)';
+    if (charm._t !== T) { charm._t = T; charm.style.transform = T; }
+    return !yo.still;
   }
-  function loose() { charm.classList.add('loose'); if (!yo.raf) { yo.t = 0; yo.raf = requestAnimationFrame(tug); } }
-  function flick() { yo.vy += 210; yo.vx += yo.x < 0 ? -50 : 50; loose(); }
-  var hit = $('.star-hit', charm);
+  // the thread ends and the pendant turns at one and the same point: the middle of the hole
+  function hang(x, y, slack, D, u) {
+    var X = x.toFixed(2), Y = y.toFixed(2), side = x < 0 ? 1 : -1, q = 'M0 0Q' + (x / 2 + side * slack * 0.55).toFixed(2) + ' ' + (y / 2 + slack * 0.6).toFixed(2) + ' ' + X + ' ' + Y, t = 'translate(' + X + ' ' + Y + ') rotate(' + (yo.a - yo.turn * 57.2958).toFixed(2) + ')';
+    if (yo._q !== q) { yo._q = q; threads.forEach(function (z) { z.setAttribute('d', q); }); }
+    if (yo._r !== t) { yo._r = t; star.setAttribute('transform', t); }
+    if (Math.abs(D - yo.D) < 0.05) return;
+    yo.D = D;
+    pic.setAttribute('x', (-0.5 * D).toFixed(2)); pic.setAttribute('y', (-EYE * D).toFixed(2)); pic.setAttribute('width', D.toFixed(2)); pic.setAttribute('height', D.toFixed(2));
+    $('.spare', charm).setAttribute('transform', 'scale(' + (0.793 * D / 21.6).toFixed(3) + ')');
+    hit.setAttribute('cy', (0.394 * D).toFixed(1)); hit.setAttribute('r', Math.max(20, 0.5 * D).toFixed(1));
+    charm.style.setProperty('--tw', clamp(u / 200, 0.72, 1.2).toFixed(2));
+  }
+  // it shows that it can be played with, only on the opening screen, and less often once the reader has pulled it
+  function toy() {
+    if (live && cur && pk === 'seat' && yo.still && !yo.held && !document.hidden && !$('.case[open]')) { yo.play = 0; yo.th = yo.w = 0; wake(); }
+    setTimeout(toy, yo.known ? 9000 : 4400);
+  }
+  setTimeout(toy, 1200);
+  function flick() { yo.play = -1; yo.spin = 0; yo.turn = 0; yo.ve += 5 * yo.L; wake(); }
   hit.addEventListener('touchstart', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });      // a finger on the star pulls it, it does not scroll
   hit.addEventListener('pointerdown', function (e) {
     if (!live || !cur || e.button) return;
     e.preventDefault();
     try { hit.setPointerCapture(e.pointerId); } catch (x) {}
-    yo.held = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; yo.moved = 0; yo.vx = yo.vy = 0;
-    root.classList.add('pulling');
+    if (!yo.g) return;
+    // it stays under the finger exactly where it was taken: undo the stretch to find what the pointer is holding
+    var r = yo.L + yo.e, t = r > yo.L ? yo.L - FAR * Math.log(1 - Math.min(0.98, yo.e / FAR)) : r, k = t / Math.max(r, 0.01);
+    yo.held = { id: e.pointerId, since: clock(), x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, dx: e.clientX - yo.g.x - yo.x * k, dy: e.clientY - yo.g.y - yo.y * k };
+    yo.moved = 0; yo.w = yo.ve = 0; yo.play = -1;
+    if (yo.spin >= 0) { yo.th = Math.atan2(yo.x, yo.y); yo.a = -yo.th * 57.2958; yo.spin = -1; yo.turn = 0; }          // caught in mid turn
+    root.classList.add('pulling'); clearInterval(yo.watch); yo.watch = setInterval(tooLong, 100); wake();
   });
-  hit.addEventListener('pointermove', function (e) {
-    if (!yo.held) return;
+  // heard on the whole window: the star trails behind the pointer, and Safari can drop a capture, so the release may land anywhere
+  function letGo(e) {
+    if (!yo.held || (e && e.pointerId !== undefined && e.pointerId !== yo.held.id)) return;
+    yo.held = null; clearInterval(yo.watch); root.classList.remove('pulling'); wake();
+    if (yo.moved > 4) { yo.known = true; return; }
+    if (!e || e.type !== 'pointerup') return;
+    // only a press: what lies under the star gets it, or he spins it
+    hit.style.pointerEvents = 'none';
+    var under = document.elementFromPoint(e.clientX, e.clientY), go = under && under.closest('a,button,input,summary');
+    hit.style.pointerEvents = '';
+    if (go) { go.focus({ preventScroll: true }); go.click(); } else flick();
+  }
+  // whatever happens to the release, it is on its way back within two seconds
+  function tooLong() { if (yo.held && clock() - yo.held.since > 2000) letGo(); }
+  addEventListener('pointermove', function (e) {
+    if (!yo.held || e.pointerId !== yo.held.id) return;
+    if (e.pointerType === 'mouse' && !e.buttons) { letGo(); return; }                // the button is already up: that release was lost
     yo.held.x = e.clientX; yo.held.y = e.clientY;
     yo.moved = Math.max(yo.moved, Math.hypot(e.clientX - yo.held.x0, e.clientY - yo.held.y0));
-    if (yo.moved > 4) loose();
-  });
-  ['pointerup', 'pointercancel'].forEach(function (t) {
-    hit.addEventListener(t, function (e) {
-      if (!yo.held) return;
-      yo.held = null; root.classList.remove('pulling');
-      if (yo.moved > 4) return;
-      // only a press: what lies under the star gets it, or he bounces the star
-      hit.style.pointerEvents = 'none';
-      var under = t === 'pointerup' && document.elementFromPoint(e.clientX, e.clientY), go = under && under.closest('a,button,input,summary');
-      hit.style.pointerEvents = '';
-      if (go) { go.focus({ preventScroll: true }); go.click(); } else flick();
-    });
-  });
+    wake();
+  }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach(function (t) { addEventListener(t, letGo); });
+  ['mouseup', 'touchend', 'touchcancel', 'blur', 'dragend'].forEach(function (t) { addEventListener(t, function () { if (yo.held) setTimeout(letGo, 0); }); });
+  ['mousedown', 'dragstart'].forEach(function (t) { hit.addEventListener(t, function (e) { e.preventDefault(); }); });      // no text selection or picture drag takes over
   document.addEventListener('click', function (e) {
     if (!live || !cur || !e.target.closest || e.target.closest('a,button,input,textarea,video,summary,dialog,canvas,.charm')) return;
     var b = frameOf(cur).box;
     if (e.clientX > b[0] - 8 && e.clientX < b[2] + 8 && e.clientY > b[1] - 8 && e.clientY < b[3] + 8) flick();
   });
+  document.addEventListener('visibilitychange', rebase);
   function addPose(fig, k) {
     if (!fig.im[k]) {
       var i = fig.im[k] = img(k, 'agent-art');
@@ -533,7 +605,7 @@
   /* the route. A key is a place on the way: from scroll s0 to s1 the agent stays there, and one with s1 = s0 is passed through.
      at 'v' the place is on the screen, at 'd' on the page, at 'r' on the experience curve.
      u is the body size, r a small lean, and sw how far into the approach the new pose takes over. */
-  var K = [], landS = Infinity, aboutK = null, hlBox = null;
+  var line2 = { r: 0, t: 0 }, K = [], landS = Infinity, aboutK = null, hlBox = null;
   function key(nm, at, s0, s1, k, u, P, o) {
     var q = { nm: nm, at: at, s0: s0, s1: s1, k: k, u: u, x: P[0], y: P[1], r: 0, sw: 0.5, m0: null, m1: null };
     for (var i in o) q[i] = o[i];
@@ -558,12 +630,13 @@
       }
       if (bt >= ceil && bl + vl + vw <= E + 0.5) break;
     }
-    return { h: sh, l: bl, t: bt, r2: l2.r, P: [bl + 0.5 * 0.75 * sh, bt + 0.56 * sh] };
+    return { h: sh, l: bl, t: bt, r2: l2.r, t2: top2, P: [bl + 0.5 * 0.75 * sh, bt + 0.56 * sh] };
   }
 
   function route() {
     K = []; landS = Infinity; aboutK = null;
     var W = VW, H = VH, mob = W < 768, R = W - (mob ? 5 : 12), st = seatSpot(W, mob, R);
+    line2 = { r: st.r2, t: st.t2 };
 
     // the floor under "something."
     var fl = box($('.spot')), cx = (fl.l + fl.r) / 2 - (mob ? 0 : fl.r - fl.l) / 2, lh = mob ? clamp(0.282 * W, 88, 124) : clamp(0.122 * W, 128, 186);
@@ -685,7 +758,7 @@
   var docH = 0;
   function resized() { if (root.scrollHeight !== docH || root.clientWidth !== VW) { measure(); wake(); } }     // before the change is painted
   function measure() {
-    dirty = false;
+    dirty = false; rebase();
     var w = root.clientWidth, h = root.clientHeight, wide = w >= 768, S = window.scrollY;
     // the chapter in view and the place in it, as last seen
     var at = VW && !anim ? RESTS.filter(function (r) { return seen >= r.a - 2; }).pop() : null, into = at && seen - at.top, onStart = at && seen - at.a < 2;
@@ -763,18 +836,19 @@
     var st = cur = state(p, S), T;
     fetchNear(S);
     k = ok(st.k) ? st.k : st.k === 'seat' ? '' : (need(st.k), ok(pk) ? pk : POSES.filter(ok)[0]);
-    if (!k) { man.el.classList.remove('on'); pk = ''; return busy; }
+    if (!k) { man.el.classList.remove('on'); charm.classList.remove('on'); pk = ''; return busy; }
     if (!man.im[k]) need(k);
     if (pose(k, dt, jumped)) busy = true;
     T = 'translate3d(' + st.x.toFixed(2) + 'px,' + (st.page ? st.y + S : st.y).toFixed(2) + 'px,0) rotate(' + st.r.toFixed(2) + 'deg) scale(' + (st.u / U0).toFixed(4) + ')';
     if (man._t !== T) { man._t = T; man.el.style.transform = T; }
-    if (man._k !== k || man._u !== U0) { man._k = k; man._u = U0; carry(k); }
+    if (man._u !== U0) { man._u = U0; gust(); }
     blow(k, dt ? (p - lastP) / dt : 0); lastP = p;
-    if (man._p !== st.page) { man._p = st.page; man.el.classList.toggle('page', st.page); }
+    if (man._p !== st.page) { man._p = st.page; man.el.classList.toggle('page', st.page); charm.classList.toggle('page', st.page); }
     var deep = st.y + S > contactT + 30;
-    if (man._d !== deep) { man._d = deep; man.el.classList.toggle('deep', deep); }
+    if (man._d !== deep) { man._d = deep; man.el.classList.toggle('deep', deep); charm.classList.toggle('deep', deep); }
     if (!man._on) { man._on = true; root.classList.add('agent-on'); }
-    man.el.classList.add('on');
+    man.el.classList.add('on'); charm.classList.add('on');
+    if (dangle(st, S, dt / 1000, jumped)) busy = true;
     return busy;
   }
 
@@ -795,12 +869,13 @@
   function impact() {
     var was = landed;
     if (p >= landS - 1) landed = true; else if (p < landS - 0.5 * VH) landed = false;
+    if (landed && !was) yo.ve += 1.3 * yo.L;                                              // it feels the floor too
     if (landed !== was) { uline.classList.toggle('drawn', landed); splash.classList.toggle('drawn', landed); mail.classList.toggle('drawn', landed); }
   }
 
   function frame(ts) {
     raf = 0;
-    var dt = lastT ? Math.min(ts - lastT, 50) : 16;
+    var dt = lastT ? clamp(ts - lastT, 1, 50) : 16;                              // a busy browser can give two frames the same time
     lastT = ts;
     if (dirty) measure();
     var S = anim ? slide(ts) : window.scrollY, busy = false;
@@ -823,7 +898,7 @@
     root.classList.toggle('live', v); root.classList.toggle('marks', v);
     if (v) { man._on = false; stills.forEach(function (f) { f.el.remove(); }); stills = []; }
     else {
-      root.classList.remove('agent-on'); man.el.classList.remove('on');
+      root.classList.remove('agent-on'); man.el.classList.remove('on'); charm.classList.remove('on');
       dots.forEach(function (q) { q.on = false; q.el.classList.remove('lit'); });
     }
     remeasure();
@@ -863,6 +938,7 @@
     get state() {
       if (!cur) return null;
       var o = frameOf(cur), q = L ? ptAt(L - lastOff) : null;
+      o.pendant = yo.g && { grip: [yo.g.x, yo.g.y], end: [yo.g.x + yo.x, yo.g.y + yo.y], angle: yo.th * 57.2958, give: yo.e / yo.L, still: yo.still };
       o.p = p; o.blend = bl; o.shown = pk; o.end = q && [q.x, q.y - scrollY];
       return o;
     }

@@ -69,3 +69,17 @@ test('on a phone the agent stays whole on the screen from top to bottom', async 
   })
   expect(cut).toBeLessThanOrEqual(1)
 })
+
+test('the star he carries can be pulled and always comes back', async ({ page }) => {
+  await page.goto('/')
+  const pendant = () => page.evaluate(() => (window as unknown as { hxAgent: { state: { pendant: { give: number; still: boolean } } } }).hxAgent.state?.pendant)
+  await expect.poll(async () => (await pendant())?.still).toBe(true)
+  const box = (await page.locator('.star-hit').boundingBox())!
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x - 90, y + 120, { steps: 8 })
+  await expect.poll(async () => (await pendant()).give).toBeGreaterThan(1)
+  // never let go: it returns by itself
+  await expect.poll(async () => (await pendant()).give, { timeout: 4000 }).toBeLessThan(0.3)
+})
