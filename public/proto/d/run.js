@@ -1,4 +1,4 @@
-/* The footer game: a small pixel dinosaur of its own runs along the line and jumps failed checks.
+/* The footer game: a small pixel T-rex of its own runs along the line and jumps failed checks.
    Loaded by d.js only when the footer is near. It starts only when Play Dino is pressed. */
 (function () {
   'use strict';
@@ -18,30 +18,31 @@
   strip.insertBefore(cv, strip.firstChild);
   var cx = cv.getContext('2d');
 
-  /* the runner, drawn by hand on a pixel grid: a crested duckbill with a banded back. o is the eye */
+  /* the runner, drawn by hand on a pixel grid: a T-rex that runs level, with a square snout, two small forearms,
+     a striped back and a long straight tail. o is the eye */
   var BODY = [
-    '...........####.........',
-    '.............#######....',
-    '..............###o####..',
-    '..............########..',
-    '..............####......',
-    '#............#####......',
-    '##..........######......',
-    '.##......########.##....',
-    '.###...#.#######...#....',
-    '..####.##.######........',
-    '..######.#######........',
-    '...#############........',
-    '....###########.........',
-    '......########..........'
+    '.....................########.',
+    '....................##########',
+    '....................##o#######',
+    '....................##########',
+    '....................##########',
+    '...................#####......',
+    '..................#########...',
+    '..........#.##.##.#######.....',
+    '......###.##.##.########......',
+    '#############.##.#######.#....',
+    '...######################.#...',
+    '........###############.......',
+    '...........##########.........',
+    '............########..........'
   ];
   var LEGS = {
-    stand: ['.......###.###..........', '.......##...##..........', '.......##...##..........', '.......###..###.........'],
-    a:     ['.......###.####.........', '.......##....##.........', '.......##.....##........', '.......###..............'],
-    b:     ['......####.###..........', '.....##.....##..........', '....##......##..........', '............###.........'],
-    air:   ['......####.####.........', '.....##......###........', '.....##........##.......', '........................']
+    stand: ['.............###.###..........', '..............##..##..........', '..............##..##..........', '..............###.###.........'],
+    a:     ['............###...###.........', '...........###......##........', '...........##........#........', '...........###................'],
+    b:     ['.............###.###..........', '..............####............', '..............##.##...........', '...............###............'],
+    air:   ['............####.####.........', '...........##.......##........', '...........###.......###......', '..............................']
   };
-  var GW = 24, GH = BODY.length + 4;
+  var GW = 30, GH = BODY.length + 4;
 
   /* all game units are B (the --bot size), so phone and desktop play the same */
   var STEP = 1 / 120;                 // fixed physics step; drawing interpolates between steps
@@ -265,7 +266,7 @@
     if (swallow && (e.key === ' ' || e.key === 'Spacebar')) { e.preventDefault(); swallow = false; }
   });
 
-  /* ── pause when off screen or the tab is hidden ── */
+  /* ── pause when off screen, or the window or tab is left ── */
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) {
       var was = visible;
@@ -274,6 +275,7 @@
     }, { threshold: 0 }).observe(strip);
   } else visible = true;
   document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); });
+  addEventListener('blur', pause);
 
   if ('ResizeObserver' in window) new ResizeObserver(size).observe(strip);
   else addEventListener('resize', size);
