@@ -464,6 +464,11 @@
       }
       if (bt >= ceil && bl + vl + vw <= R) break;
     }
+    if (!mob) {
+      // wide: he sits on the second line, in front of the last letter of the first, so the two read as layers
+      sh = Math.min(sh, (top2 - ceil) / 0.998);
+      bl = l1.r - 0.22 * parseFloat(getComputedStyle(h1).fontSize) - 0.006 * 0.75 * sh; bt = top2 + 4 - 0.998 * sh;
+    }
     return { h: sh, l: bl, t: bt, r2: l2.r, P: [bl + 0.5 * 0.75 * sh, bt + 0.56 * sh] };
   }
 
@@ -496,7 +501,7 @@
       /* wide: one calm way down the open right side, one curve, one landing */
       var uW = Math.min(clamp(0.136 * W, 114, 207), wb - sW.top - 16), uF = clamp(0.134 * W, 118, 200);
       var uO = (st.h / ART.seat.m + uF) / 2, hO = uO * ART.fall.m;
-      key('off the chair', 'v', 172, 172, 'fall', uO, [Math.min(Math.max(st.P[0] + 6, st.r2 + 24 + hO / 2), R - 0.52 * hO), st.P[1] - 40 + 14], { r: -3, sw: 0.3 });
+      key('off the chair', 'v', 172, 172, 'fall', uO, [Math.min(Math.max(st.P[0] + 6, st.r2 + 24 + hO / 2), R - 0.52 * hO), st.P[1] - 40 + 14], { r: -3, sw: 0.3, m0: W < 1024 ? [0, 0.6] : null, m1: W < 1024 ? [0, 0.6] : null });
       var Pw = hip('stand', uW, inLane(right(wl), 'stand', uW), 'c', wb, 'f');
       key('work', 'd', Math.max(330, Math.min(sW.a - 40, Pw[1] - 0.5 * H)), Math.min(sW.a, Pw[1] - uW / 2 - BAR - 18), 'stand', uW, Pw, { sw: 0.72, m1: [0, -0.1] });
       var ax = inLane(Math.max(right(bio), right(sk)), 'rec', uF), ay = BAR + (bio[0].t + bio[bio.length - 1].b) / 2 - sA.top + 20;
