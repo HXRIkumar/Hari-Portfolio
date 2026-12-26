@@ -452,22 +452,17 @@
   function seatSpot(W, mob, R) {
     var h1 = $('.hero h1'), hl = lines(h1), l1 = hl[0], l2 = hl[1] || hl[0], lab = box($('.lead .label')), wr = box($('.hero .wrap'));
     var top2 = ink(h1, l2).top, gap = mob ? 12 : 22, ceil = box($('.top')).b + 4;
-    var sh = mob ? clamp(0.266 * W, 74, 118) : clamp(Math.min(0.166 * W, 0.274 * VH), 174, 264), bl, bt;
+    var E = mob ? R : wr.r, sh = mob ? clamp(0.266 * W, 74, 118) : clamp(Math.min(0.166 * W, 0.274 * VH), 174, 264), bl, bt;
     for (var n = 0; n < 40; n++, sh -= 3) {
       var bw = 0.75 * sh, vl = 0.006 * bw, vw = 0.935 * bw, foot = 0.998 * sh;
-      bl = Math.max(mob ? wr.r - 2 - vl - vw : 0.851 * W - bw / 2, l1.r + gap - vl);
+      bl = Math.max(wr.r - (mob ? 2 : 0) - vl - vw, l1.r + gap - vl);          // his right side is on the page's own right margin
       bt = lab.t - (mob ? 8 : 0);
       if (bt + foot + gap > top2 && bl + vl < l2.r + gap) {
         // over the second line: step right past its end if the page has room, or lift until the shoes clear it
-        if (!mob && l2.r + gap + vw <= R) bl = l2.r + gap - vl;
+        if (!mob && l2.r + gap + vw <= E) bl = l2.r + gap - vl;
         else bt = top2 - gap - foot;
       }
-      if (bt >= ceil && bl + vl + vw <= R) break;
-    }
-    if (!mob) {
-      // wide: he sits on the second line, in front of the last letter of the first, so the two read as layers
-      sh = Math.min(sh, (top2 - ceil) / 0.998);
-      bl = l1.r - 0.22 * parseFloat(getComputedStyle(h1).fontSize) - 0.006 * 0.75 * sh; bt = top2 + 4 - 0.998 * sh;
+      if (bt >= ceil && bl + vl + vw <= E + 0.5) break;
     }
     return { h: sh, l: bl, t: bt, r2: l2.r, P: [bl + 0.5 * 0.75 * sh, bt + 0.56 * sh] };
   }
