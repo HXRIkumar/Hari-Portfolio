@@ -35,7 +35,7 @@
     var id = a.getAttribute('href').slice(1), el = id ? document.getElementById(id) : null;
     if (!el) return;
     e.preventDefault();
-    holdAuto();
+    if (a.classList.contains('open-case')) { openCase(el); return; }
     el.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
     if (history.replaceState) history.replaceState(null, '', id === 'top' ? location.pathname : '#' + id);
   });
@@ -55,10 +55,9 @@
   /* ── reveal on first sight (never for what is already on screen) ── */
   if (IO) {
     var rv = new IntersectionObserver(function (es) {
-      es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); rv.unobserve(en.target); } });
-    }, { rootMargin: '0px' });
-    // lines the bot stands on (section rules, the panel edge, the path dots) stay put; only what is on them fades up
-    $$('.sec-head > *, .pjs, .bio, .skills, .stop > :not(.dot), .edu, .panel > *, .end-body > .wrap > *').forEach(function (el) {
+      es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in-view'); rv.unobserve(en.target); } });
+    });
+    $$('.sec .label, .sec h2, .shelf, .bio, .skills, .stop > :not(.dot), .edu, .panel').forEach(function (el) {
       if (el.getBoundingClientRect().top < innerHeight) return;
       el.classList.add('rv'); rv.observe(el);
     });
@@ -98,9 +97,9 @@
       el.width = c.w; el.height = c.h;
       btn.type = 'button'; btn.className = 'play';
       btn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 2.6v10.8L13 8z" fill="currentColor"/></svg>Play';
-      btn.setAttribute('aria-label', 'Play the ' + $('.pj-name', fig.closest('.pj')).textContent + ' clip' + (c.sound ? ', with sound' : ''));
+      btn.setAttribute('aria-label', 'Play the ' + $('#ch-' + fig.dataset.clip).textContent + ' clip' + (c.sound ? ', with sound' : ''));
       btn.addEventListener('click', function () {
-        el.src = M + c.video; el.controls = true; btn.remove(); el.focus();
+        el.src = M + c.video; el.controls = true; btn.remove(); el.focus({ preventScroll: true });
         var pr = el.play(); if (pr && pr.catch) pr.catch(function () {});
       });
       box.appendChild(el); box.appendChild(btn); fig.appendChild(box);
@@ -113,162 +112,54 @@
     if (c.h > c.w) fig.classList.add('tall');
     if (c.caption) { var cap = document.createElement('figcaption'); cap.textContent = c.caption; fig.appendChild(cap); }
   }
+  function hush(el) { $$('video', el).forEach(function (v) { v.pause(); }); }
 
-  /* ── work ──
-     pin:    wide screens. The list pins, scroll steps through the six, the active one fills the panel.
-     flow:   phones, tablets, short windows. Each project opens in place as it comes into view and stays open.
-     static: reduced motion. The first is open, the rest wait for the reader.
-     A row the reader opens or closes by hand is left alone by the scroll. */
-  var work = $('#work'), wrap = $('.pin-wrap', work), stage = $('.pin-stage', work);
-  var pjs = $$('.pj', work), rows = pjs.map(function (pj) { return $('.pj-row', pj); });
-  var wide = matchMedia('(min-width: 1100px) and (min-height: 700px)');
-  var mode = '', active = -1, manual = [], seen = [];
-  var wrapTop = 0, pstep = 1, jump = null, praf = 0, fio = null, jumping = false, jumpT = 0, lastY = 0, up = false;
-
-  function setOpen(i, on) {
-    var pj = pjs[i];
-    if (pj.classList.contains('open') === on) return;
-    if (on) $$('.clip', pj).forEach(buildClip);
-    else $$('video', pj).forEach(function (v) { v.pause(); });
-    pj.classList.toggle('open', on);
-    rows[i].setAttribute('aria-expanded', on ? 'true' : 'false');
-  }
-  // stage 3 listens for this: the agent stands at the active row's plus sign
-  function announce(i) {
-    if (i === active) return;
-    var prev = active; active = i;
-    work.dispatchEvent(new CustomEvent('workchange', { bubbles: true, detail: { index: i, prev: prev, mode: mode } }));
-  }
-
-  // pin: one project shown at a time, picked by how far the list has been scrolled
-  function show(i) {
-    pjs.forEach(function (pj, k) { setOpen(k, k === i && manual[k] !== 'closed'); });
-    if (pjs[i + 1]) $$('.clip', pjs[i + 1]).forEach(buildClip);
-    announce(i);
-  }
-  // the poster gives way first, so the story, result and links fit; it never drops below a readable
-  // size (about 60% of the panel), and past that the panel scrolls
-  function fitPanels() {
-    pjs.forEach(function (pj) {
-      var fig = $('.clip', pj), c = CLIPS[fig.dataset.clip], inn = $('.pj-in', pj), txt = $('.pj-text', pj), lk = $('.links', pj);
-      if (!c) return;
-      var cs = getComputedStyle(inn), gap = parseFloat(cs.rowGap) || 0;
-      var W = inn.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      var H = inn.parentNode.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-      var side = c.h > c.w, mw, mh;
-      inn.classList.toggle('side', side);
-      if (side) { mw = Math.min(W * 0.45, H * c.w / c.h); mh = mw * c.h / c.w; }
-      else {
-        var room = H - txt.offsetHeight - lk.offsetHeight - parseFloat(getComputedStyle(lk).marginTop) - 2 * gap - (c.caption ? 32 : 0);
-        var least = Math.min(W, Math.max(420, 0.6 * W)) * c.h / c.w;
-        mh = Math.min(W * c.h / c.w, Math.max(room, least)); mw = mh * c.w / c.h;
-      }
-      fig.style.setProperty('--mw', mw.toFixed(1) + 'px');
-      fig.style.setProperty('--mh', mh.toFixed(1) + 'px');
-      fig.hidden = mh < 96;                 // too small to read: the text carries it
-    });
-  }
-  function measurePin() {
-    if (mode !== 'pin') return;
-    pstep = Math.max(320, Math.round(innerHeight * 0.55));
-    wrap.style.height = Math.round(stage.offsetHeight + (pjs.length - 0.4) * pstep) + 'px';
-    wrapTop = offsetIn(wrap, null)[1];
-    fitPanels();
-    tick();
-  }
-  function tick() {
-    praf = 0;
-    if (mode !== 'pin') return;
-    var i = clamp(Math.floor(((window.scrollY || 0) + 48 - wrapTop) / pstep), 0, pjs.length - 1);
-    if (jump !== null) { if (i === jump) jump = null; else i = jump; }
-    if (i !== active || !pjs[i].classList.contains('open') && manual[i] !== 'closed') show(i);
-  }
-
-  // flow: open rows as they come into view, one at a time from the top, since each opening pushes the next one down.
-  // A row that opens above the reader (or in the top half while they scroll up) keeps what they are reading still.
-  function pump() {
-    if (mode !== 'flow' || jumping) return;
-    for (var i = 0; i < pjs.length; i++) {
-      if (!seen[i] || manual[i] || pjs[i].classList.contains('open')) continue;
-      var r = rows[i].getBoundingClientRect();
-      if (r.bottom <= 0 || r.top >= innerHeight * 0.88) continue;
-      var above = r.top < (up ? innerHeight / 2 : 48), h0 = above ? pjs[i].offsetHeight : 0;
-      setOpen(i, true);
-      if (above) window.scrollBy(0, pjs[i].offsetHeight - h0);
-      announce(i);
-    }
-  }
-  // an in-page link scrolls past the list: wait until it lands, then open only what is in view
-  function holdAuto() { jumping = true; clearTimeout(jumpT); jumpT = setTimeout(release, 700); }
-  function release() { jumping = false; pump(); }
-
-  function setMode() {
-    var m = !IO || reduced.matches ? 'static' : wide.matches ? 'pin' : 'flow';
-    if (m === mode) return;
-    var was = mode;
-    if (fio) { fio.disconnect(); fio = null; seen = []; }
-    jump = null; mode = m;
-    work.classList.toggle('pin', m === 'pin');
-    if (m !== 'pin') {
-      wrap.style.height = '';
-      $$('.clip', work).forEach(function (f) { f.hidden = false; });
-    }
-    if (m === 'pin') { active = -1; measurePin(); return; }
-    if (was === 'pin') pjs.forEach(function (pj, k) { setOpen(k, k === active && manual[k] !== 'closed'); });
-    if (m === 'static') { if (!was) setOpen(0, true); announce(was ? active : 0); return; }
-    fio = new IntersectionObserver(function (es) {
-      es.forEach(function (en) { seen[rows.indexOf(en.target)] = en.isIntersecting; });
-      pump();
-    }, { rootMargin: '0px 0px -12% 0px' });
-    rows.forEach(function (r) { fio.observe(r); });
-  }
-
-  rows.forEach(function (row, i) {
-    row.addEventListener('click', function () {
-      // pinned: the open project stays open, since the panel is the only one showing
-      if (mode === 'pin' && i === active) { manual[i] = 'open'; setOpen(i, true); return; }
-      if (mode === 'pin' && i !== active) {
-        // another row: show it now and bring the page to its step
-        manual[i] = 'open'; jump = i; show(i);
-        window.scrollTo({ top: wrapTop - 48 + i * pstep + 1, behavior: 'smooth' });
-        return;
-      }
-      var on = !pjs[i].classList.contains('open');
-      manual[i] = on ? 'open' : 'closed';
-      setOpen(i, on);
-      if (mode !== 'pin') announce(on ? i : i === active ? -1 : active);
+  /* ── work: six buttons, one preview. Only the reader changes it; the page never moves ── */
+  var picks = $$('.pick'), pvs = picks.map(function (b) { return document.getElementById(b.getAttribute('aria-controls')); });
+  var pickSaid = $('.pick-said'), picked = 0;
+  pvs.forEach(function (v) {
+    var c = CLIPS[$('.clip', v).dataset.clip];
+    v.classList.toggle('side', c.h > c.w);
+  });
+  buildClip($('.clip', pvs[0]));
+  picks.forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      if (i === picked) return;
+      hush(pvs[picked]);
+      buildClip($('.clip', pvs[i]));
+      picks[picked].setAttribute('aria-pressed', 'false'); pvs[picked].classList.remove('on');
+      b.setAttribute('aria-pressed', 'true'); pvs[i].classList.add('on');
+      picked = i;
+      pickSaid.textContent = 'Showing ' + $('.pick-name', b).textContent;
     });
   });
-  // the reader takes over a scroll that a row click started
-  ['wheel', 'touchstart', 'keydown'].forEach(function (t) { addEventListener(t, function () { jump = null; }, { passive: true }); });
-  addEventListener('scroll', function () {
-    if (mode === 'pin' && !praf) praf = requestAnimationFrame(tick);
-    var y = window.scrollY; up = y < lastY; lastY = y;
-    if (jumping) { clearTimeout(jumpT); jumpT = setTimeout(release, 160); }
-  }, { passive: true });
-  addEventListener('resize', measurePin);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measurePin);
-  onChange(wide, setMode);
-  onChange(reduced, setMode);
-  setMode();
 
-  window.hxWork = {
-    get active() { return active; },           // index of the project in view, or -1
-    get mode() { return mode; },               // 'pin', 'flow' or 'static'
-    plusRect: function (i) {                   // viewport box of row i's plus sign
-      var p = pjs[i] && $('.pj-plus', pjs[i]);
-      return p ? p.getBoundingClientRect() : null;
-    }
-  };
+  /* ── the full case study, in a dialog. Escape and the focus return come with the element ── */
+  function openCase(d) {
+    $$('.clip', d).forEach(buildClip);
+    pvs.forEach(hush);
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    d.scrollTop = 0;
+  }
+  $$('.case').forEach(function (d) {
+    function shut() { if (d.close) d.close(); else d.removeAttribute('open'); hush(d); }
+    d.addEventListener('close', function () { hush(d); });
+    d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('.case-x')) shut(); });
+  });
 
-  /* ── experience: one line through the dots ── */
-  var path = $('.path'), svg = $('.path-line', path), line = $('path', svg);
-  // layout offsets, not screen boxes, so a stop that is still fading up does not bend the line
+  /* ── layout offsets, not screen boxes: a line that is still fading up, or a section that is being held, reads as at rest ── */
   function offsetIn(el, anc) {
     var x = 0, y = 0;
-    while (el && el !== anc) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+    while (el && el !== anc) {
+      x += el.offsetLeft;
+      if (!el.classList.contains('in')) y += el.offsetTop;     // .in sits at the top of its section; more is the hold
+      el = el.offsetParent;
+    }
     return [x, y];
   }
+
+  /* ── experience: one curve through the dots, and nothing else decides where the agent goes ── */
+  var path = $('.path'), svg = $('.path-line', path), ahead = $('.ahead', svg), line = $('.done', svg);
   function drawPath() {
     var pts = $$('.dot', path).map(function (d) {
       var o = offsetIn(d, path);
@@ -282,13 +173,10 @@
       var p = pts[i - 1], q = pts[i], h = (q[1] - p[1]) / 2;
       d += 'C' + f(p[0]) + ' ' + f(p[1] + h) + ' ' + f(q[0]) + ' ' + f(q[1] - h) + ' ' + f(q[0]) + ' ' + f(q[1]);
     }
-    line.setAttribute('d', d);
+    if (line.getAttribute('d') === d) return;
+    line.setAttribute('d', d); ahead.setAttribute('d', d);
     remeasure();
   }
-  drawPath();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawPath);
-  if ('ResizeObserver' in window) new ResizeObserver(drawPath).observe(path);
-  else addEventListener('resize', drawPath);
 
   /* ── ask: prepared answers, matched on the page ── */
   var QA = $$('.qa > div').map(function (it) {
@@ -328,7 +216,7 @@
     if (!moreBtn.parentNode) return;
     QA.slice(5).forEach(function (it) { chips.insertBefore(chip(it), moreBtn); });
     moreBtn.remove();
-    if (focus) QA[5].btn.focus();
+    if (focus) QA[5].btn.focus({ preventScroll: true });
   }
   moreBtn.addEventListener('click', function () { showMore(true); });
   chips.appendChild(moreBtn);
@@ -357,9 +245,9 @@
   function ask(item) {
     var my = ++asking;
     if (reduced.matches) { render(item); out.removeAttribute('aria-busy'); return; }
+    out.style.minHeight = out.offsetHeight + 'px';      // nothing below moves while it reads
     trace.innerHTML = ''; say.innerHTML = ''; say.classList.remove('show');
     out.setAttribute('aria-busy', 'true');
-    botReact('think');
     var i = 0, li = null;
     function next() {
       if (my !== asking) return;
@@ -370,29 +258,14 @@
       }
       say.innerHTML = item.a; say.classList.add('show');
       out.removeAttribute('aria-busy');
-      botReact('nod');
+      out.style.minHeight = '';
     }
     setTimeout(next, 180);
   }
 
-  // the answer area keeps the height of its tallest answer, so nothing below it moves
-  var lastW = 0;
-  function sizeOut(force) {
-    var w = out.clientWidth;
-    if (w === lastW && !force) return;
-    lastW = w;
-    var keepT = trace.innerHTML, keepS = say.innerHTML, max = 0;
-    out.style.minHeight = '';
-    QA.concat([FALLBACK]).forEach(function (it) { render(it); max = Math.max(max, out.offsetHeight); });
-    trace.innerHTML = keepT; say.innerHTML = keepS;
-    out.style.minHeight = max + 'px';
-  }
   press(QA[0].btn); render(QA[0]);   // the first answer is already there on arrival
-  sizeOut(true);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { sizeOut(true); });
-  addEventListener('resize', function () { sizeOut(false); });
 
-  /* ── footer game: run.js loads only when the footer is near, or when Run is pressed ── */
+  /* ── footer game: run.js loads only when the footer is near, or when Play Dino is pressed ── */
   var runBox = $('#run'), runLoaded = false;
   function loadRun() {
     if (runLoaded) return;
@@ -411,70 +284,66 @@
     if (!runBox.dataset.ready) { runBox.dataset.go = '1'; loadRun(); }
   });
 
-  /* ── the experience line, the closing underline and the Star Agent, all driven by the page scroll ── */
-  var live = false, dirty = true, raf = 0, lastT = 0;
-  var VH = 0, Ls = { x: 0 }, lut = [], L = 0, dots = [], lastOff = -1, endY = 0;
-  var drawn = false, uline = $('.uline');
+  /* ── one frame loop for the page: the experience line, the closing marks and the Star Agent ── */
+  var BAR = 48, HOLD = 60;
+  var live = false, dirty = true, raf = 0, lastT = 0, level = 0;
+  var VH = 0, VW = 0, lut = [], L = 0, dots = [], lastOff = -1, contactT = Infinity;
+  var p = 0, fresh = true;
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
   function remeasure() { dirty = true; wake(); }
   function wake() { if (!raf) { lastT = 0; raf = requestAnimationFrame(frame); } }
-  function setDrawn(on) { drawn = on; uline.classList.toggle('drawn', on); }
 
-  /* the art: box size, the hip each pose turns on, and the box the figure fills (fractions of the box) */
+  /* the art: box size, the hip each pose turns on, the box the figure fills (fractions of the box),
+     and m, the box height that gives every pose the same body size */
   var ART = {
-    chair: { f: 'chair', w: 648, h: 864, ax: 0.5, ay: 0.56, bb: [0.069, 0.078, 0.931, 0.981] },
-    seat:  { f: '01-seated', w: 648, h: 864, ax: 0.5, ay: 0.56, bb: [0.006, 0.003, 0.941, 0.998] },
-    fall:  { f: '02-freefall', w: 864, h: 864, ax: 0.46, ay: 0.49, bb: [0.015, 0.006, 0.971, 0.997] },
-    flip:  { f: '03-backflip', w: 864, h: 576, ax: 0.46, ay: 0.8, bb: [0.035, 0.016, 0.983, 0.969] },
-    rec:   { f: '04-recovery', w: 864, h: 864, ax: 0.48, ay: 0.48, bb: [0.035, 0.006, 0.993, 0.999] },
-    land:  { f: '05-landing', w: 864, h: 576, ax: 0.51, ay: 0.62, bb: [0.012, 0.017, 0.993, 0.986] },
-    stand: { f: '06-standing', w: 576, h: 864, ax: 0.49, ay: 0.49, bb: [0.248, 0.005, 0.767, 0.995] }
+    chair: { f: 'chair', w: 648, h: 864, ax: 0.5, ay: 0.56, bb: [0.069, 0.078, 0.931, 0.981], m: 0.84 },
+    seat:  { f: '01-seated', w: 648, h: 864, ax: 0.5, ay: 0.56, bb: [0.006, 0.003, 0.941, 0.998], m: 0.84 },
+    fall:  { f: '02-freefall', w: 864, h: 864, ax: 0.46, ay: 0.49, bb: [0.015, 0.006, 0.971, 0.997], m: 0.88 },
+    rec:   { f: '04-recovery', w: 864, h: 864, ax: 0.48, ay: 0.48, bb: [0.035, 0.006, 0.993, 0.999], m: 0.88 },
+    land:  { f: '05-landing', w: 864, h: 576, ax: 0.51, ay: 0.62, bb: [0.012, 0.017, 0.993, 0.986], m: 0.62 },
+    stand: { f: '06-standing', w: 576, h: 864, ax: 0.49, ay: 0.49, bb: [0.248, 0.005, 0.767, 0.995], m: 1 }
   };
+  var U0 = 100, POSES = ['seat', 'fall', 'stand', 'rec', 'land'];
   function src(k) { return '/proto/d/agent/' + ART[k].f + '.webp'; }
-  function vis(k, h) { var a = ART[k]; return (a.bb[2] - a.bb[0]) * h * a.w / a.h; }
-  // the hip of pose k at box height h, placed by its visible left, right or centre (xm) and its feet, top or box centre (ym)
+  // the hip of pose k at box height h, from its visible centre, left or right (xm) and its feet or box centre (ym)
   function hip(k, h, x, xm, y, ym) {
     var a = ART[k], bw = h * a.w / a.h, b = a.bb;
     var bx = x - (xm === 'l' ? b[0] : xm === 'r' ? b[2] : (b[0] + b[2]) / 2) * bw;
-    var by = ym === 'f' ? y - b[3] * h : ym === 't' ? y - b[1] * h : y - h / 2;
+    var by = ym === 'f' ? y - b[3] * h : y - (b[1] + b[3]) / 2 * h;
     return [bx + a.ax * bw, by + a.ay * h];
   }
-  function mk(tag, cls) { var e = document.createElement(tag); e.className = cls; e.setAttribute('aria-hidden', 'true'); return e; }
-  function img() { var i = mk('img', 'agent-art'); i.alt = ''; i.decoding = 'async'; return i; }
-  // the page-placed parts live in a box clipped to the page, so they can never make it longer or wider
-  var pageBox = mk('div', 'agent-box');
-  function layer(cls, n, into) {
-    var l = mk('div', 'agent ' + cls), nod = mk('div', 'agent-nod'), ims = [];
-    for (var i = 0; i < n; i++) { ims.push(img()); nod.appendChild(ims[i]); }
-    l.appendChild(nod); into.appendChild(l);
-    return { el: l, nod: nod, ims: ims };
-  }
-  // the moving layer (two slots, for cross-fades), the page layer for poses that wait, and the reduced-motion stand
-  var fly = layer('agent-fly', 2, document.body), at = layer('agent-at', 1, pageBox), en = layer('agent-at agent-end', 1, pageBox);
-  var chair = img(); chair.className = 'agent-chair'; chair.setAttribute('aria-hidden', 'true'); pageBox.appendChild(chair);
-  var ring = mk('div', 'agent-ring'); ring.appendChild(mk('i', '')); ring.appendChild(mk('i', '')); pageBox.appendChild(ring);
-  document.body.appendChild(pageBox);
-  en.ims[0].loading = 'lazy';
-
+  function vis(k, h) { var a = ART[k]; return (a.bb[2] - a.bb[0]) * h * a.w / a.h; }
   function scaleT(k, h) {
     var a = ART[k], u = h / a.h;
-    return 'translate(' + (-a.ax * a.w * u).toFixed(2) + 'px,' + (-a.ay * a.h * u).toFixed(2) + 'px) scale(' + u.toFixed(4) + ')';
+    return 'translate(' + (-a.ax * a.w * u).toFixed(2) + 'px,' + (-a.ay * a.h * u).toFixed(2) + 'px) scale(' + u.toFixed(5) + ')';
   }
-  function setArt(im, k) {
-    if (im.dataset.k === k) return;
-    im.dataset.k = k; im.width = ART[k].w; im.height = ART[k].h; im.src = src(k);
+  function img(k, cls) {
+    var i = document.createElement('img');
+    i.className = cls; i.alt = ''; i.decoding = 'async'; i.draggable = false; i.setAttribute('aria-hidden', 'true');
+    i.width = ART[k].w; i.height = ART[k].h; i.src = src(k);
+    return i;
   }
-  // a pose that sits on the page, in page coordinates
-  function pin(lay, k, h, P, r) {
-    setArt(lay.ims[0], k);
-    lay.ims[0].style.transform = scaleT(k, h);
-    lay.ims[0].style.opacity = 1;
-    lay.el.style.transform = 'translate(' + P[0].toFixed(1) + 'px,' + P[1].toFixed(1) + 'px)' + (r ? ' rotate(' + r + 'deg)' : '');
+  function figure() {
+    var el = document.createElement('div'), nod = document.createElement('div');
+    el.className = 'agent'; el.setAttribute('aria-hidden', 'true'); nod.className = 'agent-nod';
+    el.appendChild(nod); document.body.appendChild(el);
+    return { el: el, nod: nod, im: {} };
   }
-  function on(lay, v) { lay.el.classList.toggle('on', v); }
+  var man = figure(), chair = img('chair', 'agent-chair'), stills = [];
+  document.body.appendChild(chair);
+  function addPose(fig, k) {
+    if (!fig.im[k]) {
+      fig.im[k] = img(k, 'agent-art');
+      fig.im[k].style.transform = scaleT(k, U0 * ART[k].m);   // small from the start: at full size it would widen a phone's page
+      fig.im[k].style.left = '-2000px';
+      fig.nod.appendChild(fig.im[k]);
+    }
+    return fig.im[k];
+  }
 
-  /* layout geometry: text lines as page boxes (reveal offsets taken out), element boxes from layout offsets */
+  /* page boxes: elements from their layout offsets, text lines from their fragments */
   function box(e) { var o = offsetIn(e, null); return { l: o[0], t: o[1], r: o[0] + e.offsetWidth, b: o[1] + e.offsetHeight }; }
   function lines(e) {
     var rg = document.createRange(), bc = e.getBoundingClientRect(), o = offsetIn(e, null), out = [];
@@ -488,205 +357,227 @@
     });
     return out;
   }
-  function base(ln) { return ln.b - 0.18 * (ln.b - ln.t); }
+  function right(ls) { return Math.max.apply(null, ls.map(function (z) { return z.r; })); }
+  // where the letters of a line really start and sit, inside its taller line box
+  var pen = document.createElement('canvas').getContext('2d');
+  function ink(e, ln) {
+    var cs = getComputedStyle(e), m;
+    pen.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    m = pen.measureText('b');
+    var A = m.fontBoundingBoxAscent, D = m.fontBoundingBoxDescent, base = ln.t + (ln.b - ln.t) * (A ? A / (A + D) : 0.8);
+    return { top: base - (m.actualBoundingBoxAscent || 0.72 * parseFloat(cs.fontSize)), base: base };
+  }
 
-  /* the route: keys along the scroll. A key with s1 > s0 holds a pose; one with s1 = s0 is a point it passes.
-     a(S, p) gives the hip in page coordinates; S is the real scroll, p the eased one. */
-  var K = [], tdS = Infinity, ringP = null, deepY = Infinity, level = 0;
-  var p = 0, fresh = true, tilt = 0, lastX = null, still = null, armed = true, cur = {};
-  function fixed(P) { return function () { return P; }; }
-  function key(nm, s0, s1, k, h, P, o) {
-    var q = { nm: nm, s0: s0, s1: s1, k: k, h: h, a: typeof P === 'function' ? P : fixed(P), r: 0, o: o == null ? 1 : o };
+  /* the route. A key is a place on the way: from scroll s0 to s1 the agent stays there, and one with s1 = s0 is passed through.
+     at 'v' the place is on the screen, at 'd' on the page (with its section's hold), at 'r' on the experience curve.
+     u is the body size, r a small lean, and sw how far into the approach the new pose takes over. */
+  var K = [], landS = Infinity, aboutK = null, hlY = 0, waits = [];
+  function sect(id) {
+    var s = document.getElementById(id), t = offsetIn(s, null)[1];
+    return { top: t, h0: t - BAR, hold: s.classList.contains('held') ? HOLD : 0 };
+  }
+  function key(nm, at, s0, s1, k, u, P, o) {
+    var q = { nm: nm, at: at, s0: s0, s1: s1, k: k, u: u, x: P[0], y: P[1], sec: null, r: 0, sw: 0.5, m0: null, m1: null };
+    for (var i in o) q[i] = o[i];
     K.push(q); return q;
+  }
+  function off(q, S) { return q.sec && q.sec.hold ? clamp(S - q.sec.h0, 0, q.sec.hold) : 0; }
+  function kx(q, pp) { return q.at === 'r' ? ptAt(lAt(pp + RL * VH)).x : q.x; }
+  function ky(q, S, pp) {
+    if (q.at === 'v') return q.y;
+    if (q.at === 'r') return ptAt(lAt(pp + RL * VH)).y - S;
+    return q.y + off(q, S) - S;
+  }
+  var RL = 0.56;                                      // the reading line, as a part of the screen height
+
+  function seatSpot(W, mob, R) {
+    var h1 = $('.hero h1'), hl = lines(h1), l1 = hl[0], l2 = hl[1] || hl[0], lab = box($('.lead .label')), wr = box($('.hero .wrap'));
+    var top2 = ink(h1, l2).top, gap = mob ? 12 : 22, ceil = box($('.top')).b + 4;
+    var sh = mob ? clamp(0.236 * W, 66, 104) : clamp(Math.min(0.145 * W, 0.24 * VH), 160, 234), bl, bt;
+    for (var n = 0; n < 40; n++, sh -= 3) {
+      var bw = 0.75 * sh, vl = 0.006 * bw, vw = 0.935 * bw, foot = 0.998 * sh;
+      bl = Math.max(mob ? wr.r - 2 - vl - vw : 0.851 * W - bw / 2, l1.r + gap - vl);
+      bt = lab.t - (mob ? 8 : 0);
+      if (bt + foot + gap > top2 && bl + vl < l2.r + gap) {
+        // over the second line: step right past its end if the page has room, or lift until the shoes clear it
+        if (!mob && l2.r + gap + vw <= R) bl = l2.r + gap - vl;
+        else bt = top2 - gap - foot;
+      }
+      if (bt >= ceil && bl + vl + vw <= R) break;
+    }
+    return { h: sh, l: bl, t: bt, r2: l2.r, P: [bl + 0.5 * 0.75 * sh, bt + 0.56 * sh] };
   }
 
   function route() {
-    K = []; tdS = Infinity; ringP = null;
-    var W = document.documentElement.clientWidth, H = VH, mob = W < 768, docH = document.body.offsetHeight;
-    var maxS = docH - H, R = W - 12;
-    pageBox.style.height = docH + 'px';
-
-    // seat: beside "AI agents", clear of both lines of the headline
-    var h1 = $('.hero h1'), hl = lines(h1), l1 = hl[0], l2 = hl[1], fs = parseFloat(getComputedStyle(h1).fontSize);
-    var wr = box($('.hero .wrap'));
-    if (!l1) return;
-    var sh = mob ? clamp(0.171 * W, 56, 92) : clamp(0.896 * fs, 102, 176), bl = 0, bt = 0, bw = 0;
-    for (var n = 0; n < 16; n++) {
-      bw = 0.75 * sh;
-      bl = mob ? wr.r - 6 - bw : 0.844 * W - bw / 2;
-      bt = (l1.t + l1.b) / 2 + (mob ? 0.16 : 0.045) * sh - sh / 2;
-      var vl = bl + 0.006 * bw, need = l1.r + (mob ? 14 : 24);
-      if (l2 && bt + sh > l2.t && bt < l2.b) need = Math.max(need, l2.r + (mob ? 14 : 16));
-      if (vl < need) bl += need - vl;
-      if (bl + 0.941 * bw <= R || sh <= 44) break;
-      sh -= 3;
-    }
-    var seatP = [bl + 0.5 * bw, bt + 0.56 * sh];
+    K = []; landS = Infinity; aboutK = null; waits = [];
+    var W = VW, H = VH, mob = W < 768, maxS = document.documentElement.scrollHeight - VH;
+    var R = W - (mob ? 5 : 12), st = seatSpot(W, mob, R), hold0 = { top: 0, h0: 0, hold: 0 };
     chair.classList.add('on');
-    chair.style.transform = 'translate(' + bl.toFixed(1) + 'px,' + bt.toFixed(1) + 'px) scale(' + (sh / 864).toFixed(4) + ')';
+    chair.style.transform = 'translate(' + st.l.toFixed(1) + 'px,' + st.t.toFixed(1) + 'px) scale(' + (st.h / 864).toFixed(5) + ')';
 
-    // contact: crouch at the end of "something.", then stand on the floor above the game
-    var eb = $('.end-body'), cw = box($('.wrap', eb)), C = cw.r - cw.l;
-    var cl = lines($('#contact-h')), cz = cl[cl.length - 1], hire = $('.hire'), hb = box(hire), hr = lines(hire)[0] || hb;
-    var A = mob ? Math.min(98, 0.26 * C) : Math.min(0.133 * C, 165), hS = 1.8 * A, cx;
-    if (mob) cx = cw.r - 0.17 * C;
-    else cx = cz.r + 48 + vis('land', A) / 2;
-    cx = Math.min(cx, R - vis('land', A) / 2);
-    var floor = mob ? cz.b + 12 : hr.r + 12 < cx - vis('stand', hS) / 2 ? hb.t + 12 : hb.t - 12;
-    var standP = hip('stand', hS, cx, 'c', floor, 'f');
-    deepY = box(eb).t;
+    // the floor under "something."
+    var fl = box($('.spot')), cx = (fl.l + fl.r) / 2 - (mob ? 0 : fl.r - fl.l) / 2, lh = mob ? clamp(0.282 * W, 88, 124) : clamp(0.122 * W, 128, 186);
+    var landP = hip('land', lh, cx, 'c', fl.t + 2, 'f');
+    contactT = box($('#contact')).t;
 
-    if (reduced.matches || !IO) {
-      pin(at, 'seat', sh, seatP); on(at, true);
-      pin(en, 'stand', hS, standP); on(en, true); en.el.classList.add('on-deep');
-      on(fly, false);
+    if (!live) {
+      man.el.classList.remove('on');
+      still(0, 'seat', st.h, st.P); still(1, 'land', lh, landP);
       return;
     }
-    on(en, false);
-    var seat = key('seat', -1e6, 40, 'seat', sh, seatP); seat.still = 1;
-    if (level < 2) return;
+    stills.forEach(function (f) { f.el.classList.remove('on'); });
+    key('seat', 'd', -1e6, mob ? 24 : 40, 'seat', st.h / ART.seat.m, st.P, { sec: hold0 });
+    if (level < 2) { finish(); return; }
 
-    var end = Math.min(maxS, floor - hS - 72), ws, wh = $('#work-h'), wl = lines(wh), wz = wl[wl.length - 1];
-    var askH = $('#ask-h'), al = lines(askH), az = al[al.length - 1], panel = box($('.panel', $('#ask')));
+    var wr = box($('#work .in')), wx = wr.l + parseFloat(getComputedStyle($('#work .in')).paddingLeft), C = wr.r - wx;
+    var sW = sect('work'), sA = sect('about'), sK = sect('ask'), lane = wx + 0.89 * C;
+    var wh = $('#work-h'), wl = lines(wh), wb = ink(wh, wl[wl.length - 1]).base;
+    var ah = $('#ask-h'), al = lines(ah), pan = box($('.panel')), bio = lines($('.bio')), hlb = box($('.hl'));
+    var sk = lines($('.skills > :last-child dd')), skB = sk[sk.length - 1].b;
+    var d1 = lut[0], dn = lut[lut.length - 1];
+    hlY = hlb.t;
+    function half(k, u) { return vis(k, u * ART[k].m) / 2; }
+    function inLane(contentR, k, u) { return clamp(lane, contentR + 18 + half(k, u), R - half(k, u)); }
 
-    if (mode === 'pin') {
-      // a curved fall down the right side, bending left under the headline to the Work heading
-      var fh = clamp(0.094 * W, 86, 135), wsH = clamp(0.1 * W, 116, 154);
-      var k1 = key('release', 116, 116, 'fall', sh * 0.95, [seatP[0] + 0.02 * W, seatP[1] + 126]); k1.r = -6;
-      var s2 = 0.2 * H, P2 = hip('fall', fh, R - 12, 'r', 0.403 * H + s2, 'c');
-      var k2 = key('fall', s2, s2, 'fall', fh, P2); k2.r = -6;
-      var sA = wl[0].t - 0.59 * H, PA = hip('stand', wsH, wz.r + 32, 'l', base(wz), 'f');
-      var ob = box($('.onward')).b, D = sA - s2;
-      var k3 = key('bend', s2 + 0.5 * D, s2 + 0.5 * D, 'fall', fh, [P2[0] - 0.1 * (P2[0] - PA[0]), Math.max(ob + 12 + fh / 2, P2[1] + 0.5 * (PA[1] - P2[1]))]); k3.r = -2;
-      var k4 = key('arrive', s2 + 0.82 * D, s2 + 0.82 * D, 'fall', clamp(0.081 * W, 86, 135), [PA[0] + 0.25 * (P2[0] - PA[0]), PA[1] - 0.12 * (PA[1] - P2[1])]); k4.r = 5;
-      var stH = stage.offsetHeight, wH = wrap.offsetHeight, wT = offsetIn(wrap, null)[1], sTop = offsetIn(stage, null)[1], rows0 = wT - 48;
-      var sU = wT + wH - stH - 48;
-      var wk = key('work', sA, Math.min(wl[wl.length - 1].b - 0.25 * H, rows0 - 0.1 * H - 120), 'stand', wsH, PA);
-      wk.still = 1; wk.fade = 0.8; wk.fw = 30;
-
-      // in the pinned list: at the plus sign of the project in view, a step down for each one
-      var h3s = pjs.map(function (pj) { return $('h3', pj); }), b0 = box(h3s[0]), bt0 = $('.pj-row', pjs[0]);
-      var spotL = offsetIn(bt0, null)[0] + bt0.offsetWidth, spotR = b0.r, spotC = (spotL + spotR) / 2;
-      var feet0 = offsetIn(pjs[0], null)[1] - sTop + pjs[0].offsetHeight;
-      var rh = Math.min(wsH, (spotR - spotL - 26) / 0.346, 48 + feet0 - 60);
-      pjs.forEach(function (pj, i) {
-        var f = offsetIn(pj, null)[1] - sTop + pj.offsetHeight, P = hip('stand', rh, spotC, 'c', f, 'f');
-        var s0 = i ? rows0 + i * pstep + 0.1 * pstep : rows0 - 0.1 * H;
-        var s1 = i < pjs.length - 1 ? rows0 + (i + 1) * pstep - 0.25 * pstep : sU + 0.05 * H;
-        var q = key('row' + i, s0, s1, 'stand', rh, function (S) { return [P[0], clamp(S + 48, wT, wT + wH - stH) + P[1]]; });
-        if (i) q.arc = 10;
-      });
-
-      // out of the list: a drop, then a backflip into the space beside the About paragraph
-      var rh2 = clamp(0.06 * W, 70, 96), sb = wT + wH;
-      key('drop', sU + 0.18 * H, sU + 0.18 * H, 'rec', rh2, hip('rec', rh2, spotC, 'c', sb + 12 + rh2 / 2, 'c')).r = -4;
-      var bio = $('.bio'), bb = lines(bio), bioR = Math.max.apply(null, bb.map(function (z) { return z.r; })), bioT = bb[0].t;
-      var free = R - bioR, fw = Math.min(clamp(0.117 * W, 118, 188), free - 30), last;
-      var skills = $$('.skills > div').map(function (d) {
-        var dl = lines($('dd', d)), b = box(d);
-        return { t: b.t, b: b.b, r: Math.max.apply(null, dl.map(function (z) { return z.r; })) };
-      });
-      if (fw >= 118) {
-        var fhh = fw * 576 / 864, ax = (bioR + R) / 2, aboutT = box($('#about .sec-head')).t;
-        var sAb = aboutT - 0.5 * H, cross = key('cross', sAb - 0.4 * (sAb - sU - 0.18 * H), 0, 'flip', fhh, hip('flip', fhh, ax, 'c', bioT - 40 - fhh / 2, 'c'));
-        cross.s1 = cross.s0; cross.r = -8; cross.fade = 0.25;
-        var first = skills[0] ? (skills[0].t + skills[0].b) / 2 - 0.45 * H - 80 : bb[bb.length - 1].b - 0.3 * H;
-        var ab = key('about', sAb, first, 'flip', fhh, hip('flip', fhh, ax, 'c', bioT + 50, 'c'));
-        ab.still = 1; ab.r = 7; ab.spin = -360;
-      }
-      // past the skills: a pause level with each row whose line leaves room
-      var kh = clamp(0.052 * W, 62, 76), kv = vis('fall', kh);
-      skills.forEach(function (sk, i) {
-        var cy = (sk.t + sk.b) / 2, top = cy - kh / 2, bot = cy + kh / 2, r = 0;
-        skills.forEach(function (o) { if (o.b > top && o.t < bot) r = Math.max(r, o.r); });
-        if (r + 12 + kv > R) return;
-        var s = cy - 0.45 * H;
-        key('skill' + i, s - 10, s + 10, 'fall', kh, hip('fall', kh, Math.max(r + 12, (r + R) / 2 - kv / 2), 'l', cy, 'c')).r = i % 2 ? 3 : -3;
-      });
-
-      // experience: riding the line at the reading line, kept in the aisle between the dots
-      if (L) {
-        var dxs = $$('.dot', path).map(box), mid = (Math.min.apply(null, dxs.map(function (d) { return d.l; })) + Math.max.apply(null, dxs.map(function (d) { return d.r; }))) / 2;
-        var lo = -1e9, hi = 1e9;
-        dxs.forEach(function (d) { if ((d.l + d.r) / 2 < mid) lo = Math.max(lo, d.r); else hi = Math.min(hi, d.l); });
-        var aw = hi - lo, eh = Math.min(clamp(0.052 * W, 62, 76), (aw - 24) / 0.956);
-        if (aw < 1e8 && eh >= 48) {
-          var ev = vis('fall', eh), xl = Math.min(lo + 12 + ev / 2, (lo + hi) / 2), xr = Math.max(hi - 12 - ev / 2, (lo + hi) / 2);
-          var ride = key('ride', lut[0].y - 0.62 * H, lut[lut.length - 1].y - 0.54 * H, 'fall', eh, function (S, pp) {
-            var q = ptAt(lAt(pp + 0.62 * VH));
-            return hip('fall', eh, clamp(q.x, xl, xr), 'c', q.y, 'c');
-          });
-          ride.rf = function (S, pp) { return clamp(ptAt(lAt(pp + 0.62 * VH)).sx * 10, -6, 6); };
-        }
-      }
-      ws = { h: clamp(0.086 * W, 94, 132) };
+    if (!mob) {
+      /* wide: one calm way down the open right side, one curve, one landing */
+      var uW = Math.min(clamp(0.121 * W, 104, 186), wb - sW.top + BAR - 62), uF = clamp(0.126 * W, 118, 186);
+      var hF = uF * ART.fall.m;
+      key('off the chair', 'v', 172, 172, 'fall', (st.h / ART.seat.m + uF) / 2, [Math.min(Math.max(st.P[0] + 6, st.r2 + 38 + hF / 2), R - hF / 2), st.P[1] - 40 + 14], { r: -3, sw: 0.3 });
+      var Pw = hip('stand', uW, inLane(right(wl), 'stand', uW), 'c', wb, 'f'), wRest = sW.h0;
+      key('work', 'd', Math.max(330, Math.min(wRest - 40, Pw[1] - 0.5 * H)), sW.hold ? wRest + sW.hold : Pw[1] - uW / 2 - BAR - 20, 'stand', uW, Pw, { sec: sW, sw: 0.72 });
+      var ax = inLane(Math.max(right(bio), right(sk)), 'rec', uF), ay = BAR + (bio[0].t + bio[bio.length - 1].b) / 2 - sA.top + 20;
+      aboutK = key('about', 'v', sA.h0 - 60, sA.hold ? sA.h0 + sA.hold : sA.h0 + 0.2 * H, 'rec', uF, [ax, Math.max(ay, BAR + 24 + uF / 2)], { r: 2, sw: 0.22 });
+      // under the last skill, then into the top of the curve
+      var ls = $$('.stop', path), ln = box(ls[1]).l - box(ls[0]).r, of = Math.abs(lut[0].x - (path.offsetWidth / 2 + offsetIn(path, null)[0]));
+      var hE = Math.min(clamp(0.093 * W, 96, 150), (ln - 2 * of - 30) / 0.956), uE = hE / ART.fall.m, rs = d1.y - RL * H;
+      var ty = skB + 18 + hE / 2, ts = clamp(ty - 0.64 * H, aboutK.s1 + 0.2 * H, rs - 0.2 * H);
+      key('under the skills', 'v', ts, ts, 'fall', (uF + uE) / 2, [Math.max(d1.x + 0.8 * (ax - d1.x), Math.min(ax, right(sk) + 14 + hE / 2)), ty - ts], { r: 4, sw: 0.55 });
+      key('curve', 'r', rs, dn.y - RL * H, 'fall', uE, [d1.x, 0], { sw: 0.5 });
+      // off its last dot, below the text on the right, to wait beside the questions
+      var lastR = box(ls[ls.length - 2].lastElementChild), uK = clamp(0.12 * W, 104, 186);
+      var Pa = hip('stand', uK, inLane(pan.r, 'stand', uK), 'c', pan.t + 14 + uK, 'f');
+      var ke = Math.max(dn.y - RL * H + 60, sK.h0 - 110), oy = Math.max(lastR.b + 16 + hE / 2, dn.y + 40), os = clamp(oy - 0.6 * H, dn.y - RL * H + 30, ke - 60);
+      key('off the curve', 'v', os, os, 'fall', uE, [dn.x + 0.24 * (Pa[0] - dn.x), oy - os], { r: -4 });
+      var ka = key('ask', 'd', ke, sK.hold ? sK.h0 + sK.hold + 30 : Math.max(ke + 40, Pa[1] - uK / 2 - BAR - 40), 'stand', uK, Pa, { sec: sK, sw: 0.74 });
+      // one shallow lift, then a broad arc over the end of the panel and down to the floor
+      landS = maxS - 40;
+      var uL = lh / ART.land.m, y0 = Pa[1] + sK.hold - ka.s1, s3 = Math.max(ka.s1 + 50, landS - 0.74 * H);
+      s3 = Math.min(s3, landS - 240);
+      key('lift', 'v', s3, s3, 'rec', uF, [Pa[0] + 8, y0 - 20], { r: -3, sw: 0.45, m0: [0, 0], m1: [0, 0] });
+      var hR = (uF + 0.35 * (uL - uF)) * ART.rec.m, sc = clamp(pan.b + sK.hold + 18 + hR / 2 - 0.47 * H, s3 + 120, landS - 130);
+      key('over the panel', 'v', sc, sc, 'rec', uF + 0.35 * (uL - uF), [Pa[0] - 0.12 * (Pa[0] - landP[0]), pan.b + sK.hold + 18 + hR / 2 - sc], { r: 1 });
+      key('land', 'd', landS, Infinity, 'land', uL, landP, { sec: hold0, sw: 0.9, m0: [-0.25, 0.42] });
     } else {
-      // phones, tablets, short windows: a short fall, then only by the Work and Ask headings
-      // no room under the headline here, so it drops off its seat along the right edge and fades
-      var fh2 = mob ? 44 : sh * 0.8, Pr = hip('fall', fh2, R, 'r', bt + 0.6 * sh, 'c');
-      key('release', 110, 110, 'fall', fh2, Pr).r = mob ? -3 : -6;
-      key('gone', 190, 190, 'fall', fh2, [Pr[0] + 8, Pr[1] + 60], 0).r = mob ? -3 : -6;
-      var lab = lines($('#work .label'))[0], Pw, hw;
-      if (mob) { hw = 49; Pw = hip('stand', hw, wr.r - 30, 'c', lab.b - 8, 'f'); }
-      else { hw = 104; Pw = hip('stand', hw, wz.r + 32, 'l', base(wz), 'f'); if (wz.r + 32 + vis('stand', hw) > R) Pw = null; }
-      if (Pw) {
-        key('work-in', lab.t - 0.62 * H - 60, lab.t - 0.62 * H - 60, 'stand', hw, Pw, 0);
-        key('work', lab.t - 0.62 * H, lab.t - 30, 'stand', hw, Pw).still = 1;
-        key('work-out', lab.t + 10, lab.t + 10, 'stand', hw, Pw, 0);
+      /* phones: the text fills the width, so the agent leaves and enters over the edge of the screen, and each stop is on the page */
+      var uM = clamp(0.226 * W, 72, 100), hM = uM * ART.fall.m, out = W + hM / 2 + 10, up = -hM, inn = -hM / 2 - 10;
+      function pass(from, x, y, to) {           // unseen, round the corner from the top edge to where it comes in next
+        key('out', 'v', from + 12, from + 12, 'fall', uM, [x, up], { m0: [0, 0], m1: [0, 0] });
+        key('round', 'v', to, to, 'fall', uM, [x, y], { m0: [0, 0], m1: [0, -1] });          // it comes in level with where it is going on the page
       }
-      ws = { h: mob ? 64 : clamp(0.086 * W, 94, 132) };
+      var y1 = st.P[1] - 120;
+      key('off the chair', 'v', 120, 120, 'fall', uM, [out, y1 + 6], { r: -4, sw: 0.25, m0: [0, -1], m1: [0, 0] });
+      var Pm = hip('stand', uM, wr.r - 20 - 16, 'c', wb, 'f'), wS = Pm[1] - 0.6 * H;
+      key('round', 'v', Math.max(150, wS - 110), Math.max(150, wS - 110), 'fall', uM, [out, 0.5 * H], { m0: [0, 0], m1: [0, 0] });
+      key('work', 'd', Math.max(230, wS), Pm[1] + uM, 'stand', uM, Pm, { sec: sW, sw: 0.7 });
+      var lb = box($('#about-h')), uA = 84 / ART.rec.m, Pb = hip('rec', 80, wr.r - 20, 'r', lb.b - 40, 'c'), bS = Pb[1] - 0.62 * H;
+      pass(Pm[1] + uM, out, 0.62 * H + 100, bS - 100);
+      aboutK = key('about', 'd', bS, Pb[1] + uA, 'rec', uA, Pb, { sec: sA, r: 2, sw: 0.3 });
+      var rs2 = d1.y - RL * H, uT = 78 / ART.fall.m, re = dn.y - RL * H;
+      pass(Pb[1] + uA, inn, RL * H + 90, rs2 - 90);
+      key('curve', 'r', rs2, re, 'fall', uT, [d1.x, 0]);
+      var Pk = hip('stand', uM * 0.96, wr.r - 20 - 16, 'c', ink(ah, al[al.length - 1]).base, 'f'), kS = Pk[1] - 0.62 * H;
+      key('off the curve', 'v', re + 56, re + 56, 'fall', uT, [inn, RL * H], { r: -4, m0: [0, 0], m1: [0, 0] });
+      key('under', 'v', re + 74, re + 74, 'fall', uM, [inn, H + hM], { m0: [0, 0], m1: [0, 0] });
+      key('across', 'v', re + 86, re + 86, 'fall', uM, [out, H + hM], { m0: [0, 0], m1: [0, 0] });
+      kS = Math.max(kS, re + 170);
+      key('round', 'v', kS - 70, kS - 70, 'fall', uM, [out, 0.6 * H], { m0: [0, 0], m1: [0, 0] });
+      key('ask', 'd', kS, Pk[1] + uM, 'stand', uM * 0.96, Pk, { sec: sK, sw: 0.7 });
+      // into the open ground under the panel, then down the right side to the floor below the title
+      landS = maxS - 90;
+      var uLm = lh / ART.land.m, hS = uM * 1.05 * ART.rec.m, gy = pan.b + 20 + hS / 2, gs = Math.min(gy - 0.5 * H, landS - 200);
+      pass(Pk[1] + uM, out, gy - gs + 120, gs - 120);
+      key('beside the end', 'v', gs, gs, 'rec', uM * 1.05, [wr.r - 20 - hS / 2, gy - gs], { r: -3, sw: 0.4 });
+      key('land', 'd', landS, Infinity, 'land', uLm, landP, { sec: hold0, sw: 0.9, m0: [-0.1, 0.3] });
     }
-
-    // ask: standing beside the heading
-    var Pa = mob ? hip('stand', ws.h, cw.r - 38, 'c', base(az), 'f') : hip('stand', ws.h, az.r + 40, 'l', base(az), 'f');
-    var aTop = Pa[1] - ART.stand.ay * ws.h, aS = al[0].t - 0.5 * H, aE = aTop - 60;
-    if (mode !== 'pin') key('ask-in', aS - 90, aS - 90, 'stand', ws.h, Pa, 0);
-    key('ask', aS, aE, 'stand', ws.h, Pa).still = 1;
-    var hop = key('ask-out', aE + 50, aE + 50, 'stand', ws.h, [Pa[0], Pa[1] - 24], 0);
-
-    // contact: in from above, a superhero landing at the end of "something.", then up to stand
-    var td = end - 86, rh3 = clamp(0.115 * W, mob ? 70 : 114, 182);
-    var c0 = Math.min(Math.max(panel.b + 12, hop.s0 + 60), td - 60);
-    key('dive', c0, c0, 'rec', rh3, hip('rec', rh3, cx + 0.04 * W, 'c', c0 - 0.6 * rh3, 'c')).r = -8;
-    var landP = hip('land', A, cx, 'c', floor, 'f');
-    var tk = key('land', td, end - 54, 'land', A, landP); tk.ein = 1; tk.fade = 0.92; tk.fw = 12;
-    key('stand', end - 12, Infinity, 'stand', hS, standP).still = 1;
-    ringP = [cx, floor - 2];
-    ring.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + (floor - 2).toFixed(1) + 'px)';
-    ring.style.setProperty('--d', (vis('land', A) * 1.15).toFixed(1) + 'px');
-
-    // keep the keys in order, whatever the window does to the gaps
-    for (var i = 1; i < K.length; i++) {
-      if (K[i].s0 < K[i - 1].s1 + 8) K[i].s0 = K[i - 1].s1 + 8;
+    finish();
+    // on a narrow screen he comes down through the title, so each line waits until he has passed it
+    if (mob) {
+      $$('#contact-h .ln, .hire').forEach(function (e) {
+        var b = box(e), s = landS, w;
+        for (; s > landS - 700; s -= 6) { w = state(s, s); if (w.y + s - w.u * ART.rec.m * 0.5 < b.b + 6) break; }
+        waits.push({ el: e, s: Math.min(landS, s + 6) });
+      });
+    }
+    $$('.wait').forEach(function (e) { if (!mob) e.classList.remove('wait'); });
+  }
+  // order the keys, then settle where each one starts and ends and how fast it is passed
+  function finish() {
+    var i, q, a, b;
+    for (i = 1; i < K.length; i++) {
+      if (K[i].s0 < K[i - 1].s1 + 6) K[i].s0 = K[i - 1].s1 + 6;
       if (K[i].s1 < K[i].s0) K[i].s1 = K[i].s0;
     }
-    tdS = tk.s0;
+    if (landS < Infinity) landS = K[K.length - 1].s0;
+    U0 = 0;
+    K.forEach(function (q) {
+      U0 = Math.max(U0, q.u);
+      var e = q.s1 === Infinity ? q.s0 : q.s1;
+      q.p0 = [kx(q, q.s0), ky(q, q.s0, q.s0)]; q.p1 = [kx(q, e), ky(q, e, e)];
+    });
+    for (i = 0; i < K.length; i++) {
+      q = K[i]; a = K[i - 1]; b = K[i + 1];
+      if (q.at === 'd') {                                  // leave and join at the page's own speed
+        q.m0 = q.m0 || [0, -1];
+        q.m1 = [0, q.sec.hold && q.s1 <= q.sec.h0 + q.sec.hold + 1 ? 0 : -1];
+      } else if (q.s1 > q.s0 || !a || !b) { q.m0 = q.m1 = [0, 0]; }
+      else if (!q.m0) {
+        var da = q.s0 - a.s1, db = b.s0 - q.s1;
+        q.m0 = q.m1 = [0, 1].map(function (j) { return ((q.p0[j] - a.p1[j]) / da * db + (b.p0[j] - q.p1[j]) / db * da) / (da + db); });
+      }
+    }
+    POSES.forEach(function (k) { if (man.im[k]) man.im[k].style.transform = scaleT(k, U0 * ART[k].m); });
+  }
+  function still(i, k, h, P) {
+    var f = stills[i] || (stills[i] = figure()), im = addPose(f, k);
+    im.style.opacity = 1; im.style.left = '0'; im.style.transform = scaleT(k, h);
+    f.el.className = 'agent page on' + (i ? ' deep' : '');
+    f.el.style.transform = 'translate(' + P[0].toFixed(1) + 'px,' + P[1].toFixed(1) + 'px)';
   }
 
-  /* where the line is, in page coordinates (layout offsets, so fades in progress do not count) */
+  /* where the curve is, in page coordinates */
   function measure() {
     dirty = false;
-    VH = innerHeight;
-    endY = offsetIn(uline.parentNode, null)[1] + uline.parentNode.offsetHeight;
+    var w = document.documentElement.clientWidth, h = document.documentElement.clientHeight;
+    // a phone's address bar sliding away is not a new layout
+    if (w !== VW || w >= 768 || Math.abs(h - VH) > 150) { VW = w; VH = h; }
+    fit();
     lut = []; dots = []; lastOff = -1; L = 0;
-    if (live) {
-      try { L = line.getTotalLength(); } catch (e) {}
-    }
+    try { L = line.getTotalLength(); } catch (e) {}
     if (L > 0) {
-      var po = offsetIn(path, null), n = Math.max(2, Math.ceil(L / 6));
+      var po = offsetIn(path, null), n = Math.max(2, Math.ceil(L / 4));
       for (var i = 0; i <= n; i++) {
         var pt = line.getPointAtLength(L * i / n);
         lut.push({ l: L * i / n, x: po[0] + pt.x, y: po[1] + pt.y });
       }
       $$('.dot', path).forEach(function (d) {
         if (d.closest('.next')) return;           // the open dot stays open
-        var o = offsetIn(d, null);
-        dots.push({ el: d, l: lAt(o[1] + d.offsetHeight / 2) });
+        dots.push({ el: d, l: lAt(offsetIn(d, null)[1] + d.offsetHeight / 2) });
       });
-      line.style.strokeDasharray = L.toFixed(1) + ' ' + (L + 4).toFixed(1);
+      line.style.strokeDasharray = live ? L.toFixed(1) + ' ' + (L + 4).toFixed(1) : '';
+      if (!live) line.style.strokeDashoffset = '';
     }
-    route();
-    still = null; cur = {};
+    if (lut.length) route();
+  }
+  // the gentle lock: only a section that fits the screen whole is held, and never on phones, short windows or reduced motion
+  function fit() {
+    var S = window.scrollY;
+    $$('.sec > .in').forEach(function (e) {
+      var s = e.parentNode, on = live && VW >= 768 && VH >= 640 && e.offsetHeight <= VH - BAR + 1, t = offsetIn(s, null)[1];
+      // it grew while being read (more questions): leave it be until the reader has moved on
+      if (!on && s.classList.contains('held') && live && VW >= 768 && VH >= 640 && S > t - BAR && S < t + e.offsetHeight) return;
+      s.classList.toggle('held', on);
+    });
   }
   function lAt(y) {
     var n = lut.length - 1;
@@ -703,98 +594,80 @@
     return { x: A.x + dx * t, y: A.y + dy * t, sx: dx / ds };
   }
 
-  /* the pose at eased scroll p: a hold, or a Hermite curve between two keys */
-  function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
-  function tan(j, S, pp, D) {
-    var q = K[j];
-    if (q.s1 > q.s0 || j === 0 || j === K.length - 1) return [0, 0];
-    var a = K[j - 1], b = K[j + 1], Pa = a.a(S, pp), Pb = b.a(S, pp), ds = b.s0 - a.s1 || 1;
-    return [(Pb[0] - Pa[0]) / ds * D, (Pb[1] - Pa[1]) / ds * D];
-  }
-  function rot(q, S, pp) { return q.rf ? q.rf(S, pp) : q.r; }
+  /* the figure at eased scroll pp and real scroll S: held at a key, or on a Hermite curve between two, in screen space.
+     What the page has moved since pp is added at the page-bound end, so joining and leaving are seamless at any speed. */
+  function lean(q, pp) { return q.at === 'r' ? clamp(ptAt(lAt(pp + RL * VH)).sx * 14, -8, 8) : q.r; }
   function state(pp, S) {
     var i = 0, n = K.length;
     while (i < n - 1 && K[i + 1].s0 <= pp) i++;
-    var A = K[i], P;
+    var A = K[i];
     if (pp <= A.s1 || i === n - 1) {
-      P = A.a(S, pp);
-      return { x: P[0], y: P[1], r: rot(A, S, pp), h: A.h, k: A.k, k2: null, w2: 0, o: A.o, hold: A };
+      var o = off(A, S), moving = A.sec && A.sec.hold && o > 0 && o < A.sec.hold;
+      return { x: kx(A, pp), y: ky(A, S, pp), r: lean(A, pp), u: A.u, k: A.k, page: A.at !== 'v' && !moving, nm: A.nm };
     }
-    var B = K[i + 1], D = B.s0 - A.s1, t = (pp - A.s1) / D;
-    if (B.ein) t *= t;
-    var PA = A.a(S, pp), PB = B.a(S, pp), mA = tan(i, S, pp, D), mB = tan(i + 1, S, pp, D);
-    var t2 = t * t, t3 = t2 * t, h00 = 2 * t3 - 3 * t2 + 1, h10 = t3 - 2 * t2 + t, h01 = 3 * t2 - 2 * t3, h11 = t3 - t2, e = smooth(t);
-    var o = B.o > A.o ? A.o + (B.o - A.o) * clamp(2 * t - 1, 0, 1) : B.o < A.o ? A.o + (B.o - A.o) * clamp(2 * t, 0, 1) : A.o;
-    var w2 = 0;
-    if (A.k !== B.k) {
-      var c = A.s1 + (B.fade == null ? 0.5 : B.fade) * D, fw = Math.min(B.fw || 36, D);
-      w2 = smooth((pp - c + fw / 2) / fw);
-    }
+    var B = K[i + 1], D = B.s0 - A.s1, t = (pp - A.s1) / D, t2 = t * t, t3 = t2 * t, e = smooth(t);
+    var h00 = 2 * t3 - 3 * t2 + 1, h10 = (t3 - 2 * t2 + t) * D, h01 = 3 * t2 - 2 * t3, h11 = (t3 - t2) * D;
     return {
-      x: h00 * PA[0] + h10 * mA[0] + h01 * PB[0] + h11 * mB[0],
-      y: h00 * PA[1] + h10 * mA[1] + h01 * PB[1] + h11 * mB[1] - (B.arc || 0) * Math.sin(Math.PI * t),
-      r: rot(A, S, pp) + (rot(B, S, pp) - rot(A, S, pp) + (B.spin || 0)) * e,
-      h: A.h + (B.h - A.h) * e, k: A.k, k2: B.k !== A.k ? B.k : null, w2: w2, o: o, hold: null
+      x: h00 * A.p1[0] + h10 * A.m1[0] + h01 * B.p0[0] + h11 * B.m0[0],
+      y: h00 * A.p1[1] + h10 * A.m1[1] + h01 * B.p0[1] + h11 * B.m0[1] + (ky(A, S, pp) - ky(A, pp, pp)) * (1 - e) + (ky(B, S, pp) - ky(B, pp, pp)) * e,
+      r: lean(A, A.s1) + (lean(B, B.s0) - lean(A, A.s1)) * e,
+      u: A.u + (B.u - A.u) * e, k: t < B.sw ? A.k : B.k, page: false, nm: A.nm + ' > ' + B.nm
     };
   }
-  function put(el, prop, v) { if (el['_' + prop] !== v) { el['_' + prop] = v; el.style[prop] = v; } }
-  function slots(st) {
-    var want = [[st.k, 1 - st.w2]];
-    if (st.k2) want.push([st.k2, st.w2]);
-    var ims = fly.ims, use = [null, null];
-    want.forEach(function (w) { for (var j = 0; j < 2; j++) if (!use[j] && ims[j].dataset.k === w[0]) { use[j] = w; return; } w.miss = 1; });
-    want.forEach(function (w) {
-      if (!w.miss) return;
-      for (var j = 0; j < 2; j++) if (!use[j]) { use[j] = w; setArt(ims[j], w[0]); return; }
-    });
-    for (var j = 0; j < 2; j++) {
-      var u = use[j], op = u ? u[1] * st.o : 0;
-      put(ims[j], 'opacity', op < 0.01 ? '0' : op.toFixed(3));
-      if (u && op >= 0.01) put(ims[j], 'transform', scaleT(u[0], st.h));
+
+  /* a pose change is a short timed blend on one pivot. It always finishes, so stopping mid-scroll never leaves two figures */
+  var pk = '', pv = '', bl = 1;
+  function show(k, o) {
+    var im = man.im[k]; if (!im) return;
+    o = o < 0.01 ? '0' : o > 0.99 ? '1' : o.toFixed(2);
+    if (im._o === o) return;
+    im._o = o; im.style.opacity = o; im.style.visibility = o === '0' ? 'hidden' : 'visible';
+    im.style.left = o === '0' ? '-2000px' : '0';      // a hidden pose must not widen a phone's page
+  }
+  function pose(k, dt, now) {
+    if (k !== pk && man.im[k]) {
+      if (pv && pv !== k) show(pv, 0);
+      pv = pk; pk = k; bl = now || !pv ? 1 : 0;
+      man.nod.appendChild(man.im[k]);
     }
+    if (bl < 1) bl = Math.min(1, bl + dt / 170);
+    show(pk, Math.min(1, bl * 1.8));
+    if (pv) { show(pv, 1 - clamp((bl - 0.4) / 0.6, 0, 1)); if (bl === 1) pv = ''; }
+    return bl < 1;
   }
-  function fireRing() {
-    if (!ring.animate) return;
-    Array.prototype.forEach.call(ring.children, function (c, i) {
-      c.animate([{ transform: 'scale(.2)', opacity: 0.9 }, { transform: 'scale(' + (1 + 0.35 * i) + ')', opacity: 0 }],
-        { duration: 320, delay: 60 * i, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' });
-    });
-  }
+  var cur = null, marks = { u: null, s: null };
   function agent(S, dt) {
-    var busy = false, d = S - p;
-    if (fresh || Math.abs(d) < 0.42 || Math.abs(d) > VH) { p = S; if (fresh || Math.abs(d) > VH) lastX = null; fresh = false; }
-    else { p += d * (1 - Math.exp(-dt / 53)); busy = true; }
-    var pPrev = cur.p == null ? p : cur.p, st = state(p, S);
-    cur.p = p;
-    // lean into the direction of travel, never more than 4 degrees
-    var aim = st.hold || lastX === null ? 0 : clamp((st.x - lastX) / dt * 16 * 0.5, -4, 4);
-    lastX = st.x;
-    tilt += (aim - tilt) * (1 - Math.exp(-dt / 80));
-    if (Math.abs(tilt - aim) < 0.05) tilt = aim; else busy = true;
-    var deep = st.y > deepY;
-    // a pose that waits sits on the page and scrolls with it; the moving layer hides in the same frame
-    var wait = st.hold && st.hold.still && !st.k2 && tilt === 0;
-    if (wait && still !== st.hold) {
-      pin(at, st.k, st.h, st.hold.a(S, p), st.r);
-      still = st.hold;
+    var d = S - p, busy = false, jumped = fresh;
+    if (fresh) { p = S; fresh = false; }
+    else {
+      // a jump past a whole screen picks up close to the end of it, then settles
+      if (Math.abs(d) > 1.2 * VH) { p = S - (d > 0 ? 1 : -1) * 0.3 * VH; d = S - p; jumped = true; }
+      if (Math.abs(d) < 0.42) p = S;
+      else { p += d * (1 - Math.exp(-dt / 53)); busy = true; }
     }
-    var ready = wait && (at.ims[0].complete && at.ims[0].naturalWidth > 0 || level < 1);
-    if (wait && !ready) busy = true;
-    if (!wait) still = null;
-    on(at, !!ready);
-    at.el.classList.toggle('on-deep', deep);
-    var flyOn = !ready && st.o > 0.01;
-    on(fly, flyOn);
-    if (flyOn) {
-      put(fly.el, 'transform', 'translate3d(' + st.x.toFixed(1) + 'px,' + (st.y - S).toFixed(1) + 'px,0) rotate(' + (st.r + tilt).toFixed(2) + 'deg)');
-      slots(st);
-      fly.el.classList.toggle('on-deep', deep);
-    }
-    cur.k = st.k; cur.k2 = st.k2; cur.wait = !!ready; cur.nm = st.hold ? st.hold.nm : '';
-    // the ring: once per arrival, again only after the reader has gone back up
-    if (armed && pPrev < tdS && p >= tdS) { armed = false; fireRing(); }
-    if (p < tdS - 150) armed = true;
+    var st = state(p, S), T;
+    cur = st;
+    if (pose(st.k, dt, jumped)) busy = true;
+    T = 'translate3d(' + st.x.toFixed(1) + 'px,' + (st.page ? st.y + S : st.y).toFixed(1) + 'px,0) rotate(' + st.r.toFixed(2) + 'deg) scale(' + (st.u / U0).toFixed(4) + ')';
+    if (man._t !== T) { man._t = T; man.el.style.transform = T; }
+    if (man._p !== st.page) { man._p = st.page; man.el.classList.toggle('page', st.page); }
+    var deep = st.y + S > contactT + 30;
+    if (man._d !== deep) { man._d = deep; man.el.classList.toggle('deep', deep); }
+    man.el.classList.add('on');
     return busy;
+  }
+  var hl = $('.hl'), uline = $('.uline'), splash = $('.splash'), landed = false;
+  function events(S) {
+    // the pen stroke: once he is beside the paragraph and the words are on screen; it stays for the visit
+    if (aboutK && !hl._on && p >= aboutK.s0 - 1 && p < aboutK.s1 + 0.3 * VH && hlY - S > BAR && hlY - S < VH - 40) { hl._on = true; hl.classList.add('on'); }
+    // impact: the underline and the ink. A small scroll back does not take them away again
+    var was = landed;
+    if (p >= landS - 1) landed = true; else if (p < landS - 0.5 * VH) landed = false;
+    if (landed !== was) { uline.classList.toggle('drawn', landed); splash.classList.toggle('drawn', landed); }
+    waits.forEach(function (w) {
+      var hide = p < w.s && !(landed && p > landS - 60);
+      if (w.on !== hide) { w.on = hide; w.el.classList.toggle('wait', hide); }
+    });
   }
 
   function frame(ts) {
@@ -802,57 +675,32 @@
     var dt = lastT ? Math.min(ts - lastT, 50) : 16;
     lastT = ts;
     if (dirty) measure();
-    var y = window.scrollY || window.pageYOffset || 0, busy = false;
-    // the path draws down to the reading line, eased so a flick does not jump it
-    if (L) {
-      var lt = lAt(y + 0.62 * VH), d = lt - Ls.x;
-      if (Math.abs(d) < 0.42 || Math.abs(d) > VH) Ls.x = lt;
-      else { Ls.x += d * (1 - Math.exp(-dt / 53)); busy = true; }
-      var off = Math.max(0, L - Ls.x), reached = y + 0.62 * VH >= lut[0].y;
-      if (Math.abs(off - lastOff) > 0.2) { lastOff = off; line.style.strokeDashoffset = off.toFixed(1); }
-      dots.forEach(function (dt2) {
-        var on = reached && Ls.x >= dt2.l - 1;
-        if (on !== dt2.on) { dt2.on = on; dt2.el.classList.toggle('lit', on); }
-      });
-    }
-    if (K.length && agent(y, dt)) busy = true;
-    // the underline draws as the agent lands (or once well in view), and undraws when the reader goes back up
-    if (live) {
-      if (tdS < Infinity) { if (!drawn && p >= tdS) setDrawn(true); else if (drawn && p < tdS - 120) setDrawn(false); }
-      else if (endY - y > VH + 30) { if (drawn) setDrawn(false); }
-      else if (!drawn && endY - y < 0.8 * VH) setDrawn(true);
-    }
+    var S = window.scrollY, busy = false, deep = S >= contactT - 26;
+    if (bar._d !== deep) { bar._d = deep; bar.classList.toggle('deep', deep); }
+    if (!live || !K.length) return;
+    busy = agent(S, dt);
+    // the solid line ends at the very point he hangs from
+    var l = lAt(p + RL * VH), of = L - l;
+    if (Math.abs(of - lastOff) > 0.05) { lastOff = of; line.style.strokeDashoffset = of.toFixed(2); }
+    dots.forEach(function (q) { var on = l > 0 && l >= q.l - 1; if (on !== q.on) { q.on = on; q.el.classList.toggle('lit', on); } });
+    if (level === 2) events(S);
     if (busy) raf = requestAnimationFrame(frame);
   }
 
-  // the Ask panel calls this when it starts reading and when the answer is in
-  function botReact(kind) {
-    if (kind !== 'nod' || reduced.matches || !fly.nod.animate) return;
-    [fly.nod, at.nod].forEach(function (n) {
-      n.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(2deg)' }, { transform: 'rotate(0deg)' }], { duration: 420, easing: 'ease-in-out' });
-    });
-  }
   function setLive(v) {
-    if (v !== live) {
-      live = v;
-      root.classList.toggle('bot-live', v);
-      if (!v) {
-        line.style.strokeDasharray = line.style.strokeDashoffset = '';
-        dots.forEach(function (d) { d.el.classList.remove('lit'); d.on = undefined; });
-        setDrawn(false);
-      }
-    }
+    live = v; fresh = true;
+    root.classList.toggle('live', v);
+    root.classList.toggle('agent-on', v && level === 2);
+    if (!v) $$('.dot.lit').forEach(function (d) { d.classList.remove('lit'); });
     remeasure();
   }
-  // the seat and chair first, then the fall, then the rest; if any fails the agent stays in its chair
+  // the seat and chair first, then the rest once the page is idle or the reader starts to scroll. If one fails he keeps his chair
   function decode(ks) {
     return Promise.all(ks.map(function (k) {
       var i = new Image(); i.src = src(k);
       return i.decode ? i.decode() : new Promise(function (ok, no) { i.onload = ok; i.onerror = no; });
     }));
   }
-  setArt(chair, 'chair'); setArt(at.ims[0], 'seat');
-  // the rest wait until the page is idle or the reader starts to scroll, whichever is first
   function later() {
     return new Promise(function (go) {
       var evs = ['scroll', 'wheel', 'touchstart'], gone = false;
@@ -865,22 +713,46 @@
       if ('requestIdleCallback' in window) requestIdleCallback(once, { timeout: 2500 }); else setTimeout(once, 1200);
     });
   }
+  addPose(man, 'seat');
   decode(['chair', 'seat']).then(function () { level = 1; remeasure(); return later(); })
-    .then(function () { return decode(['fall']); })
-    .then(function () { return decode(['flip', 'rec', 'land', 'stand']); })
-    .then(function () { level = 2; remeasure(); }, function () {});
+    .then(function () { return decode(['fall', 'stand', 'rec', 'land']); })
+    .then(function () { POSES.forEach(function (k) { addPose(man, k); }); level = 2; root.classList.toggle('agent-on', live); remeasure(); }, function () {});
 
-  if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(document.body);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+  drawPath();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { drawPath(); remeasure(); });
+  if ('ResizeObserver' in window) { new ResizeObserver(drawPath).observe(path); new ResizeObserver(remeasure).observe(document.body); }
+  else addEventListener('resize', drawPath);
   addEventListener('resize', remeasure);
   addEventListener('scroll', wake, { passive: true });
-  setLive(IO && !reduced.matches);
-  onChange(reduced, function () { setLive(IO && !reduced.matches); });
+  setLive(!reduced.matches);
+  // opened on a section's own link: the browser jumped before the fonts and the holds were in, so set it right once
+  if (/^#(work|about|experience|ask|contact)$/.test(location.hash)) {
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0], own = nav && nav.type !== 'navigate';
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) { addEventListener(t, function () { own = true; }, { passive: true, once: true }); });
+    (document.fonts && document.fonts.ready || Promise.resolve()).then(function () {
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        var el = document.getElementById(location.hash.slice(1));
+        if (!own && el) { fresh = true; el.scrollIntoView({ behavior: 'instant', block: 'start' }); }
+      }); });
+    });
+  }
+  onChange(reduced, function () { setLive(!reduced.matches); });
 
-  window.hxAgent = {
-    get stops() { return K.map(function (q) { return { nm: q.nm, s0: Math.round(q.s0), s1: q.s1 === Infinity ? null : Math.round(q.s1), k: q.k }; }); },
-    get state() { return { p: p, pose: cur.k, next: cur.k2, waiting: cur.wait, hold: cur.nm }; }
+  window.hxAgent = {                                // read-only, for checks
+    get keys() { return K.map(function (q) { return [q.nm, Math.round(q.s0), q.s1 === Infinity ? null : Math.round(q.s1), q.k]; }); },
+    at: function (s) { return frameOf(state(s, s)); },
+    get state() {
+      if (!cur) return null;
+      var o = frameOf(cur), q = L ? ptAt(L - lastOff) : null;
+      o.p = p; o.blend = bl; o.end = q && [q.x, q.y - scrollY];
+      return o;
+    }
   };
+  function frameOf(st) {
+    var a = ART[st.k], h = st.u * a.m, w = h * a.w / a.h;
+    return { x: st.x, y: st.y, pose: st.k, nm: st.nm, h: h, r: st.r,
+      box: [st.x + (a.bb[0] - a.ax) * w, st.y + (a.bb[1] - a.ay) * h, st.x + (a.bb[2] - a.ax) * w, st.y + (a.bb[3] - a.ay) * h] };
+  }
 
   /* ── copy the email ── */
   var copy = $('.copy'), copySaid = $('.copy-said');

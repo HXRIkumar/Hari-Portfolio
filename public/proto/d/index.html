@@ -7,7 +7,7 @@
 <meta name="description" content="AI Engineer in Chennai. Hari K builds AI agents that finish the job, fine-tunes open models for them, and checks every result against a baseline.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f2f1ec">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314151a'/%3E%3Ctext x='16' y='23.5' text-anchor='middle' font-family='Georgia,Times New Roman,serif' font-size='22' fill='%23f2f1ec'%3EH%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=">
 <script>
 (function () {
   var d = document.documentElement, t = null;
@@ -79,147 +79,231 @@
 
 <!-- 2. Work -->
 <section class="sec work" id="work" data-name="Work" aria-labelledby="work-h">
-  <div class="wrap">
-    <div class="sec-head" data-rail>
-      <p class="label">Work</p>
-      <h2 id="work-h">Six projects. Each with a result you can check.</h2>
-      <a class="skipw" href="#about">Skip the projects<svg class="i" aria-hidden="true" focusable="false"><use href="#dn"/></svg></a>
-    </div>
-
-    <div class="pin-wrap"><div class="pin-stage">
-    <ol class="pjs">
-
-      <li class="pj">
-        <h3><button class="pj-row" type="button" aria-expanded="false" aria-controls="pd-switchboard">
-          <span class="pj-name">Switchboard</span><span class="pj-line">A support agent that stops giving up.</span><span class="pj-fig">83% vs 70%</span><span class="pj-plus" aria-hidden="true"></span>
-        </button></h3>
-        <div class="pj-body" id="pd-switchboard"><div class="pj-in">
-          <div class="pj-text">
-            <p class="story">Support bots hand customers to a human too early. In 40 of 41 failed chats, the rulebook still had steps left.</p>
-            <p>An agent that cannot hand off until a second read of the policy confirms nothing is left. Beside it runs my fine&#8209;tuned 2B model, small enough for a laptop.</p>
-            <div class="result">
-              <p class="big"><span class="fig">83%</span> of 100 unseen tasks solved. A single agent on the same model: 70%.</p>
-              <div class="bars">
-                <p class="b mine" style="--v:.832"><span class="who">Switchboard</span><span class="n">83%</span><i></i></p>
-                <p class="b" style="--v:.70"><span class="who">Single agent, same model</span><span class="n">70%</span><i></i></p>
-              </div>
-              <p class="more">My fine&#8209;tuned model handles 66% of support actions alone and gets 94% right, in recorded support chats. It beat GPT-6 Luna at picking the next support action.</p>
-            </div>
-            <p class="tech">Exact figures: 83.2% vs 70.0% on τ²-bench, a public support benchmark · Qwen3.5-2B fine&#8209;tuned on 4,000 support chats on an NVIDIA A100 80 GB · 65.7% of actions alone, 93.9% of those right · next action 83.3% vs GPT-6 Luna 72.0%</p>
-          </div>
+  <div class="in wrap">
+    <p class="label">Work</p>
+    <h2 id="work-h">Six projects. <br>Each with a result you can check.</h2>
+    <div class="shelf">
+      <ol class="picks" aria-label="Choose a project">
+        <li><button class="pick" type="button" id="pk-switchboard" aria-pressed="true" aria-controls="pv-switchboard">
+          <span class="pick-n" aria-hidden="true">01</span><span class="pick-name">Switchboard</span><span class="pick-cat">Customer support</span><span class="pick-fig">83% vs 70%</span><svg class="pick-go" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button></li>
+        <li><button class="pick" type="button" id="pk-secondpass" aria-pressed="false" aria-controls="pv-secondpass">
+          <span class="pick-n" aria-hidden="true">02</span><span class="pick-name">Second Pass</span><span class="pick-cat">Invoice repair</span><span class="pick-fig">230 of 248</span><svg class="pick-go" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button></li>
+        <li><button class="pick" type="button" id="pk-loop" aria-pressed="false" aria-controls="pv-loop">
+          <span class="pick-n" aria-hidden="true">03</span><span class="pick-name">Loop</span><span class="pick-cat">Campaign planning</span><span class="pick-fig">0 of 953</span><svg class="pick-go" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button></li>
+        <li><button class="pick" type="button" id="pk-rootline" aria-pressed="false" aria-controls="pv-rootline">
+          <span class="pick-n" aria-hidden="true">04</span><span class="pick-name">Rootline</span><span class="pick-cat">Incident recovery</span><span class="pick-fig">4 of 4</span><svg class="pick-go" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button></li>
+        <li><button class="pick" type="button" id="pk-kist" aria-pressed="false" aria-controls="pv-kist">
+          <span class="pick-n" aria-hidden="true">05</span><span class="pick-name">Kist</span><span class="pick-cat">Loan calls</span><span class="pick-fig">98% vs 78%</span><svg class="pick-go" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button></li>
+        <li><button class="pick" type="button" id="pk-checkmate" aria-pressed="false" aria-controls="pv-checkmate">
+          <span class="pick-n" aria-hidden="true">06</span><span class="pick-name">CHECKMATE</span><span class="pick-cat">Packing verification</span><span class="pick-fig">3 of 3</span><svg class="pick-go" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button></li>
+      </ol>
+      <div class="pvs">
+        <article class="pv on" id="pv-switchboard" aria-labelledby="pvh-switchboard">
+          <h3 class="vh" id="pvh-switchboard">Switchboard</h3>
           <figure class="clip" data-clip="switchboard"></figure>
-          <p class="links"><a href="https://github.com/HXRIkumar/switchboard">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://huggingface.co/HariXsumathi/switchboard-2b">See the model<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
-        </div></div>
-      </li>
-
-      <li class="pj">
-        <h3><button class="pj-row" type="button" aria-expanded="false" aria-controls="pd-kist">
-          <span class="pj-name">Kist</span><span class="pj-line">Loan calls that never tell the wrong person about a debt.</span><span class="pj-fig">98% vs 78%</span><span class="pj-plus" aria-hidden="true"></span>
-        </button></h3>
-        <div class="pj-body" id="pd-kist"><div class="pj-in">
-          <div class="pj-text">
-            <p class="story">Families share phones. A spouse or a child picks up, and a collections bot tells them about the loan. India's central bank forbids that, and stricter rules start on 1 January 2027.</p>
-            <p>A voice agent that checks who picked up before it says a word about money. It works in English and Hinglish.</p>
-            <div class="result">
-              <p class="big"><span class="fig">98%</span> of 50 simulated call scenarios handled correctly. A prompt-only agent: 78%.</p>
-              <div class="bars">
-                <p class="b mine" style="--v:.98"><span class="who">Kist</span><span class="n">98%</span><i></i></p>
-                <p class="b" style="--v:.78"><span class="who">Prompt-only agent</span><span class="n">78%</span><i></i></p>
-              </div>
-            </div>
+          <div class="pv-res">
+            <p class="pv-lab">Unseen tasks solved</p>
+            <p class="pv-num">83.2%</p>
+            <div class="bars">
+            <p class="b mine" style="--v:.832"><span class="who">Switchboard</span><span class="n">83.2%</span><i></i></p>
+            <p class="b" style="--v:.70"><span class="who">Single agent</span><span class="n">70.0%</span><i></i></p>
           </div>
-          <figure class="clip" data-clip="kist"></figure>
-          <p class="links"><a href="https://github.com/HXRIkumar/kist">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
-        </div></div>
-      </li>
-
-      <li class="pj">
-        <h3><button class="pj-row" type="button" aria-expanded="false" aria-controls="pd-rootline">
-          <span class="pj-name">Rootline</span><span class="pj-line">An agent that fixes a broken system and undoes its own wrong fix.</span><span class="pj-fig">4 of 4</span><span class="pj-plus" aria-hidden="true"></span>
-        </button></h3>
-        <div class="pj-body" id="pd-rootline"><div class="pj-in">
-          <div class="pj-text">
-            <p class="story">When a system breaks, dozens of alerts fire at once and someone has to find the one change that caused it.</p>
-            <p>Agents that find the change that caused the breakdown, show the evidence, and propose undoing it. A person approves the fix, and it is taken back automatically if it does not help.</p>
-            <div class="result">
-              <p class="big"><span class="fig">4 of 4</span> breakdowns repaired in live tests on a 12-service test shop.</p>
-            </div>
+            <p class="pv-ctx">Same model<br>100 τ²-bench tasks</p>
           </div>
-          <figure class="clip" data-clip="rootline"></figure>
-          <p class="links"><a href="https://github.com/HXRIkumar/rootline">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
-        </div></div>
-      </li>
-
-      <li class="pj">
-        <h3><button class="pj-row" type="button" aria-expanded="false" aria-controls="pd-loop">
-          <span class="pj-name">Loop</span><span class="pj-line">A marketing co-pilot that never makes up a number.</span><span class="pj-fig">0 of 953</span><span class="pj-plus" aria-hidden="true"></span>
-        </button></h3>
-        <div class="pj-body" id="pd-loop"><div class="pj-in">
-          <div class="pj-text">
-            <p class="story">Marketing teams want an AI that plans campaigns. Left alone, it makes up numbers, picks the wrong customers, or sends a blast nobody signed off.</p>
-            <p>A small CRM with a marketing agent. It reads the customer data and past results, then proposes one campaign: who to message, on which channel, what to say and what to expect. It has no tool that sends anything. A person approves every send, and a separate service delivers each message exactly once and feeds the results into the next proposal.</p>
-            <div class="result">
-              <p class="big"><span class="fig">0 of 953</span> numbers made up in its final answers. It passed all 126 test runs: 42 cases, three runs each, against the live model.</p>
-              <p class="more">A checker caught 11 made-up numbers in 2 draft answers before anyone saw them. Each request costs about $0.002.</p>
-            </div>
-            <p class="tech">TypeScript · Next.js · Postgres · Promptfoo · OpenTelemetry · 329 unit and 40 integration tests · $0.0019 per request on average · p50 3.54 s, p95 10.54 s</p>
-            <p class="note">The brand, its customers and the channels are simulated.</p>
-          </div>
-          <figure class="clip" data-clip="loop"></figure>
-          <p class="links"><a href="https://github.com/HXRIkumar/loopwise">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://github.com/HXRIkumar/loopwise/tree/main/apps/crm/evals/history">See the test runs<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://xeno-loop-crm.vercel.app/login">Open the demo<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
-        </div></div>
-      </li>
-
-      <li class="pj">
-        <h3><button class="pj-row" type="button" aria-expanded="false" aria-controls="pd-checkmate">
-          <span class="pj-name">CHECKMATE</span><span class="pj-line">Catches an item going into the wrong box.</span><span class="pj-fig">3 of 3</span><span class="pj-plus" aria-hidden="true"></span>
-        </button></h3>
-        <div class="pj-body" id="pd-checkmate"><div class="pj-in">
-          <div class="pj-text">
-            <p class="story">In a warehouse, a scanner knows an item was scanned. It does not know which box the item went into.</p>
-            <p>An overhead camera that watches the packing table and raises an alarm when an item lands in the wrong box, naming the product and the box it belongs in.</p>
-            <div class="result">
-              <p class="big"><span class="fig">3 of 3</span> wrong-box placements caught on real phone footage. Scan counts alone caught 0. The alarm comes in under half a second.</p>
-            </div>
-          </div>
-          <figure class="clip" data-clip="checkmate"></figure>
-          <p class="links"><a href="https://github.com/HXRIkumar/checkmate">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
-        </div></div>
-      </li>
-
-      <li class="pj">
-        <h3><button class="pj-row" type="button" aria-expanded="false" aria-controls="pd-secondpass">
-          <span class="pj-name">Second Pass</span><span class="pj-line">Fixes rejected tax invoices, and writes no value it cannot prove.</span><span class="pj-fig">230 of 248</span><span class="pj-plus" aria-hidden="true"></span>
-        </button></h3>
-        <div class="pj-body" id="pd-secondpass"><div class="pj-in">
-          <div class="pj-text">
-            <p class="story">A tax network rejects an invoice because a detail is missing. Someone has to find the right value and resend it. I tested the official check and found a tax number copied from a different company still passed, 100 times out of 100.</p>
-            <p>An agent that may write a value only when it can show where it came from. A separate checker with no AI opens that proof. What it cannot prove becomes a question for a person.</p>
-            <div class="result">
-              <p class="big"><span class="fig">230 of 248</span> unseen rejected invoices fixed, with no false value written. A plain AI agent with the same model fixed 97 and wrote 16 false values.</p>
-              <div class="bars">
-                <p class="b mine" style="--v:.927"><span class="who">Second Pass</span><span class="n">230 of 248</span><i></i></p>
-                <p class="b" style="--v:.391"><span class="who">Plain AI agent, same model</span><span class="n">97 of 248</span><i></i></p>
-              </div>
-            </div>
-            <p class="note">Test data is synthetic, built on the real UAE e&#8209;invoice rules.</p>
-          </div>
+          <p class="pv-sum">The support agent checks the policy a second time before it hands a customer to a person. That extra check helps it find steps it missed.</p>
+          <p class="links"><a class="open-case" href="#case-switchboard" aria-haspopup="dialog">View case study<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://github.com/HXRIkumar/switchboard">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://huggingface.co/HariXsumathi/switchboard-2b">See the model<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+        </article>
+        <article class="pv" id="pv-secondpass" aria-labelledby="pvh-secondpass">
+          <h3 class="vh" id="pvh-secondpass">Second Pass</h3>
           <figure class="clip" data-clip="secondpass"></figure>
-          <p class="links"><a href="https://github.com/HXRIkumar/secondpass">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
-        </div></div>
-      </li>
-
-    </ol>
-    </div></div>
+          <div class="pv-res">
+            <p class="pv-lab">Rejected invoices fixed</p>
+            <p class="pv-num long">230 of 248</p>
+            <div class="bars">
+            <p class="b mine" style="--v:.927"><span class="who">Second Pass</span><span class="n">230</span><i></i></p>
+            <p class="b" style="--v:.391"><span class="who">Plain AI agent</span><span class="n">97</span><i></i></p>
+          </div>
+            <p class="pv-ctx">Same model. No false value written; the plain agent wrote 16. Synthetic test data.</p>
+          </div>
+          <p class="pv-sum">When a tax network rejects an invoice, this agent repairs it. It writes a value only when it can show where the value came from.</p>
+          <p class="links"><a class="open-case" href="#case-secondpass" aria-haspopup="dialog">View case study<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://github.com/HXRIkumar/secondpass">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+        </article>
+        <article class="pv" id="pv-loop" aria-labelledby="pvh-loop">
+          <h3 class="vh" id="pvh-loop">Loop</h3>
+          <figure class="clip" data-clip="loop"></figure>
+          <div class="pv-res">
+            <p class="pv-lab">Numbers made up</p>
+            <p class="pv-num long">0 of 953</p>
+            <p class="pv-ctx">Final answers across 126 test runs on the live model. The brand, its customers and the channels are simulated.</p>
+          </div>
+          <p class="pv-sum">A small CRM with a marketing agent. It reads the customer data and proposes one campaign. A person approves every send.</p>
+          <p class="links"><a class="open-case" href="#case-loop" aria-haspopup="dialog">View case study<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://github.com/HXRIkumar/loopwise">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://xeno-loop-crm.vercel.app/login">Open the demo<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+        </article>
+        <article class="pv" id="pv-rootline" aria-labelledby="pvh-rootline">
+          <h3 class="vh" id="pvh-rootline">Rootline</h3>
+          <figure class="clip" data-clip="rootline"></figure>
+          <div class="pv-res">
+            <p class="pv-lab">Breakdowns repaired</p>
+            <p class="pv-num">4 of 4</p>
+            <p class="pv-ctx">Live tests on a 12-service test shop.</p>
+          </div>
+          <p class="pv-sum">When a system breaks, it finds the change that caused it, shows the evidence and proposes undoing it. A person approves the fix, and it is taken back if it does not help.</p>
+          <p class="links"><a class="open-case" href="#case-rootline" aria-haspopup="dialog">View case study<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://github.com/HXRIkumar/rootline">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+        </article>
+        <article class="pv" id="pv-kist" aria-labelledby="pvh-kist">
+          <h3 class="vh" id="pvh-kist">Kist</h3>
+          <figure class="clip" data-clip="kist"></figure>
+          <div class="pv-res">
+            <p class="pv-lab">Calls handled correctly</p>
+            <p class="pv-num">98%</p>
+            <div class="bars">
+            <p class="b mine" style="--v:.98"><span class="who">Kist</span><span class="n">98%</span><i></i></p>
+            <p class="b" style="--v:.78"><span class="who">Prompt-only agent</span><span class="n">78%</span><i></i></p>
+          </div>
+            <p class="pv-ctx">50 simulated call scenarios</p>
+          </div>
+          <p class="pv-sum">A voice agent for loan calls. It checks who picked up before it says a word about money. It works in English and Hinglish.</p>
+          <p class="links"><a class="open-case" href="#case-kist" aria-haspopup="dialog">View case study<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://github.com/HXRIkumar/kist">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+        </article>
+        <article class="pv" id="pv-checkmate" aria-labelledby="pvh-checkmate">
+          <h3 class="vh" id="pvh-checkmate">CHECKMATE</h3>
+          <figure class="clip" data-clip="checkmate"></figure>
+          <div class="pv-res">
+            <p class="pv-lab">Wrong-box placements caught</p>
+            <p class="pv-num">3 of 3</p>
+            <p class="pv-ctx">Real phone footage. Scan counts alone caught 0.</p>
+          </div>
+          <p class="pv-sum">An overhead camera watches the packing table. It raises an alarm when an item lands in the wrong box and names the right one.</p>
+          <p class="links"><a class="open-case" href="#case-checkmate" aria-haspopup="dialog">View case study<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://github.com/HXRIkumar/checkmate">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+        </article>
+      </div>
+      <p class="vh pick-said" aria-live="polite"></p>
+    </div>
   </div>
 </section>
 
+<!-- the full case studies, opened by the reader; plain sections when scripts are off -->
+<div class="cases wrap">
+<dialog class="case" id="case-switchboard" aria-labelledby="ch-switchboard">
+  <div class="case-top"><h3 id="ch-switchboard">Switchboard</h3><button class="case-x" type="button">Close</button></div>
+  <p class="case-line">A support agent that stops giving up.</p>
+  <div class="case-in">
+      <div class="pj-text">
+        <p class="story">Support bots hand customers to a human too early. In 40 of 41 failed chats, the rulebook still had steps left.</p>
+        <p>An agent that cannot hand off until a second read of the policy confirms nothing is left. Beside it runs my fine&#8209;tuned 2B model, small enough for a laptop.</p>
+        <div class="result">
+          <p class="big"><span class="fig">83%</span> of 100 unseen tasks solved. A single agent on the same model: 70%.</p>
+          <div class="bars">
+            <p class="b mine" style="--v:.832"><span class="who">Switchboard</span><span class="n">83%</span><i></i></p>
+            <p class="b" style="--v:.70"><span class="who">Single agent, same model</span><span class="n">70%</span><i></i></p>
+          </div>
+          <p class="more">My fine&#8209;tuned model handles 66% of support actions alone and gets 94% right, in recorded support chats. It beat GPT-6 Luna at picking the next support action.</p>
+        </div>
+        <p class="tech">Exact figures: 83.2% vs 70.0% on τ²-bench, a public support benchmark · Qwen3.5-2B fine&#8209;tuned on 4,000 support chats on an NVIDIA A100 80 GB · 65.7% of actions alone, 93.9% of those right · next action 83.3% vs GPT-6 Luna 72.0%</p>
+      </div>
+      <figure class="clip" data-clip="switchboard"></figure>
+      <p class="links"><a href="https://github.com/HXRIkumar/switchboard">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://huggingface.co/HariXsumathi/switchboard-2b">See the model<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+  </div>
+</dialog>
+<dialog class="case" id="case-secondpass" aria-labelledby="ch-secondpass">
+  <div class="case-top"><h3 id="ch-secondpass">Second Pass</h3><button class="case-x" type="button">Close</button></div>
+  <p class="case-line">Fixes rejected tax invoices, and writes no value it cannot prove.</p>
+  <div class="case-in">
+      <div class="pj-text">
+        <p class="story">A tax network rejects an invoice because a detail is missing. Someone has to find the right value and resend it. I tested the official check and found a tax number copied from a different company still passed, 100 times out of 100.</p>
+        <p>An agent that may write a value only when it can show where it came from. A separate checker with no AI opens that proof. What it cannot prove becomes a question for a person.</p>
+        <div class="result">
+          <p class="big"><span class="fig">230 of 248</span> unseen rejected invoices fixed, with no false value written. A plain AI agent with the same model fixed 97 and wrote 16 false values.</p>
+          <div class="bars">
+            <p class="b mine" style="--v:.927"><span class="who">Second Pass</span><span class="n">230 of 248</span><i></i></p>
+            <p class="b" style="--v:.391"><span class="who">Plain AI agent, same model</span><span class="n">97 of 248</span><i></i></p>
+          </div>
+        </div>
+        <p class="note">Test data is synthetic, built on the real UAE e&#8209;invoice rules.</p>
+      </div>
+      <figure class="clip" data-clip="secondpass"></figure>
+      <p class="links"><a href="https://github.com/HXRIkumar/secondpass">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+  </div>
+</dialog>
+<dialog class="case" id="case-loop" aria-labelledby="ch-loop">
+  <div class="case-top"><h3 id="ch-loop">Loop</h3><button class="case-x" type="button">Close</button></div>
+  <p class="case-line">A marketing co-pilot that never makes up a number.</p>
+  <div class="case-in">
+      <div class="pj-text">
+        <p class="story">Marketing teams want an AI that plans campaigns. Left alone, it makes up numbers, picks the wrong customers, or sends a blast nobody signed off.</p>
+        <p>A small CRM with a marketing agent. It reads the customer data and past results, then proposes one campaign: who to message, on which channel, what to say and what to expect. It has no tool that sends anything. A person approves every send, and a separate service delivers each message exactly once and feeds the results into the next proposal.</p>
+        <div class="result">
+          <p class="big"><span class="fig">0 of 953</span> numbers made up in its final answers. It passed all 126 test runs: 42 cases, three runs each, against the live model.</p>
+          <p class="more">A checker caught 11 made-up numbers in 2 draft answers before anyone saw them. Each request costs about $0.002.</p>
+        </div>
+        <p class="tech">TypeScript · Next.js · Postgres · Promptfoo · OpenTelemetry · 329 unit and 40 integration tests · $0.0019 per request on average · p50 3.54 s, p95 10.54 s</p>
+        <p class="note">The brand, its customers and the channels are simulated.</p>
+      </div>
+      <figure class="clip" data-clip="loop"></figure>
+      <p class="links"><a href="https://github.com/HXRIkumar/loopwise">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://github.com/HXRIkumar/loopwise/tree/main/apps/crm/evals/history">See the test runs<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://xeno-loop-crm.vercel.app/login">Open the demo<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+  </div>
+</dialog>
+<dialog class="case" id="case-rootline" aria-labelledby="ch-rootline">
+  <div class="case-top"><h3 id="ch-rootline">Rootline</h3><button class="case-x" type="button">Close</button></div>
+  <p class="case-line">An agent that fixes a broken system and undoes its own wrong fix.</p>
+  <div class="case-in">
+      <div class="pj-text">
+        <p class="story">When a system breaks, dozens of alerts fire at once and someone has to find the one change that caused it.</p>
+        <p>Agents that find the change that caused the breakdown, show the evidence, and propose undoing it. A person approves the fix, and it is taken back automatically if it does not help.</p>
+        <div class="result">
+          <p class="big"><span class="fig">4 of 4</span> breakdowns repaired in live tests on a 12-service test shop.</p>
+        </div>
+      </div>
+      <figure class="clip" data-clip="rootline"></figure>
+      <p class="links"><a href="https://github.com/HXRIkumar/rootline">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+  </div>
+</dialog>
+<dialog class="case" id="case-kist" aria-labelledby="ch-kist">
+  <div class="case-top"><h3 id="ch-kist">Kist</h3><button class="case-x" type="button">Close</button></div>
+  <p class="case-line">Loan calls that never tell the wrong person about a debt.</p>
+  <div class="case-in">
+      <div class="pj-text">
+        <p class="story">Families share phones. A spouse or a child picks up, and a collections bot tells them about the loan. India's central bank forbids that, and stricter rules start on 1 January 2027.</p>
+        <p>A voice agent that checks who picked up before it says a word about money. It works in English and Hinglish.</p>
+        <div class="result">
+          <p class="big"><span class="fig">98%</span> of 50 simulated call scenarios handled correctly. A prompt-only agent: 78%.</p>
+          <div class="bars">
+            <p class="b mine" style="--v:.98"><span class="who">Kist</span><span class="n">98%</span><i></i></p>
+            <p class="b" style="--v:.78"><span class="who">Prompt-only agent</span><span class="n">78%</span><i></i></p>
+          </div>
+        </div>
+      </div>
+      <figure class="clip" data-clip="kist"></figure>
+      <p class="links"><a href="https://github.com/HXRIkumar/kist">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+  </div>
+</dialog>
+<dialog class="case" id="case-checkmate" aria-labelledby="ch-checkmate">
+  <div class="case-top"><h3 id="ch-checkmate">CHECKMATE</h3><button class="case-x" type="button">Close</button></div>
+  <p class="case-line">Catches an item going into the wrong box.</p>
+  <div class="case-in">
+      <div class="pj-text">
+        <p class="story">In a warehouse, a scanner knows an item was scanned. It does not know which box the item went into.</p>
+        <p>An overhead camera that watches the packing table and raises an alarm when an item lands in the wrong box, naming the product and the box it belongs in.</p>
+        <div class="result">
+          <p class="big"><span class="fig">3 of 3</span> wrong-box placements caught on real phone footage. Scan counts alone caught 0. The alarm comes in under half a second.</p>
+        </div>
+      </div>
+      <figure class="clip" data-clip="checkmate"></figure>
+      <p class="links"><a href="https://github.com/HXRIkumar/checkmate">Read the code<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+  </div>
+</dialog>
+</div>
+
 <!-- 3. About -->
 <section class="sec about" id="about" data-name="About" aria-labelledby="about-h">
-  <div class="wrap">
-    <div class="sec-head" data-rail>
-      <h2 class="label" id="about-h">About</h2>
-    </div>
+  <div class="in wrap">
+    <h2 class="label" id="about-h">About</h2>
     <p class="bio">I'm an AI engineer. I build agents that do the whole job, fine&#8209;tune open models to run beside them, and measure both against a baseline before I call anything done. I have shipped that kind of work to production for <span class="hl">10+ retail brands</span>.</p>
     <dl class="skills" aria-label="Skills">
       <div><dt>Agents</dt><dd>LangGraph, MCP, tool calling, RAG, multi-agent with a verifier, human approval, voice on LiveKit</dd></div>
@@ -235,13 +319,11 @@
 <!-- 4. Experience -->
 <section class="sec exp" id="experience" data-name="Experience" aria-labelledby="exp-h">
   <div class="wrap">
-    <div class="sec-head" data-rail>
-      <p class="label">Experience</p>
-      <h2 id="exp-h">The path so far.</h2>
-    </div>
+    <p class="label">Experience</p>
+    <h2 id="exp-h">The path so far.</h2>
 
     <div class="path">
-      <svg class="path-line" aria-hidden="true" focusable="false"><path/></svg>
+      <svg class="path-line" aria-hidden="true" focusable="false"><path class="ahead"/><path class="done"/></svg>
       <ol class="stops">
         <li class="stop">
           <span class="dot" aria-hidden="true"></span>
@@ -280,19 +362,17 @@
         </li>
       </ol>
     </div>
-    <p class="edu"><img class="logo" src="logos/srm.webp" width="32" height="32" loading="lazy" decoding="async" alt="">SRM Institute of Science and Technology · B.Tech Computer Science · CGPA 9.08 · 2023 – 2027</p>
+    <p class="edu"><img class="logo" src="logos/srm.webp" width="32" height="32" loading="lazy" decoding="async" alt=""><span>SRM Institute of Science and Technology <br>B.Tech Computer Science · CGPA 9.08 · 2023 – 2027</span></p>
   </div>
 </section>
 
 <!-- 5. Ask -->
 <section class="sec ask" id="ask" data-name="Ask" aria-labelledby="ask-h">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="label">Ask</p>
-      <h2 id="ask-h">Ask my agent about me.</h2>
-    </div>
+  <div class="in wrap">
+    <p class="label">Ask</p>
+    <h2 id="ask-h">Ask my agent about me.</h2>
 
-    <div class="panel" data-rail>
+    <div class="panel">
 
       <div class="askui">
         <div class="chips" role="group" aria-label="Questions"></div>
@@ -363,37 +443,25 @@
 
 <!-- 6. Ending -->
 <section class="end" id="contact" data-name="Contact" aria-labelledby="contact-h">
-  <div class="blend" aria-hidden="true"></div>
-  <div class="end-body">
-    <div class="wrap">
-      <p class="label">Next</p>
-      <h2 id="contact-h">Let's build <span class="u">something.<svg class="uline" viewBox="0 0 320 22" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-rail><path d="M3 13.5c38-5.2 79-7.4 121-5.6 41 1.8 67 6.4 104 6.6 31 .2 60-2.6 89-5.2"/></svg></span></h2>
-      <p class="hire">Hiring an AI or LLM engineer?</p>
-      <div class="reach">
-        <p class="addr-line">
-          <a class="addr" href="mailto:hari.dharmaraj18@gmail.com">hari.dharmaraj18@gmail.com</a>
-          <button class="copy" type="button" data-copy="hari.dharmaraj18@gmail.com" aria-label="Copy the email address">Copy</button>
-          <span class="vh copy-said" aria-live="polite"></span>
-        </p>
-        <a class="mail" href="mailto:hari.dharmaraj18@gmail.com">Email me<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
-      </div>
-      <p class="socials">
-        <a href="https://github.com/HXRIkumar">GitHub<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
-        <a href="https://www.linkedin.com/in/hari-k-83569a31b/">LinkedIn<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
-        <a href="/Hari-K-Resume.pdf">Résumé<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
-      </p>
+  <div class="wrap end-in">
+    <p class="label">Get in touch</p>
+    <h2 id="contact-h"><span class="ln">Let’s build </span><span class="ln"><span class="u">something<span class="stop-dot">.</span><svg class="uline" viewBox="0 0 320 22" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M3 13.5c38-5.2 79-7.4 121-5.6 41 1.8 67 6.4 104 6.6 31 .2 60-2.6 89-5.2"/></svg></span></span></h2>
+    <p class="hire">Hiring an AI or LLM engineer?</p>
+    <div class="spot" aria-hidden="true">
+      <svg class="splash" viewBox="0 0 280 30" focusable="false"><path d="M6 11c9-3 21-2 30-4 14-3 25-1 38-3 17-3 30-1 44-3 18-2 33 2 49 2 14 0 26-2 39 1 12 3 25 1 36 4 11 2 24 1 32 4-8 3-20 2-28 5-9 3-19 1-29 3-13 3-26 1-39 3-15 2-29 0-43 2-17 2-31-1-46-1-14 0-25-3-37-3-11-1-20-3-29-4-7-1-13-3-17-6zM22 22l12-1-7 5zM252 6l9-4-3 5zM120 26l7 0-5 3z"/></svg>
+      <i class="floor"></i>
     </div>
     <footer class="foot">
-      <div class="wrap">
-        <div class="run" id="run">
-          <div class="run-bar">
-            <button class="run-btn" type="button">Run</button>
-            <p class="run-note">Help my agent jump the failed checks.<span class="vh"> Tap the strip or press Space or Arrow Up to jump. Escape stops.</span></p>
-          </div>
-          <div class="ground" data-rail><p class="run-score"></p><p class="run-msg" aria-hidden="true" hidden></p></div>
-          <p class="vh run-said" aria-live="polite"></p>
+      <div class="run" id="run">
+        <div class="ground"><p class="run-msg" aria-hidden="true" hidden></p></div>
+        <div class="foot-row">
+          <p class="fl mailto"><a class="addr" href="mailto:hari.dharmaraj18@gmail.com">hari.dharmaraj18@gmail.com<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><button class="copy" type="button" data-copy="hari.dharmaraj18@gmail.com" aria-label="Copy the email address">Copy</button><span class="vh copy-said" aria-live="polite"></span></p>
+          <p class="fl socials"><a href="https://github.com/HXRIkumar">GitHub<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="https://www.linkedin.com/in/hari-k-83569a31b/">LinkedIn<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a><a href="/Hari-K-Resume.pdf">Résumé<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a></p>
+          <p class="fl up"><a href="#top">Back to top<svg class="i up-i" aria-hidden="true" focusable="false"><use href="#dn"/></svg></a></p>
+          <div class="fl game"><button class="run-btn" type="button" aria-describedby="run-how">Play Dino</button><span class="run-score">0</span><span class="run-best">Best 0</span></div>
         </div>
-        <p class="tiny">Hari K · AI Engineer · Chennai</p>
+        <p class="vh" id="run-how">A small jumping game. Space, Arrow Up or a tap on the strip jumps. Escape stops.</p>
+        <p class="vh run-said" aria-live="polite"></p>
       </div>
     </footer>
   </div>
