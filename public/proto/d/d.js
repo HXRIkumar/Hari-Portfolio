@@ -387,32 +387,102 @@
   var man = figure(), chair = img('chair', 'agent-chair'), stills = [], art = {};
   stage.appendChild(chair);
 
-  /* what he carries and what the air does. Both ride with him, so they add no work of their own:
-     a star on a chain that swings from his hand, and strokes of air that run as far as he has been moved */
+  /* what he carries and what the air does. Both ride with him, so they add no work of their own while nobody pulls:
+     a star on a thread that swings from his hand, and strokes of air that run as far as he has been moved */
   var HAND = { seat: [0.055, 0.665], fall: [0.1, 0.735], stand: [0.645, 0.45], rec: [0.955, 0.075], land: [0.1, 0.355] };
   var NS = 'http://www.w3.org/2000/svg', charm = el('div', 'charm'), air = document.createElementNS(NS, 'svg');
-  charm.innerHTML = '<i class="charm-spin"><i class="charm-swing"><svg viewBox="-10 0 20 40"><path class="chain" d="M0 0V27"/><path class="star" d="M0 22C1 28.4 2.6 30 9 31 2.6 32 1 33.6 0 40-1 33.6-2.6 32-9 31-2.6 30-1 28.4 0 22z"/></svg></i></i>';
+  charm.innerHTML = '<i class="charm-swing"><svg viewBox="-10 0 20 40" focusable="false"><path class="thread-edge"/><path class="thread"/><path class="thread-twist"/><g class="star">' +
+    '<circle class="star-hit" cy="4" r="17"/><circle class="ring" cy="-1.2" r="1.5"/><path class="star-rim" d="M0 0C.9 7.4 2.4 9 9.2 10 2.4 11 .9 12.6 0 20.4 -.9 12.6 -2.4 11 -9.2 10 -2.4 9 -.9 7.4 0 0z"/>' +
+    '<path class="f1" d="M0 1.6V10H8C2 9.2 .8 8 0 1.6z"/><path class="f2" d="M8 10H0V18.6C.8 12 2 10.8 8 10z"/><path class="f3" d="M0 18.6V10H-8C-2 10.8 -.8 12 0 18.6z"/><path class="f4" d="M-8 10H0V1.6C-.8 8 -2 9.2 -8 10z"/></g></svg></i>';
   air.setAttribute('class', 'air'); air.setAttribute('viewBox', '-100 -100 200 200');
-  var gusts = [['M-62 -70C-72 -40 -54 -14 -64 22', 0], ['M-34 -96C-42 -78 -32 -64 -37 -46', 0.5], ['M60 -92C48 -62 70 -36 58 -4', 0.25], ['M80 -30C72 -4 88 18 78 50', 0.8], ['M-80 6C-88 26 -74 44 -82 68', 0.65], ['M22 58C16 70 26 82 19 98', 0.1]].map(function (d) {
+  var gusts = [['M-62,-70C-72,-40,-54,-14,-64,22', 0], ['M-34,-96C-42,-78,-32,-64,-37,-46', 0.5], ['M60,-92C48,-62,70,-36,58,-4', 0.25], ['M80,-30C72,-4,88,18,78,50', 0.8], ['M-80,6C-88,26,-74,44,-82,68', 0.65], ['M22,58C16,70,26,82,19,98', 0.1]].map(function (d) {
     var g = document.createElementNS(NS, 'path'); g.setAttribute('d', d[0]); g.setAttribute('pathLength', 1); g._at = d[1]; air.appendChild(g); return g;
   });
   man.el.insertBefore(air, man.nod); man.el.appendChild(charm);
   function carry(k) {
     var a = ART[k], h = U0 * a.m, w = h * a.w / a.h;
     charm.style.transform = 'translate(' + ((HAND[k][0] - a.ax) * w).toFixed(2) + 'px,' + ((HAND[k][1] - a.ay) * h).toFixed(2) + 'px) scale(' + (U0 / 100).toFixed(4) + ')';
-    air.style.width = air.style.height = (2 * U0).toFixed(1) + 'px'; air.style.margin = (-U0).toFixed(1) + 'px';
+    air.style.width = air.style.height = (1.36 * U0).toFixed(1) + 'px'; air.style.margin = (-0.68 * U0).toFixed(1) + 'px';
   }
   function blow(k, v) {
     var up = k === 'fall' || k === 'rec', o = up ? Math.min(1, 0.5 + Math.abs(v) * 0.6).toFixed(1) : '0';
     if (air._o !== o) { air._o = o; air.style.opacity = o; man.el.classList.toggle('flying', up); }
     if (up) gusts.forEach(function (g) { g.style.strokeDashoffset = (((p / 340 + g._at) % 1 + 1) % 1 * 1.5 - 1).toFixed(3); });
   }
-  // press him and he spins it
+  /* the star can be pulled. While it is held the thread stretches, harder the further it goes. Let go and it runs up and down
+     and swings until it is still, then the slow swing takes over again. One unit is a hundredth of his own size */
+  var LEN = 22, star = $('.star', charm), threads = [].slice.call(charm.querySelectorAll('path[class^="thread"]'));
+  var yo = { x: 0, y: LEN, vx: 0, vy: 0, a: 0, held: null, raf: 0, t: 0, moved: 0 };
+  function hang() {
+    var d = Math.hypot(yo.x, yo.y), slack = Math.max(0, LEN - d), side = yo.x < 0 ? 1 : -1;
+    var q = 'M0 0Q' + (yo.x / 2 + side * slack * 0.55).toFixed(2) + ' ' + (yo.y / 2 + slack * 0.6).toFixed(2) + ' ' + yo.x.toFixed(2) + ' ' + yo.y.toFixed(2);
+    threads.forEach(function (t) { t.setAttribute('d', q); });
+    star.setAttribute('transform', 'translate(' + yo.x.toFixed(2) + ' ' + (yo.y + 2.4).toFixed(2) + ') rotate(' + yo.a.toFixed(1) + ')');
+  }
+  hang();
+  // a point on the screen, seen from his hand
+  function fromHand(px, py) {
+    var a = ART[cur.k], u = cur.u / 100 * 0.7, h = cur.u * a.m, w = h * a.w / a.h, r = cur.r * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), dx = px - cur.x, dy = py - cur.y;
+    return { x: (dx * c + dy * s - (HAND[cur.k][0] - a.ax) * w) / u, y: (dy * c - dx * s - (HAND[cur.k][1] - a.ay) * h) / u, u: u };
+  }
+  function pull() {
+    var q = fromHand(yo.held.x, yo.held.y), d = Math.hypot(q.x, q.y - 12) || 1, far = 260 / q.u, over = Math.max(0, d - LEN);
+    var k = (Math.min(d, LEN) + far * (1 - Math.exp(-over / far))) / d;         // up to 260 px of stretch, never a hard stop
+    yo.x = q.x * k; yo.y = (q.y - 12) * k;
+    yo.a = d > 6 ? -Math.atan2(yo.x, yo.y) * 57.3 : 0;
+  }
+  function tug(ts) {
+    yo.raf = 0;
+    if (!cur || !live) return;
+    var dt = Math.min(0.032, yo.t ? (ts - yo.t) / 1000 : 0.016); yo.t = ts;
+    if (yo.held) pull();
+    else {
+      for (var i = 0; i < 4; i++) {
+        var h = dt / 4;
+        yo.vx += (-62 * yo.x - 2.4 * yo.vx) * h; yo.vy += (-128 * (yo.y - LEN) - 3 * yo.vy) * h;
+        yo.x += yo.vx * h; yo.y += yo.vy * h;
+      }
+      yo.a += (-yo.x * 1.5 - yo.a) * Math.min(1, dt * 7);
+      if (Math.abs(yo.x) + Math.abs(yo.y - LEN) < 0.35 && Math.abs(yo.vx) + Math.abs(yo.vy) < 2.5) {
+        yo.x = yo.vx = yo.vy = yo.a = yo.t = 0; yo.y = LEN; hang(); charm.classList.remove('loose'); return;
+      }
+    }
+    hang();
+    yo.raf = requestAnimationFrame(tug);
+  }
+  function loose() { charm.classList.add('loose'); if (!yo.raf) { yo.t = 0; yo.raf = requestAnimationFrame(tug); } }
+  function flick() { yo.vy += 210; yo.vx += yo.x < 0 ? -50 : 50; loose(); }
+  var hit = $('.star-hit', charm);
+  hit.addEventListener('touchstart', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });      // a finger on the star pulls it, it does not scroll
+  hit.addEventListener('pointerdown', function (e) {
+    if (!live || !cur || e.button) return;
+    e.preventDefault();
+    try { hit.setPointerCapture(e.pointerId); } catch (x) {}
+    yo.held = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; yo.moved = 0; yo.vx = yo.vy = 0;
+    root.classList.add('pulling');
+  });
+  hit.addEventListener('pointermove', function (e) {
+    if (!yo.held) return;
+    yo.held.x = e.clientX; yo.held.y = e.clientY;
+    yo.moved = Math.max(yo.moved, Math.hypot(e.clientX - yo.held.x0, e.clientY - yo.held.y0));
+    if (yo.moved > 4) loose();
+  });
+  ['pointerup', 'pointercancel'].forEach(function (t) {
+    hit.addEventListener(t, function (e) {
+      if (!yo.held) return;
+      yo.held = null; root.classList.remove('pulling');
+      if (yo.moved > 4) return;
+      // only a press: what lies under the star gets it, or he bounces the star
+      hit.style.pointerEvents = 'none';
+      var under = t === 'pointerup' && document.elementFromPoint(e.clientX, e.clientY), go = under && under.closest('a,button,input,summary');
+      hit.style.pointerEvents = '';
+      if (go) { go.focus({ preventScroll: true }); go.click(); } else flick();
+    });
+  });
   document.addEventListener('click', function (e) {
-    if (!live || !cur || e.target.closest('a,button,input,textarea,video,summary,dialog,canvas')) return;
+    if (!live || !cur || !e.target.closest || e.target.closest('a,button,input,textarea,video,summary,dialog,canvas,.charm')) return;
     var b = frameOf(cur).box;
-    if (e.clientX < b[0] - 8 || e.clientX > b[2] + 8 || e.clientY < b[1] - 8 || e.clientY > b[3] + 8) return;
-    charm.classList.remove('go'); void charm.offsetWidth; charm.classList.add('go');
+    if (e.clientX > b[0] - 8 && e.clientX < b[2] + 8 && e.clientY > b[1] - 8 && e.clientY < b[3] + 8) flick();
   });
   function addPose(fig, k) {
     if (!fig.im[k]) {
