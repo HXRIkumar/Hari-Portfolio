@@ -6,16 +6,16 @@
 <title>Hari K · AI Engineer</title>
 <meta name="description" content="AI Engineer in Chennai. Hari K builds AI agents that finish the job, fine-tunes open models for them, and checks every result against a baseline.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f2f1ec">
+<meta name="theme-color" content="#eeede8">
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=">
 <script>
 (function () {
   var d = document.documentElement, t = null;
-  d.className = 'js';
+  d.className = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'js' : 'js live marks';
   try { t = localStorage.getItem('hxri-theme'); } catch (e) {}
   if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   d.dataset.theme = t;
-  if (t === 'dark') document.querySelector('meta[name="theme-color"]').content = '#101114';
+  if (t === 'dark') document.querySelector('meta[name="theme-color"]').content = '#131417';
 })();
 </script>
 <link rel="preload" href="/proto/fonts/roboto-serif-display-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -34,13 +34,13 @@
 <a class="skip" href="#work">Skip to the work</a>
 
 <!-- slim bar once the hero has scrolled away -->
-<div class="bar" aria-hidden="true">
+<nav class="bar" aria-label="Quick links" inert>
   <div class="wrap bar-in">
-    <a class="brand" href="#top" tabindex="-1"><span>Hari K</span></a>
+    <a class="brand" href="#top" aria-label="Hari K, back to top"><span>Hari K</span></a>
     <span class="bar-where"></span>
-    <a class="bar-cv" href="/Hari-K-Resume.pdf" tabindex="-1">Résumé<svg class="i"><use href="#ne"/></svg></a>
+    <a class="bar-cv" href="/Hari-K-Resume.pdf">Résumé<svg class="i" aria-hidden="true" focusable="false"><use href="#ne"/></svg></a>
   </div>
-</div>
+</nav>
 
 <main>
 
@@ -198,10 +198,10 @@
         <p class="story">Support bots hand customers to a human too early. In 40 of 41 failed chats, the rulebook still had steps left.</p>
         <p>An agent that cannot hand off until a second read of the policy confirms nothing is left. Beside it runs my fine&#8209;tuned 2B model, small enough for a laptop.</p>
         <div class="result">
-          <p class="big"><span class="fig">83%</span> of 100 unseen tasks solved. A single agent on the same model: 70%.</p>
+          <p class="big"><span class="fig">83.2%</span> of 100 unseen tasks solved. A single agent on the same model: 70.0%.</p>
           <div class="bars">
-            <p class="b mine" style="--v:.832"><span class="who">Switchboard</span><span class="n">83%</span><i></i></p>
-            <p class="b" style="--v:.70"><span class="who">Single agent, same model</span><span class="n">70%</span><i></i></p>
+            <p class="b mine" style="--v:.832"><span class="who">Switchboard</span><span class="n">83.2%</span><i></i></p>
+            <p class="b" style="--v:.70"><span class="who">Single agent, same model</span><span class="n">70.0%</span><i></i></p>
           </div>
           <p class="more">My fine&#8209;tuned model handles 66% of support actions alone and gets 94% right, in recorded support chats. It beat GPT-6 Luna at picking the next support action.</p>
         </div>
@@ -328,13 +328,13 @@
         <li class="stop">
           <span class="dot" aria-hidden="true"></span>
           <p class="when">Dec 2025 – Jan 2026</p>
-          <h3 class="org"><img class="logo" src="logos/tata.webp" width="32" height="32" loading="lazy" decoding="async" alt="">Tata Electronics</h3>
+          <h3 class="org"><img class="logo" src="/proto/d/logos/tata.webp" width="32" height="32" loading="lazy" decoding="async" alt="">Tata Electronics</h3>
           <p class="role">Data Analyst Intern · Hosur</p>
         </li>
         <li class="stop">
           <span class="dot" aria-hidden="true"></span>
           <p class="when">Apr – Oct 2026</p>
-          <h3 class="org"><img class="logo" src="logos/apollo-tyres.webp" width="32" height="32" loading="lazy" decoding="async" alt="">Apollo Tyres</h3>
+          <h3 class="org"><img class="logo" src="/proto/d/logos/apollo-tyres.webp" width="32" height="32" loading="lazy" decoding="async" alt="">Apollo Tyres</h3>
           <p class="role">R&amp;D industry project</p>
           <p class="did">Built a browser workbench that tunes tyre tread drawings. The team estimates it cuts tuning from 11–15 hours to about 15 minutes per concept.</p>
           <p class="tags">FastAPI · Python · 2,360 automated tests</p>
@@ -342,7 +342,7 @@
         <li class="stop">
           <span class="dot" aria-hidden="true"></span>
           <p class="when">May – Nov 2026</p>
-          <h3 class="org"><img class="logo" src="logos/talbotiq.webp" width="32" height="32" loading="lazy" decoding="async" alt="">TalbotIQ</h3>
+          <h3 class="org"><img class="logo" src="/proto/d/logos/talbotiq.webp" width="32" height="32" loading="lazy" decoding="async" alt="">TalbotIQ</h3>
           <p class="role">Software Engineering Intern · AI / Full&#8209;Stack · Malaysia</p>
           <p class="did">Owned Axiom end to end: AI-assisted performance reviews, in production. The AI drafts, a person approves, every output is checked and logged.</p>
           <p class="tags">Django REST · Celery · React · GCP</p>
@@ -350,7 +350,7 @@
         <li class="stop">
           <span class="dot" aria-hidden="true"></span>
           <p class="when">Jul – Dec 2026</p>
-          <h3 class="org"><img class="logo" src="logos/xeno.webp" width="32" height="32" loading="lazy" decoding="async" alt="">Xeno</h3>
+          <h3 class="org"><img class="logo" src="/proto/d/logos/xeno.webp" width="32" height="32" loading="lazy" decoding="async" alt="">Xeno</h3>
           <p class="role">Forward Deployed Engineer Intern</p>
           <p class="did">Shipped loyalty microsites, data pipelines and privacy tooling to production for 10+ retail brands. About 177 pull requests across 12 repositories, each production change with a rollback script.</p>
           <p class="tags">Production integrations · Data pipelines · Claude Code agents</p>
@@ -362,7 +362,7 @@
         </li>
       </ol>
     </div>
-    <p class="edu"><img class="logo" src="logos/srm.webp" width="32" height="32" loading="lazy" decoding="async" alt=""><span>SRM Institute of Science and Technology <br>B.Tech Computer Science · CGPA 9.08 · 2023 – 2027</span></p>
+    <p class="edu"><img class="logo" src="/proto/d/logos/srm.webp" width="32" height="32" loading="lazy" decoding="async" alt=""><span>SRM Institute of Science and Technology <br>B.Tech Computer Science · CGPA 9.08 · 2023 – 2027</span></p>
   </div>
 </section>
 
@@ -375,68 +375,69 @@
     <div class="panel">
 
       <div class="askui">
-        <div class="chips" role="group" aria-label="Questions"></div>
         <form class="askf" autocomplete="off">
           <label class="vh" for="ask-q">Your question</label>
-          <input id="ask-q" name="q" type="text" enterkeyhint="send" maxlength="140" placeholder="Ask about a project, a result, or my experience" data-short="Ask about my work">
+          <input id="ask-q" name="q" type="text" enterkeyhint="send" maxlength="240" placeholder="Ask about a project, a result, or my experience" data-short="Ask about my work" aria-describedby="ask-note">
           <button type="submit">Ask</button>
         </form>
-        <div class="out" aria-live="polite">
-          <p class="act">Agent activity</p>
-          <ol class="trace"></ol>
-          <p class="say"></p>
+        <div class="chips" role="group" aria-label="Questions to start with"><button class="chip" type="button" data-q="Why hire Hari?">Why hire Hari?</button><button class="chip" type="button" data-q="What did Hari fine-tune?">What did he fine&#8209;tune?</button><button class="chip" type="button" data-q="Has Hari shipped to production?">Shipped to production?</button><button class="chip more-q" type="button" aria-expanded="false">More questions</button></div>
+        <div class="out">
+          <p class="kind">Example answer</p>
+          <p class="asked">Why hire Hari?</p>
+          <p class="say">Hari builds agents that do the whole job, and he checks each one against a baseline. His support agent solves 83.2% of 100 unseen τ²-bench tasks; a single agent on the same model solves 70.0%. <a class="cite open-case" href="#case-switchboard" aria-haspopup="dialog">Switchboard result</a> He has shipped to production for 10+ retail brands. <a class="cite" href="#experience">Xeno, production work</a></p>
         </div>
+        <p class="vh ask-said" role="status"></p>
       </div>
 
       <!-- the prepared answers; read as a plain list when scripts are off -->
       <dl class="qa">
-        <div data-keys="hire|why you|why should|strength|good at|best|stand out" data-trace="read work/ · 6 projects|compare each result with its baseline">
-          <dt>Why should we hire you?</dt>
-          <dd>I build agents that finish the job, and I check each one against a baseline. My support agent solves 83% of 100 unseen tasks; a single agent on the same model solves 70%. My marketing agent made up 0 of 953 numbers. And I have shipped to production for 10+ retail brands. <a href="#work" data-go>See the six projects</a></dd>
+        <div data-keys="hire|why you|why should|strength|good at|best|stand out">
+          <dt>Why hire Hari?</dt>
+          <dd>He builds agents that finish the job, and he checks each one against a baseline. His support agent solves 83.2% of 100 unseen tasks; a single agent on the same model solves 70.0%. His marketing agent made up 0 of 953 numbers. And he has shipped to production for 10+ retail brands. <a href="#work" data-go>See the six projects</a></dd>
         </div>
-        <div data-keys="fine-tune|fine tune|finetune|train|model|qwen|gpu|a100|luna|small|laptop|lora" data-trace="read switchboard/training|read results · recorded support chats">
-          <dt>What did you fine&#8209;tune?</dt>
+        <div data-keys="fine-tune|fine tune|finetune|train|model|qwen|gpu|a100|luna|small|laptop|lora">
+          <dt>What did he fine&#8209;tune?</dt>
           <dd>Qwen3.5-2B, fine&#8209;tuned on 4,000 support chats on an NVIDIA A100 80 GB. In recorded support chats it handles 66% of support actions alone and gets 94% of those right. It beat GPT-6 Luna at picking the next support action, and it is small enough for a laptop. <a href="https://huggingface.co/HariXsumathi/switchboard-2b">See the model</a></dd>
         </div>
-        <div data-keys="evaluat|eval|test|measure|baseline|benchmark|metric|score|prove" data-trace="read switchboard/bench · 100 unseen tasks|read kist/results · 50 scenarios">
-          <dt>How do you test an agent?</dt>
-          <dd>Against a baseline, on cases it has not seen. Switchboard ran on 100 unseen tasks from a public support benchmark, against a single agent on the same model: 83% to 70%. Kist ran 50 simulated call scenarios against a prompt-only agent: 98% to 78%.</dd>
+        <div data-keys="evaluat|eval|test|measure|baseline|benchmark|metric|score|prove">
+          <dt>How does he test an agent?</dt>
+          <dd>Against a baseline, on cases it has not seen. Switchboard ran on 100 unseen tasks from a public support benchmark, against a single agent on the same model: 83.2% to 70.0%. Kist ran 50 simulated call scenarios against a prompt-only agent: 98% to 78%.</dd>
         </div>
-        <div data-keys="made up|make up|makes up|making things|hallucin|invent|false|lie|wrong number|numbers|trust|accura" data-trace="read loop/evals · 126 test runs|read secondpass/results · 248 invoices">
-          <dt>How do you stop an agent making things up?</dt>
-          <dd>I check its claims in code. Loop checks every number it states against the customer data: 0 of 953 made up across 126 test runs. Second Pass may write a value only with proof, and a checker with no AI opens that proof. It fixed 230 of 248 rejected invoices and wrote no false value, on synthetic test data built on the real UAE e&#8209;invoice rules.</dd>
+        <div data-keys="made up|make up|makes up|making things|hallucin|invent|false|lie|wrong number|numbers|trust|accura">
+          <dt>How does he stop an agent making things up?</dt>
+          <dd>He checks its claims in code. Loop checks every number it states against the customer data: 0 of 953 made up across 126 test runs. Second Pass may write a value only with proof, and a checker with no AI opens that proof. It fixed 230 of 248 rejected invoices and wrote no false value, on synthetic test data built on the real UAE e&#8209;invoice rules.</dd>
         </div>
-        <div data-keys="production|ship|deploy|real world|client|customer|xeno|talbotiq|brand|scale" data-trace="read experience/xeno|read experience/talbotiq">
-          <dt>Have you shipped to production?</dt>
-          <dd>Yes. At Xeno I shipped loyalty microsites, data pipelines and privacy tooling to production for 10+ retail brands: about 177 pull requests across 12 repositories, each production change with a rollback script. At TalbotIQ I owned Axiom, AI-assisted performance reviews, in production. <a href="#experience" data-go>See the path</a></dd>
+        <div data-keys="production|ship|deploy|real world|client|customer|xeno|talbotiq|brand|scale">
+          <dt>Has he shipped to production?</dt>
+          <dd>Yes. At Xeno he shipped loyalty microsites, data pipelines and privacy tooling to production for 10+ retail brands: about 177 pull requests across 12 repositories, each production change with a rollback script. At TalbotIQ he owned Axiom, AI-assisted performance reviews, in production. <a href="#experience" data-go>See the path</a></dd>
         </div>
-        <div data-keys="switchboard|support|hand off|handoff|hand-off|human|helpdesk|help desk" data-trace="read switchboard/README|read switchboard/results · 100 unseen tasks">
+        <div data-keys="switchboard|support|hand off|handoff|hand-off|human|helpdesk|help desk">
           <dt>What is Switchboard?</dt>
-          <dd>A support agent that stops giving up. Support bots hand customers to a human too early: in 40 of 41 failed chats, the rulebook still had steps left. Mine cannot hand off until a second read of the policy confirms nothing is left. It solves 83% of 100 unseen tasks, against 70% for a single agent on the same model. <a href="https://github.com/HXRIkumar/switchboard">Read the code</a></dd>
+          <dd>A support agent that stops giving up. Support bots hand customers to a human too early: in 40 of 41 failed chats, the rulebook still had steps left. His cannot hand off until a second read of the policy confirms nothing is left. It solves 83.2% of 100 unseen tasks, against 70.0% for a single agent on the same model. <a href="https://github.com/HXRIkumar/switchboard">Read the code</a></dd>
         </div>
-        <div data-keys="kist|voice|call|loan|debt|hinglish|phone|collection|privacy|rbi" data-trace="read kist/README|read kist/results · 50 scenarios">
+        <div data-keys="kist|voice|call|loan|debt|hinglish|phone|collection|privacy|rbi">
           <dt>How does Kist protect borrowers?</dt>
           <dd>It checks who picked up before it says a word about money, so it does not tell a spouse or a child about the loan. It works in English and Hinglish. In 50 simulated call scenarios it handled 98% correctly; a prompt-only agent handled 78%. <a href="https://github.com/HXRIkumar/kist">Read the code</a></dd>
         </div>
-        <div data-keys="rootline|incident|outage|broken|breakdown|alert|kubernetes|undo|rollback|devops|sre" data-trace="read rootline/README|read rootline/results · 4 live tests">
+        <div data-keys="rootline|incident|outage|broken|breakdown|alert|kubernetes|undo|rollback|devops|sre">
           <dt>What does Rootline do?</dt>
           <dd>When a system breaks, it finds the change that caused it, shows the evidence and proposes undoing it. A person approves the fix, and it is taken back automatically if it does not help. It repaired 4 of 4 breakdowns in live tests on a 12-service test shop. <a href="https://github.com/HXRIkumar/rootline">Read the code</a></dd>
         </div>
-        <div data-keys="second pass|secondpass|invoice|tax|uae|e-invoice|einvoice|finance|proof" data-trace="read secondpass/README|read secondpass/results · 248 invoices">
+        <div data-keys="second pass|secondpass|invoice|tax|uae|e-invoice|einvoice|finance|proof">
           <dt>What is Second Pass?</dt>
           <dd>An agent that fixes rejected tax invoices and writes no value it cannot prove. A separate checker with no AI opens each proof, and what it cannot prove becomes a question for a person. On 248 rejected invoices it had not seen, it fixed 230 and wrote no false value; a plain AI agent with the same model fixed 97 and wrote 16. The test data is synthetic, built on the real UAE e&#8209;invoice rules. <a href="https://github.com/HXRIkumar/secondpass">Read the code</a></dd>
         </div>
-        <div data-keys="checkmate|camera|vision|warehouse|box|packing|scanner|video" data-trace="read checkmate/README|read checkmate/results · real phone footage">
+        <div data-keys="checkmate|camera|vision|warehouse|box|packing|scanner|video">
           <dt>What is CHECKMATE?</dt>
           <dd>An overhead camera that watches a packing table and raises an alarm when an item lands in the wrong box, naming the product and the box it belongs in. On real phone footage it caught 3 of 3 wrong-box placements; scan counts alone caught 0. The alarm comes in under half a second. <a href="https://github.com/HXRIkumar/checkmate">Read the code</a></dd>
         </div>
-        <div data-keys="experience|worked|work history|job|intern|compan|tata|apollo|education|srm|cgpa|degree|college|background" data-trace="read experience/ · 4 places|read education">
-          <dt>Where have you worked?</dt>
-          <dd>Tata Electronics as a data analyst intern, Apollo Tyres on an R&amp;D industry project, TalbotIQ as a software engineering intern, and Xeno, where I shipped production work for 10+ retail brands. B.Tech in Computer Science at SRM Institute of Science and Technology, CGPA 9.08. <a href="#experience" data-go>See the path</a></dd>
+        <div data-keys="experience|worked|work history|job|intern|compan|tata|apollo|education|srm|cgpa|degree|college|background">
+          <dt>Where has he worked?</dt>
+          <dd>Tata Electronics as a data analyst intern, Apollo Tyres on an R&amp;D industry project, TalbotIQ as a software engineering intern, and Xeno, where he shipped production work for 10+ retail brands. B.Tech in Computer Science at SRM Institute of Science and Technology, CGPA 9.08. <a href="#experience" data-go>See the path</a></dd>
         </div>
       </dl>
 
-      <p class="honest">Answers come from my project results. No live model here.</p>
+      <p class="honest" id="ask-note">Answers come only from my published results.</p>
     </div>
   </div>
 </section>

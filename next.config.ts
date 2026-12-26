@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
       },
     ]
   },
+  // the prototype is a plain page in public/: `next start` has no index for its folder without this
+  async rewrites() {
+    return [{ source: '/proto/d', destination: '/proto/d/index.html' }]
+  },
   async redirects() {
     const oldProjects = [
       'pulsepoll',
