@@ -852,7 +852,21 @@
     }));
   }
   setArt(chair, 'chair'); setArt(at.ims[0], 'seat');
-  decode(['chair', 'seat']).then(function () { level = 1; remeasure(); return decode(['fall']); })
+  // the rest wait until the page is idle or the reader starts to scroll, whichever is first
+  function later() {
+    return new Promise(function (go) {
+      var evs = ['scroll', 'wheel', 'touchstart'], gone = false;
+      function once() {
+        if (gone) return; gone = true;
+        evs.forEach(function (t) { removeEventListener(t, once, { passive: true }); });
+        go();
+      }
+      evs.forEach(function (t) { addEventListener(t, once, { passive: true }); });
+      if ('requestIdleCallback' in window) requestIdleCallback(once, { timeout: 2500 }); else setTimeout(once, 1200);
+    });
+  }
+  decode(['chair', 'seat']).then(function () { level = 1; remeasure(); return later(); })
+    .then(function () { return decode(['fall']); })
     .then(function () { return decode(['flip', 'rec', 'land', 'stand']); })
     .then(function () { level = 2; remeasure(); }, function () {});
 
