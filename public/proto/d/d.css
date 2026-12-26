@@ -86,7 +86,7 @@ h1 em{font-style:italic;letter-spacing:-.055em;padding-right:.02em}
 
 /* ───────── shared section ─────────
    .in is a chapter's whole interior: one screen tall under the bar where it fits, taller where it does not, on the same top offset everywhere.
-   d.js rests the page on these openings; nothing here pins or clips. */
+   Nothing pins or clips here: the page scrolls freely. */
 html{scroll-padding-top:48px}
 html.deep body{background:var(--deep)}      /* what a phone shows around its own bars and past the end of the page */
 .sec{position:relative}

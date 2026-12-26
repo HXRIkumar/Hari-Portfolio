@@ -32,10 +32,9 @@
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
-  function out3(t) { return 1 - Math.pow(1 - t, 3); }
   function clock() { return performance.now(); }
 
-  /* ── in-page links: the same resting places and the same glide as everything else ── */
+  /* ── in-page links ── */
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -215,7 +214,7 @@
     if (!runBox.dataset.ready) { runBox.dataset.go = '1'; loadRun(); }
   });
 
-  /* ── one frame loop for the page: the glide, the bar, the experience line, the closing marks and the Star Agent ── */
+  /* ── one frame loop for the page: the bar, the experience line, the closing marks and the Star Agent ── */
   var BAR = 48, live = false, dirty = true, raf = 0, lastT = 0, VH = 0, VW = 0;
   function remeasure() { dirty = true; wake(); }
   function wake() { if (!raf) { lastT = 0; raf = requestAnimationFrame(frame); } }
@@ -227,8 +226,8 @@
     return [x, y];
   }
 
-  /* ───────── where the page rests ─────────
-     One table for the glide, the links, the bar's label and the agent. A chapter that fits the screen has one place, a = b.
+  /* ───────── where each section opens ─────────
+     One table for the links, the bar's label and the agent. A chapter that fits the screen has one place, a = b.
      A taller one is read freely from a, its opening right under the bar, to b, where its last line is on screen. */
   var RESTS = $$('.hero, [data-name]').map(function (e) { return { el: e, id: e.id, name: e.dataset.name || '', top: 0, bottom: 0, a: 0, b: 0 }; });
   function rest(id) { return RESTS.filter(function (r) { return r.id === id; })[0]; }
@@ -242,185 +241,40 @@
     });
     return max;
   }
-  function inside(y) { return RESTS.filter(function (r) { return y >= r.a - 1.5 && y <= r.b + 1.5; })[0] || null; }
 
   /* ───────── the scroll ─────────
-     The browser scrolls; this only finishes the move. When a gesture stops between two chapters the page eases to one of them,
-     and stays there for a second against what is left of that gesture's own momentum. Any new input takes over at once. */
-  var STEP = 0.2, QUIET = 140, GUARD = 1000;
-  var g = null, anim = null, hold = null, quiet = 0, mine = -1, seen = window.scrollY, used = false;
-  var touching = 0, down = false, dragging = false, focusT = -1e4, zoomT = -1e4, videoT = -1e4, bounce = null, track = [];
-  var wh = { t: -1e4, dir: 0, h: [], peak: 0, pt: 0, notch: false };
+     The scroll belongs to the reader: nothing here stops it, steers it or finishes it. Only a link they press moves the page,
+     and any touch, wheel or key takes over from that at once. */
+  var anim = null, seen = window.scrollY, used = false, moving = false, quiet = 0;
 
-  function jump(y) { mine = seen = y; window.scrollTo({ top: y, behavior: 'instant' }); }
-  function release() { anim = null; endHold(); }
-  function endHold() { if (hold) { hold = null; removeEventListener('wheel', eat, { passive: false }); } }
-  // what is left of an old gesture must not push the page off its place. A new gesture is never stopped
-  function eat(e) { if (hold && e.cancelable && !e.ctrlKey && residual()) e.preventDefault(); }
-  function residual() { return clock() - wh.t < 120; }
-  function onScreen(r) { return r.bottom > 0 && r.top < window.innerHeight; }
-  // the reader is doing something the page should keep still for. What they left behind, further up or down, does not count
-  function busyElsewhere() {
-    var f = document.activeElement, vv = window.visualViewport, sel = window.getSelection && getSelection(), now = clock();
-    return reduced.matches || down || touching || now - zoomT < 400 || (vv && vv.scale > 1.01) || now - videoT < 1200 ||
-      !!document.fullscreenElement || !!$('.case[open]') ||
-      (sel && sel.type === 'Range' && onScreen(sel.getRangeAt(0).getBoundingClientRect())) ||
-      (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && onScreen(f.getBoundingClientRect())) ||
-      (/^(play|pause)$/.test(runBox.dataset.state || '') && onScreen(runBox.getBoundingClientRect()));
-  }
-  function begin(kind) { used = true; g = { kind: kind, dir: 0, acc: 0 }; track = []; nextUp(); }
-
-  function glide(y, ms, ease, from) {
-    var dir = g ? g.dir : 0;
-    clearTimeout(quiet); g = null; endHold();
-    y = Math.round(y);
-    if (reduced.matches || Math.abs(y - window.scrollY) < 1) { anim = null; jump(y); wake(); return; }
-    anim = { y0: window.scrollY, y1: y, t0: clock(), ms: ms, ease: ease, from: from, dir: dir };
-    wake();
-  }
+  function jump(y) { seen = y; window.scrollTo({ top: y, behavior: 'instant' }); }
   function slide(now) {
-    var a = anim, t = clamp((now - a.t0) / a.ms, 0, 1), y = a.y0 + (a.y1 - a.y0) * a.ease(t);
-    jump(t < 1 ? y : a.y1);
-    if (t === 1) {
-      anim = null;
-      if (a.from) { hold = { y: a.y1, until: clock() + GUARD, from: a.from, dir: a.dir }; addEventListener('wheel', eat, { passive: false }); }
-    }
-    return t < 1 ? y : a.y1;
+    var a = anim, t = clamp((now - a.t0) / a.ms, 0, 1), y = a.y0 + (a.y1 - a.y0) * (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2);
+    if (t === 1) anim = null;
+    jump(y);
+    return y;
   }
   function go(id, now) {
     var r = rest(id); if (!r) return;
     if (!now) nextUp();
     if (dirty) measure(); else bounds();
-    var d = Math.abs(r.a - window.scrollY);
-    if (now) { release(); g = null; jump(r.a); fresh = true; wake(); }
-    else glide(r.a, clamp(360 + 0.16 * d, 420, 900), function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2; }, '');
-  }
-
-  // the place a finished gesture belongs to, or null while the reader is inside a chapter
-  function place(y) {
-    var max = bounds();
-    if (y <= 0 || y >= max || inside(y)) return null;
-    for (var i = 0; i < RESTS.length - 1; i++) if (y > RESTS[i].b && y < RESTS[i + 1].a) break;
-    if (i === RESTS.length - 1) return null;
-    var lo = RESTS[i].b, hi = RESTS[i + 1].a, f = (y - lo) / (hi - lo), d = g.dir, now = clock();
-    if (g.kind === 'free' || !d) return f < 0.5 ? lo : hi;                       // a scrollbar drag: the nearer one
-    var gone = d > 0 ? f : 1 - f, on = gone >= STEP || g.kind === 'key';
-    // asking twice for the same way out is an answer, however small the steps
-    if (!on && bounce && bounce.d === d && now - bounce.t < 1600) on = true;
-    bounce = on ? null : { d: d, t: now };
-    return on === (d > 0) ? hi : lo;
-  }
-  function settle() {
-    clearTimeout(quiet); quiet = 0;
-    if (!g || anim || touching || down || dragging) return;
-    var y = window.scrollY, to = busyElsewhere() ? null : place(y), kind = g.kind;
-    if (to === null) { g = null; wake(); return; }
-    glide(to, clamp(240 + 0.25 * Math.abs(to - y), 240, 380), out3, kind === 'wheel' || kind === 'touch' ? kind : '');
-  }
-  function arm() { clearTimeout(quiet); quiet = setTimeout(settle, QUIET); }
-
-  function speed(now) {
-    while (track.length > 2 && now - track[0][0] > 90) track.shift();
-    var a = track[0], b = track[track.length - 1];
-    return track.length > 1 && b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0;
-  }
-  // the fingers have left and the page is coasting
-  function coasting(now) {
-    if (g.kind === 'touch') return !touching;
-    return g.kind === 'wheel' && !wh.notch && wh.h.length > 3 && now - wh.pt > 50 && wh.h[wh.h.length - 1][1] <= 0.9 * wh.peak;
-  }
-  // an ordinary flick is one chapter: ease in where its momentum would run past the next opening. A hard fling runs on
-  function land(y, now) {
-    if (!coasting(now) || busyElsewhere()) return;
-    var v = speed(now), s = Math.abs(v), d = v > 0 ? 1 : -1, to = null;
-    bounds();
-    RESTS.forEach(function (r) { if (d > 0 ? r.a > y + 1 && to === null : r.b < y - 1) to = d > 0 ? r.a : r.b; });
-    if (to === null) return;
-    var D = Math.abs(to - y), run = s * (g.kind === 'touch' ? 480 : 350);
-    if (run >= D && run <= D + 1.6 * window.innerHeight && D <= s * 115) glide(to, clamp(3 * D / s, 240, 380), out3, g.kind);
-    else if (s < 0.15 && !inside(y)) settle();                                  // the last crawl of the momentum
+    var y = Math.round(r.a), d = Math.abs(y - window.scrollY);
+    anim = null;
+    if (now) { jump(y); fresh = true; }
+    else if (reduced.matches || d < 1) jump(y);
+    else anim = { y0: window.scrollY, y1: y, t0: clock(), ms: clamp(360 + 0.16 * d, 420, 900) };
+    wake();
   }
 
   addEventListener('scroll', function () {
-    var y = window.scrollY, now = clock(), d = y - seen;
     wake();
     if (anim) return;
     if (!used) resized();                                                       // still loading: the browser may have moved to stay with a section that shifted
-    seen = y;                                                                   // the page often moves before its wheel event arrives, so d is counted from the last place seen
-    if (hold) {
-      if (now > hold.until && !(hold.from === 'wheel' && residual())) endHold();
-      else if (Math.abs(y - hold.y) < 1) return;
-      else if (residual() || (hold.from === 'touch' && (y - hold.y) * hold.dir > 0)) { jump(hold.y); return; }      // only what carries on the same way is left over
-      else endHold();
-    }
-    if (Math.abs(y - mine) < 1) return;                                         // our own last step
-    if (!used && !dragging) return;                                             // the browser putting a page back, not the reader
-    if (!g) { if (now - focusT < 500) return; begin('free'); }
-    if (d * g.acc < 0) g.acc = 0;
-    g.acc += d; if (Math.abs(g.acc) >= 6) g.dir = g.acc > 0 ? 1 : -1;
-    track.push([now, y]);
-    arm();
-    land(y, now);
+    seen = window.scrollY;
+    moving = true; clearTimeout(quiet); quiet = setTimeout(function () { moving = false; }, 140);
   }, { passive: true });
-  // a wheel reports an end after every notch, so there the quiet decides
-  if ('onscrollend' in window) addEventListener('scrollend', function () {
-    dragging = false;
-    if (g) { if (clock() - wh.t < QUIET) arm(); else settle(); }
-  });
-
-  // timed by the event's own clock, so a busy page never mistakes old momentum for a new push
-  addEventListener('wheel', function (e) {
-    var now = e.timeStamp || clock(), dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? VH : 1), m = Math.abs(dy), h = wh.h, n = h.length;
-    if (e.ctrlKey) { zoomT = clock(); release(); g = null; return; }
-    if (!m || m < Math.abs(e.deltaX) || $('.case[open]')) return;
-    m = m / clamp(now - wh.t, 4, 60) * 16;                                      // pixels a frame: a busy browser hands over several events as one
-    var dir = dy > 0 ? 1 : -1, turned = dir !== wh.dir && Math.abs(dy) >= 3, base = n > 4 ? (h[n - 2][1] + h[n - 3][1] + h[n - 4][1]) / 3 : 0;
-    var isNew = now - wh.t > 120 || turned || (base && m > 1.4 * base + 3 && h[n - 1][1] > 1.4 * base + 3);
-    if (now - wh.t > 120 || turned) { wh.h = h = []; wh.peak = 0; m = Math.abs(dy); wh.notch = !!e.deltaMode || (e.wheelDeltaY % 120 === 0 && Math.abs(e.wheelDeltaY + 3 * e.deltaY) > 1); }
-    wh.t = now; wh.dir = turned || !wh.dir || !h.length ? dir : wh.dir;
-    h.push([now, m]); while (now - h[0][0] > 450) h.shift();
-    if (m >= wh.peak) { wh.peak = m; wh.pt = now; }
-    if (hold && !isNew && clock() > hold.until - GUARD + 420) {                       // a finger that keeps pushing does not fade the way momentum does
-      var old = mean(h, now - 450, now - 300), cur = mean(h, now - 120, now);
-      if (cur > 3 && cur > 0.85 * old) isNew = true;
-    }
-    if (isNew && (anim || hold)) release();
-    if (anim || hold) return;
-    if (!g || g.kind !== 'wheel' || turned) begin('wheel');
-    g.dir = wh.dir;
-    arm();
-  }, { passive: true });
-  function mean(h, a, b) { var s = 0, n = 0; h.forEach(function (x) { if (x[0] >= a && x[0] <= b) { s += x[1]; n++; } }); return n ? s / n : Infinity; }
-
-  addEventListener('touchstart', function (e) {
-    touching = e.touches.length;
-    if ($('.case[open]')) return;
-    release(); clearTimeout(quiet); begin('touch');
-  }, { passive: true });
-  ['touchend', 'touchcancel'].forEach(function (t) {
-    addEventListener(t, function (e) { touching = e.touches.length; if (!touching && g) arm(); }, { passive: true });
-  });
-  addEventListener('keydown', function (e) {
-    var t = e.target, k = e.key;
-    if (k === 'Tab') { release(); g = null; used = true; return; }
-    if (!/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| |Spacebar)$/.test(k) || e.altKey || $('.case[open]')) return;
-    if (t && (/^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(t.tagName) || (k === ' ' && t.tagName === 'BUTTON'))) return;
-    release(); if (!g || g.kind !== 'key') begin('key');
-    g.dir = /Up|Home/.test(k) || e.shiftKey ? -1 : 1;
-    arm();
-  });
-  addEventListener('pointerdown', function (e) {
-    if (e.pointerType === 'touch') return;
-    release();
-    if (e.target === root && e.clientX >= root.clientWidth - 1) { dragging = true; used = true; return; }   // the scrollbar
-    down = true;
-  }, { passive: true });
-  ['pointerup', 'pointercancel'].forEach(function (t) { addEventListener(t, function () { down = dragging = false; if (g || used) { if (!g) begin('free'); arm(); } }, { passive: true }); });
-  addEventListener('pointermove', function (e) { if (dragging && !e.buttons) { dragging = false; arm(); } }, { passive: true });
-  addEventListener('focusin', function (e) { focusT = clock(); if (e.target.tagName === 'VIDEO') videoT = focusT; });
-  ['pointerdown', 'keydown', 'seeking', 'volumechange'].forEach(function (t) {
-    // a swipe that happens to start on a poster is still a swipe
-    document.addEventListener(t, function (e) { if (e.target.tagName === 'VIDEO' && e.target.controls && e.pointerType !== 'touch') videoT = clock(); }, true);
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) {
+    addEventListener(t, function () { anim = null; used = true; nextUp(); }, { passive: true });
   });
 
   /* ───────── the bar ───────── hidden means hidden: no focus and nothing read out */
@@ -759,8 +613,8 @@
     docH = root.scrollHeight;
     // a turned phone or a resized window keeps its chapter, and content that grew above the reader does not push them along.
     // If the browser has just moved the page itself (a reload finding its place, a link settling), that stands
-    var to = !at || g ? S : turned ? (onStart ? at.a : S) : Math.abs(S - seen) >= 1 ? S : onStart ? at.a : at.top + into;
-    if (Math.abs(to - S) >= 1) { if (hold) hold.y = to; jump(to); fresh = true; }
+    var to = !at || moving ? S : turned ? (onStart ? at.a : S) : Math.abs(S - seen) >= 1 ? S : onStart ? at.a : at.top + into;
+    if (Math.abs(to - S) >= 1) { jump(to); fresh = true; }
   }
 
   /* the figure at eased scroll pp and real scroll S: held at a key, or on a Hermite curve between two, in screen space.
@@ -812,7 +666,7 @@
       // a jump past a whole screen picks up close to the end of it, then settles
       if (Math.abs(d) > 1.2 * VH) { p = S - (d > 0 ? 1 : -1) * 0.3 * VH; d = S - p; jumped = true; }
       if (Math.abs(d) < 0.42) p = S;
-      else { p += d * (1 - Math.exp(-dt / 53)); busy = true; }
+      else { p += d * (1 - Math.exp(-dt / 22)); busy = true; }
     }
     var st = cur = state(p, S), T;
     fetchNear(S);
@@ -830,19 +684,16 @@
     return busy;
   }
 
-  /* the pen stroke under "10+ retail brands": once About has come to rest, he is in his place and the words can be read.
-     It is drawn once a visit, and wiped only when About has left the screen */
-  var hl = $('.hl'), hlT = 0, hlOn = false, hlMet = 0, uline = $('.uline'), splash = $('.splash'), landed = false;
+  /* the pen stroke under "10+ retail brands": drawn as the words come into reading height, wiped only when About has left the screen */
+  var hl = $('.hl'), hlT = 0, hlOn = false, uline = $('.uline'), splash = $('.splash'), landed = false;
   function stroke(S) {
     if (S + VH <= about.top + 2 || S + BAR >= about.bottom - 2) {
-      clearTimeout(hlT); hlT = 0; hlMet = 0;
+      clearTimeout(hlT); hlT = 0;
       if (hlOn) { hlOn = false; hl.classList.remove('on'); }
       return;
     }
-    if (hlOn || !aboutK) return;
-    var there = p >= aboutK.s0 - 1 && p <= aboutK.s1 + 1, late = art.rec && art.rec.done && !art.rec.ok;
-    if (there && !hlMet && bl === 1 && (pk === 'rec' || late)) hlMet = 1;
-    var ready = hlMet && !g && !anim && Math.abs(S - p) < 2 && hlBox.t - S > BAR && hlBox.b - S < window.innerHeight - 24;
+    if (hlOn) return;
+    var ready = hlBox.t - S > BAR && hlBox.b - S < (S >= about.a - 2 ? window.innerHeight - 24 : 0.75 * window.innerHeight);
     if (ready && !hlT) hlT = setTimeout(function () { hlT = 0; hlOn = true; hl.classList.add('on'); }, 100);
     if (!ready && hlT) { clearTimeout(hlT); hlT = 0; }
   }
@@ -913,7 +764,7 @@
   window.hxAgent = {                                // read-only, for checks
     get keys() { return K.map(function (q) { return [q.nm, Math.round(q.s0), q.s1 === Infinity ? null : Math.round(q.s1), q.k]; }); },
     get rests() { bounds(); return RESTS.map(function (r) { return [r.id, r.a, r.b]; }); },
-    get scroll() { return anim ? 'glide' : hold ? 'hold' : g ? g.kind : 'rest'; },
+    get scroll() { return anim ? 'link' : moving ? 'reader' : 'rest'; },
     at: function (s) { return frameOf(state(s, s)); },
     get state() {
       if (!cur) return null;

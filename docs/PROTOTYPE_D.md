@@ -33,5 +33,5 @@ npm run build && npm start   # then open http://localhost:3000/proto/d
 - [ ] Signed out, in a clean browser: `/proto/d`, `/proto/d/` and `/proto/d#work` open with fonts, logos and posters
 - [ ] Signed out: every clip, poster and caption file returns its own content type, and
       `curl -sI -H "Range: bytes=0-511" URL.mp4` returns `206` with a `Content-Range`
-- [ ] A real iPhone and Safari on a Mac: first scroll, section stops, the landing, sound on Kist
+- [ ] A real iPhone and Safari on a Mac: first scroll, the landing, sound on Kist
 - [ ] Ask with the real key: one answer, one follow-up, one question it should refuse
