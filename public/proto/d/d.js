@@ -146,20 +146,22 @@
     if (pjs[i + 1]) $$('.clip', pjs[i + 1]).forEach(buildClip);
     announce(i);
   }
-  // the poster gives way first, so the story, result and links always fit
+  // the poster gives way first, so the story, result and links fit; it never drops below a readable
+  // size (about 60% of the panel), and past that the panel scrolls
   function fitPanels() {
     pjs.forEach(function (pj) {
       var fig = $('.clip', pj), c = CLIPS[fig.dataset.clip], inn = $('.pj-in', pj), txt = $('.pj-text', pj), lk = $('.links', pj);
       if (!c) return;
       var cs = getComputedStyle(inn), gap = parseFloat(cs.rowGap) || 0;
       var W = inn.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      var H = inn.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      var H = inn.parentNode.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       var side = c.h > c.w, mw, mh;
       inn.classList.toggle('side', side);
       if (side) { mw = Math.min(W * 0.45, H * c.w / c.h); mh = mw * c.h / c.w; }
       else {
         var room = H - txt.offsetHeight - lk.offsetHeight - parseFloat(getComputedStyle(lk).marginTop) - 2 * gap - (c.caption ? 32 : 0);
-        mh = Math.max(0, Math.min(W * c.h / c.w, room)); mw = mh * c.w / c.h;
+        var least = Math.min(W, Math.max(420, 0.6 * W)) * c.h / c.w;
+        mh = Math.min(W * c.h / c.w, Math.max(room, least)); mw = mh * c.w / c.h;
       }
       fig.style.setProperty('--mw', mw.toFixed(1) + 'px');
       fig.style.setProperty('--mh', mh.toFixed(1) + 'px');
@@ -223,6 +225,8 @@
 
   rows.forEach(function (row, i) {
     row.addEventListener('click', function () {
+      // pinned: the open project stays open, since the panel is the only one showing
+      if (mode === 'pin' && i === active) { manual[i] = 'open'; setOpen(i, true); return; }
       if (mode === 'pin' && i !== active) {
         // another row: show it now and bring the page to its step
         manual[i] = 'open'; jump = i; show(i);

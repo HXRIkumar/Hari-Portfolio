@@ -130,8 +130,8 @@ html{scroll-padding-top:48px}
 .clip video,.clip img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--rule);background:var(--panel)}
 .clip.tall{max-width:380px}
 .clip figcaption{margin-top:10px;font:400 13px/1.5 var(--mono);color:var(--soft)}
-/* the poster waits; the video loads only when this is pressed */
-.play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;border-radius:999px;
+/* the poster waits; the video loads only when this is pressed. It sits in a corner so the poster stays readable */
+.play{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 16px;border-radius:999px;
   background:var(--text);color:var(--paper);font-size:15px;font-weight:500;box-shadow:0 2px 10px rgb(0 0 0 / 18%)}
 .play svg{width:16px;height:16px}
 .links{grid-area:links;display:flex;flex-wrap:wrap;gap:0 28px;margin-top:14px}
@@ -152,9 +152,9 @@ html{scroll-padding-top:48px}
 .pin .pj-fig{grid-area:fig}
 .pin .pj-plus{grid-area:plus}
 .pin .pj-body{position:absolute;top:0;bottom:0;left:calc(var(--rw) + var(--pg));right:0;display:block;visibility:hidden;container-type:inline-size;
-  background:var(--panel);border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+  background:var(--panel);border:1px solid var(--rule);border-radius:16px;overflow:hidden auto}
 .pin .pj.open .pj-body{visibility:visible}
-.pin .pj-in{display:flex;flex-direction:column;gap:16px;height:100%;padding:clamp(18px,1.8vw,26px)}
+.pin .pj-in{display:flex;flex-direction:column;gap:16px;min-height:100%;padding:clamp(18px,1.8vw,26px)}
 .pin .clip{order:-1;flex:none}
 .pin .clip.tall{max-width:none}
 .pin .clip video,.pin .clip img{width:var(--mw);height:var(--mh)}
