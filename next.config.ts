@@ -23,32 +23,24 @@ const nextConfig: NextConfig = {
       },
     ]
   },
-  // the prototype is a plain page in public/: `next start` has no index for its folder without this
+  // the site is one plain page in public/proto/d. beforeFiles, so it comes ahead of the older home page in app/
   async rewrites() {
-    return [{ source: '/proto/d', destination: '/proto/d/index.html' }]
+    return { beforeFiles: [{ source: '/', destination: '/proto/d/index.html' }], afterFiles: [], fallback: [] }
   },
+  // everything the earlier sites linked to opens the matching part of the page
   async redirects() {
-    const oldProjects = [
-      'pulsepoll',
-      'retailiq',
-      'leadscout',
-      'talentgraph-ai',
-      'contentops-n8n',
-      'aura-agentic-preprocessor',
-    ]
     return [
-      { source: '/case-studies/switchboard', destination: '/work/switchboard' },
-      { source: '/case-studies/checkmate', destination: '/work' },
-      { source: '/case-studies/:id', destination: '/about' },
-      { source: '/work/loop-ai-marketing-copilot', destination: '/work/loopwise' },
-      ...oldProjects.map((slug) => ({ source: `/work/${slug}`, destination: '/work' })),
-      { source: '/research', destination: '/' },
-      { source: '/experience', destination: '/about' },
+      { source: '/proto/d', destination: '/' },
+      { source: '/work/:path*', destination: '/#work' },
+      { source: '/projects', destination: '/#work' },
+      { source: '/case-studies/:id(xeno|talbotiq|apollo-tyres)', destination: '/#experience' },
+      { source: '/case-studies/:path*', destination: '/#work' },
+      { source: '/about', destination: '/#about' },
+      { source: '/experience', destination: '/#experience' },
       { source: '/contact', destination: '/#contact' },
-      { source: '/os', destination: '/' },
-      { source: '/workspace', destination: '/' },
-      { source: '/demo/contentops', destination: '/' },
-    ].map((redirect) => ({ ...redirect, permanent: true }))
+      { source: '/resume', destination: '/Hari-K-Resume.pdf' },
+      ...['/research', '/os', '/workspace', '/demo/:path*', '/llms.txt'].map((source) => ({ source, destination: '/' })),
+    ].map((redirect) => ({ ...redirect, permanent: false }))
   },
 }
 

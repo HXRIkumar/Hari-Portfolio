@@ -302,8 +302,8 @@ export const EVIDENCE: Evidence[] = [
     date: '2023 – 2027',
     role: 'B.Tech Computer Science student',
     answer:
-      'He studies Computer Science (B.Tech) at SRM Institute of Science and Technology, 2023 to 2027, with a CGPA of 9.08.',
-    aliases: ['education', 'degree', 'college', 'university', 'study', 'studies', 'srm', 'cgpa', 'gpa', 'graduate', 'btech', 'student'],
+      'He studies Computer Science (B.Tech) at SRM Institute of Science and Technology, 2023 to 2027.',
+    aliases: ['education', 'degree', 'college', 'university', 'study', 'studies', 'srm', 'graduate', 'btech', 'student'],
     open: 'experience',
     source: '#experience',
   },

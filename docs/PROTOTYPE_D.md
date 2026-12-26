@@ -1,10 +1,10 @@
-# Prototype D: running it and releasing it
+# The site: running it and releasing it
 
-A static page in `public/proto/d/` (`index.html`, `d.css`, `d.js`), with two parts that load when they
+`next.config.ts` serves the static page in `public/proto/d/` at `/` and sends old links to its sections (`index.html`, `d.css`, `d.js`), with two parts that load when they
 are needed: `ask.js` and `run.js`. The Ask endpoint is `app/api/ask/route.ts`.
 
 ```bash
-npm run build && npm start   # then open http://localhost:3000/proto/d
+npm run build && npm start   # then open http://localhost:3000
 ```
 
 ## Ask
@@ -27,10 +27,7 @@ npm run build && npm start   # then open http://localhost:3000/proto/d
 
 ## Before it goes public
 
-- [ ] Canonical link, and `og:title`, `og:description`, `og:url`, `og:image` (1200 × 630), `twitter:card`
-- [ ] A real favicon. The page declares a transparent one on purpose, so no other icon shows
-- [ ] Remove `<meta name="robots" content="noindex">`, then check `robots.txt` and add the page to the sitemap
-- [ ] Signed out, in a clean browser: `/proto/d`, `/proto/d/` and `/proto/d#work` open with fonts, logos and posters
+- [ ] Signed out, in a clean browser: `/` and `/#work` open with fonts, logos and posters
 - [ ] Signed out: every clip, poster and caption file returns its own content type, and
       `curl -sI -H "Range: bytes=0-511" URL.mp4` returns `206` with a `Content-Range`
 - [ ] A real iPhone and Safari on a Mac: first scroll, the landing, sound on Kist

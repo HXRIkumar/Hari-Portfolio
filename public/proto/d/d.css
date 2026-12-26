@@ -277,20 +277,18 @@ html:not(.js) .exp{--off:0px}
 /* the landing place: its bottom edge is the floor d.js measures */
 .mail{display:flex;flex-wrap:wrap;align-items:center;gap:0 clamp(14px,1.6vw,26px);margin-top:clamp(4px,1.2svh,12px)}
 .mail .copy{min-height:44px}
-/* the address: a marker sweep, a drawn line, then a light that runs along the line now and then */
+/* the address gets the headline's own pen stroke, a moment after it */
 .addr{display:inline-flex;align-items:center;min-height:52px;color:var(--ink);font:500 clamp(20px,2vw,31px)/1.2 var(--sans);letter-spacing:-.02em;white-space:nowrap}
-.addr-t{position:relative;isolation:isolate;padding:.12em .1em .2em;margin-left:-.1em}
-.addr-t::before,.addr-t::after{content:"";position:absolute;left:0;right:0;bottom:0;transform-origin:0 50%;pointer-events:none}
-.addr-t::before{z-index:-1;top:.08em;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--acc) 20%,transparent)}
-.addr-t::after{height:2px;background:linear-gradient(100deg,transparent 42%,var(--ink) 50%,transparent 58%) 130% 0/260% 100% no-repeat,var(--acc)}
+.addr-t{position:relative;padding-bottom:.1em}
+.aline{position:absolute;left:0;bottom:-.3em;width:calc(100% + .3em);height:.32em;overflow:visible}
+.aline path{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.7}
 .spot{position:absolute;left:67%;top:75%;width:clamp(180px,21.8vw,330px);height:0;transform:translateX(-50%)}
 .floor{position:absolute;left:0;right:0;top:0;height:1px;background:var(--rule)}
 .splash{position:absolute;left:9%;top:-7px;width:82%;height:auto;fill:var(--ink);opacity:.62}
 .live .uline{clip-path:inset(-10px 100% -10px -10px)}
 .live .uline.drawn{clip-path:inset(-10px);transition:clip-path .72s cubic-bezier(.45,.05,.3,1)}
-.live .addr-t::before,.live .addr-t::after{transform:scaleX(0)}
-.live .drawn .addr-t::before{transform:none;transition:transform .6s cubic-bezier(.45,.05,.3,1) .5s}
-.live .drawn .addr-t::after{transform:none;transition:transform .6s cubic-bezier(.45,.05,.3,1) .42s}
+.live .aline{clip-path:inset(-10px 100% -10px -10px)}
+.live .drawn .aline{clip-path:inset(-10px);transition:clip-path .72s cubic-bezier(.45,.05,.3,1) .45s}
 .live .splash{opacity:0;transform:scale(.55,.7)}
 .live .splash.drawn{opacity:.62;transform:none;transition:opacity .3s ease-out,transform .5s var(--ease)}
 
@@ -335,11 +333,9 @@ html:not(.js) .game,html:not(.js) .copy{display:none}
   .js .b i::after{transform:scaleX(0);transition:transform .9s var(--ease) .1s}
   .js .bars.seen .b i::after{transform:none}
   .js .say.show{animation:ask-in .3s var(--ease) both}
-  .live .drawn .addr-t::after{animation:glint 4.5s linear 1.4s infinite}
   .out[aria-busy="true"] .kind::before,.media.busy::after{animation:spin .8s linear infinite}
 }
 @keyframes ask-in{from{opacity:0}}
-@keyframes glint{0%{background-position:130% 0,0 0}28%,100%{background-position:-30% 0,0 0}}
 @keyframes spin{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -350,8 +346,7 @@ html:not(.js) .game,html:not(.js) .copy{display:none}
 @media (hover:hover) and (pointer:fine){
   .nav a:hover,.theme:hover,.copy:hover{color:var(--ink)}
   .intro a:hover,.links a:hover,.say a:hover{text-decoration-thickness:2px}
-  .addr-t::before{transition:background-color .2s}
-  .addr:hover .addr-t::before{background:color-mix(in srgb,var(--acc) 38%,transparent)}
+  .addr:hover .aline path{opacity:1}
   .fl a:hover,.run-btn:hover{text-decoration-color:currentColor}
   .onward a:hover .i{transform:translateY(2px)}
   .cv:hover .i,.bar-cv:hover .i,.links a:hover .i,.fl a:hover .i:not(.up-i),.addr:hover .i{transform:translate(1.4px,-1.4px)}
