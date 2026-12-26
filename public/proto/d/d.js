@@ -58,7 +58,7 @@
       es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); rv.unobserve(en.target); } });
     }, { rootMargin: '0px' });
     // lines the bot stands on (section rules, the panel edge, the path dots) stay put; only what is on them fades up
-    $$('.sec-head > *, .pjs, .bio, .skills, .stop > :not(.dot), .edu, .panel > *, .end-body .wrap > *').forEach(function (el) {
+    $$('.sec-head > *, .pjs, .bio, .skills, .stop > :not(.dot), .edu, .panel > *, .end-body > .wrap > *').forEach(function (el) {
       if (el.getBoundingClientRect().top < innerHeight) return;
       el.classList.add('rv'); rv.observe(el);
     });
